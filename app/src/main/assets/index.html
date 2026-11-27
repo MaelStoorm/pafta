@@ -156,6 +156,7 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
     <button class="zbtn" id="zOut" aria-label="Uzaklaştır">−</button>
     <button class="zbtn small" id="zNames" aria-pressed="true" aria-label="Nokta adlarını göster">Adlar</button>
     <button class="zbtn small" id="zFit" aria-label="Tümünü göster">Tümü</button>
+    <button class="zbtn small" id="zSnap" aria-pressed="true" aria-label="Yakalama ayarları">Yakala</button>
   </div>
   <div class="scale" id="scale" hidden></div>
   <div class="card" id="card" hidden></div>
@@ -248,8 +249,11 @@ function buildPaths(m){
   m.dots=m.items.filter(it=>(it.kind==='Point'||it.kind==='Symbol')&&it.xy.length===1);
   m.texts=m.items.filter(it=>it.kind==='Text'&&it.text);
   // yakalama için tüm köşe noktaları
-  const v=[]; m.items.forEach(it=>{if(it.kind==='Text')return; it.xy.forEach(c=>v.push(c[0],c[1]));});
-  m.verts=new Float64Array(v);
+  const v=[], vl=[], sg=[], sl=[];
+  m.items.forEach(it=>{if(it.kind==='Text')return; it.xy.forEach(c=>{v.push(c[0],c[1]); vl.push(it.L);});
+    if(it.xy.length>1&&it.kind!=='Point'&&it.kind!=='Symbol'){const n=it.xy.length, cl=it.closed&&n>2;
+      for(let i=0;i<(cl?n:n-1);i++){const a=it.xy[i],b=it.xy[(i+1)%n]; if(a[0]===b[0]&&a[1]===b[1])continue; sg.push(a[0],a[1],b[0],b[1]); sl.push(it.L);}}});
+  m.verts=new Float64Array(v); m.vlay=vl; m.segs=new Float64Array(sg); m.slay=sl;
 }
 
 /* ---------- görünüm ---------- */
@@ -326,7 +330,8 @@ function draw(){
   // koordinat imleci
   if(pick){const [x,y]=toS(pick.x,pick.y); ctx.strokeStyle='#3fd08f'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(x-16,y); ctx.lineTo(x-5,y); ctx.moveTo(x+5,y); ctx.lineTo(x+16,y); ctx.moveTo(x,y-16); ctx.lineTo(x,y-5); ctx.moveTo(x,y+5); ctx.lineTo(x,y+16); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.stroke();}
+    if(pick.snapped)snapMark(x,y,pick.kind,'#ffd23f'); else {ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.stroke();}}
+  if(meas.length&&meas[meas.length-1].snapped){const q=meas[meas.length-1],[x,y]=toS(q.x,q.y); snapMark(x,y,q.kind,'#ffd23f');}
   updateScale(r.width);
 }
 function updateScale(w){
@@ -350,19 +355,52 @@ function zoomAt(f,cx,cy){const s=Math.min(5e4,Math.max(1e-4,view.s*f)); f=s/view
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault(); const [x,y]=rel(e); zoomAt(Math.exp(-e.deltaY*0.0015),x,y);},{passive:false});
 })();
+/* nesne yakalama: köşe, orta nokta, kesişim, çizgi üstü (Ayarlar: Yakala düğmesi) */
+const SNAP_KINDS=[['end','Köşe noktası','Çizgilerin uçları ve noktalar'],['mid','Orta nokta','Bir çizginin tam ortası'],['int','Kesişim','İki çizginin kesiştiği yer'],['near','Çizgi üstü','Çizginin üzerinde dokunduğun yere en yakın yer']];
+const SNAP_NAME={end:'Köşe noktası',mid:'Orta nokta',int:'Kesişim',near:'Çizgi üstü'};
+let snapOn={end:true,mid:false,int:false,near:false};
+try{const o=JSON.parse(localStorage.getItem('pafta.snap')||'null'); if(o)snapOn=Object.assign(snapOn,o);}catch(e){}
+function saveSnap(){try{localStorage.setItem('pafta.snap',JSON.stringify(snapOn));}catch(e){}}
 function snap(sx,sy){
-  // ekranda 22 px içindeki en yakın köşe noktasına yapış
-  const v=M.verts, lim=22/view.s; const [wx,wy]=toW(sx,sy); let best=-1,bd=lim*lim;
-  for(let i=0;i<v.length;i+=2){const dx=v[i]-wx; if(dx>lim||dx<-lim)continue; const dy=v[i+1]-wy; if(dy>lim||dy<-lim)continue; const d=dx*dx+dy*dy; if(d<bd){bd=d;best=i;}}
-  return best>=0?{x:v[best],y:v[best+1],snapped:true}:{x:wx,y:wy,snapped:false};
+  // ekranda 22 px içindeki en uygun yakalama noktası; köşe > kesişim > orta nokta > çizgi üstü
+  const lim=22/view.s, l2=lim*lim; const [wx,wy]=toW(sx,sy);
+  let best=null; const cand=(x,y,k,pr)=>{const dx=x-wx,dy=y-wy,d=dx*dx+dy*dy; if(d>l2)return; const sc=d/l2+pr; if(!best||sc<best.sc)best={x,y,kind:k,sc};};
+  if(snapOn.end){const v=M.verts, vl=M.vlay;
+    for(let i=0;i<v.length;i+=2){const dx=v[i]-wx; if(dx>lim||dx<-lim)continue; const dy=v[i+1]-wy; if(dy>lim||dy<-lim)continue; if(!vl[i>>1].visible)continue; cand(v[i],v[i+1],'end',0);}}
+  if(snapOn.mid||snapOn.int||snapOn.near){const g=M.segs, gl=M.slay, near=[];
+    for(let i=0;i<g.length;i+=4){const x1=g[i],y1=g[i+1],x2=g[i+2],y2=g[i+3];
+      if(Math.min(x1,x2)>wx+lim||Math.max(x1,x2)<wx-lim||Math.min(y1,y2)>wy+lim||Math.max(y1,y2)<wy-lim)continue; if(!gl[i>>2].visible)continue;
+      const ex=x2-x1,ey=y2-y1,L2=ex*ex+ey*ey; let t=((wx-x1)*ex+(wy-y1)*ey)/L2; t=t<0?0:t>1?1:t; const px=x1+ex*t,py=y1+ey*t;
+      if((px-wx)*(px-wx)+(py-wy)*(py-wy)>l2)continue; near.push(i);
+      if(snapOn.mid)cand((x1+x2)/2,(y1+y2)/2,'mid',2);
+      if(snapOn.near)cand(px,py,'near',3);}
+    if(snapOn.int&&near.length<400){for(let a=0;a<near.length;a++)for(let b=a+1;b<near.length;b++){const i=near[a],j=near[b];
+      const x1=g[i],y1=g[i+1],x2=g[i+2],y2=g[i+3],x3=g[j],y3=g[j+1],x4=g[j+2],y4=g[j+3];
+      const d=(x2-x1)*(y4-y3)-(y2-y1)*(x4-x3); if(Math.abs(d)<1e-12)continue;
+      const t=((x3-x1)*(y4-y3)-(y3-y1)*(x4-x3))/d, u=((x3-x1)*(y2-y1)-(y3-y1)*(x2-x1))/d;
+      if(t<-1e-9||t>1+1e-9||u<-1e-9||u>1+1e-9)continue; cand(x1+(x2-x1)*t,y1+(y2-y1)*t,'int',1);}}}
+  return best?{x:best.x,y:best.y,snapped:true,kind:best.kind}:{x:wx,y:wy,snapped:false};
 }
+// yakalanan yerin işareti: kare = köşe, üçgen = orta nokta, çarpı = kesişim, kum saati = çizgi üstü
+function snapMark(x,y,k,col){ctx.save(); ctx.strokeStyle=col||'#ffd23f'; ctx.lineWidth=2; ctx.beginPath(); const r=7;
+  if(k==='end')ctx.rect(x-r,y-r,2*r,2*r);
+  else if(k==='mid'){ctx.moveTo(x,y-r-1); ctx.lineTo(x+r+1,y+r); ctx.lineTo(x-r-1,y+r); ctx.closePath();}
+  else if(k==='int'){ctx.moveTo(x-r,y-r); ctx.lineTo(x+r,y+r); ctx.moveTo(x+r,y-r); ctx.lineTo(x-r,y+r);}
+  else if(k==='near'){ctx.moveTo(x-r,y-r); ctx.lineTo(x+r,y-r); ctx.lineTo(x-r,y+r); ctx.lineTo(x+r,y+r); ctx.closePath();}
+  ctx.stroke(); ctx.restore();}
+function openSnap(){
+  const rows=SNAP_KINDS.map(([k,n,d])=>`<button class="lyr" role="switch" aria-checked="${!!snapOn[k]}" data-k="${k}"><span class="nm">${n}<small style="display:block;color:var(--muted);font-weight:500;font-size:12px">${d}</small></span><span class="sw"></span></button>`).join('');
+  sheet('Yakalama',`<p style="margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.4">Koordinat, Ölç ve çizimde dokunduğun yerin hangi noktaya yapışacağını seç. Hepsi kapalıysa dokunduğun yerin kendisi alınır.</p>${rows}`);
+  $('shBody').onclick=e=>{const b=e.target.closest('.lyr'); if(!b)return; const k=b.dataset.k; snapOn[k]=!snapOn[k]; b.setAttribute('aria-checked',snapOn[k]); saveSnap(); updSnapBtn();};
+}
+function updSnapBtn(){const on=Object.values(snapOn).some(Boolean); $('zSnap').setAttribute('aria-pressed',on);}
 function nearestPoint(p){ // aynı yerdeki adlı nokta
   let best=null,bd=1e-6; M.dots.forEach(it=>{const d=Math.hypot(it.xy[0][0]-p.x,it.xy[0][1]-p.y); if(d<=bd){bd=d;best=it;}}); return best;
 }
 function tap(sx,sy){
-  if(mode==='coord'){pick=snap(sx,sy); pick.pt=pick.snapped?nearestPoint(pick):null; draw(); showCoord();}
+  if(mode==='coord'){pick=snap(sx,sy); pick.pt=pick.snapped&&pick.kind==='end'?nearestPoint(pick):null; draw(); showCoord();}
   else if(mode==='measure'){meas.push(snap(sx,sy)); draw(); showMeasure();}
-  else if(mode==='draw'){const q=snap(sx,sy); if(!q.snapped){toast('Bir noktaya dokun');return;} const pt=nearestPoint(q); drw.push({n:pt&&pt.name?pt.name.trim():'',y:q.x,x:q.y,z:pt&&pt.z!=null?pt.z:null}); draw(); showDraw();}
+  else if(mode==='draw'){const q=snap(sx,sy); if(!q.snapped){toast('Bir noktaya dokun');return;} const pt=q.kind==='end'?nearestPoint(q):null; drw.push({n:pt&&pt.name?pt.name.trim():'',y:q.x,x:q.y,z:pt&&pt.z!=null?pt.z:null}); draw(); showDraw();}
 }
 
 /* ---------- modlar ---------- */
@@ -376,7 +414,7 @@ function setMode(m){
 }
 function showCoord(){
   const c=$('card'); const p=pick, pt=p.pt;
-  c.innerHTML=`<div class="title">${pt&&pt.name?'Nokta '+esc(pt.name):p.snapped?'Çizim köşesi':'Seçilen yer'} ${p.snapped?'<span class="tag">yakalandı</span>':''}</div>
+  c.innerHTML=`<div class="title">${pt&&pt.name?'Nokta '+esc(pt.name):p.snapped?(p.kind==='end'?'Çizim köşesi':SNAP_NAME[p.kind]):'Seçilen yer'} ${p.snapped?`<span class="tag">${p.kind==='end'?'yakalandı':SNAP_NAME[p.kind].toLowerCase()}</span>`:''}</div>
     <div class="row"><span class="k">Y (sağa)</span><span class="v">${f3(p.x)}</span></div>
     <div class="row"><span class="k">X (yukarı)</span><span class="v">${f3(p.y)}</span></div>
     ${pt&&pt.z?`<div class="row"><span class="k">Z (kot)</span><span class="v">${f3(pt.z)}</span></div>`:''}
@@ -795,6 +833,7 @@ $('bLayers').onclick=openLayers; $('bExport').onclick=openExport;
 $('bPoints').onclick=()=>{if(!M){newProject();return;} openPoints();}; $('newBtn').onclick=newProject;
 $('bCoord').onclick=()=>setMode('coord'); $('bMeasure').onclick=()=>setMode('measure');
 $('zFit').onclick=fit;
+$('zSnap').onclick=()=>{openSnap();}; updSnapBtn();
 $('zNames').onclick=()=>{showNames=!showNames;$('zNames').setAttribute('aria-pressed',showNames);draw();};
 $('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.6,r.width/2,r.height/2);};
 $('zOut').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1/1.6,r.width/2,r.height/2);};
