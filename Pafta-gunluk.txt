@@ -1,0 +1,4 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-29 11:47:36.263 Df Pafta[11432:8dd8] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-11-29 11:47:59.323 Df log[12385:0] [com.apple.log:] log run noninteractively, parent: 2841 (launchd_sim), args: 'log' 'show' '--last' '3m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "[kabuk]"'
