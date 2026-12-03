@@ -36,6 +36,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .empty p{margin:0;color:var(--muted);font-size:15px;max-width:300px;line-height:1.45}
 .bigbtn{border:0;border-radius:14px;padding:14px 26px;font-weight:800;font-size:17px;background:var(--accent);color:var(--accent-ink);min-width:240px}
 .ghost{border:1px solid var(--line);border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;background:var(--panel);min-width:240px}
+/* son dosyalar */
+.empty.has-son{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.son{width:100%;max-width:360px;text-align:left;margin-top:4px}
+.sonh{margin:10px 4px 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sonr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.sonr .op{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;background:none;padding:11px 4px;text-align:left}
+.sonr .nm{max-width:100%;font:600 14px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sonr small{color:var(--muted);font-size:12px}
+.sonr.cur .nm{color:var(--hl)}
+.sonr .del{border:0;background:var(--panel2);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:18px;flex:none}
 .hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
 .fab{position:absolute;right:12px;top:10px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
 .fab svg{width:20px;height:20px}
@@ -149,6 +159,7 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
     <button class="bigbtn" id="emptyOpen">Dosya aç</button>
     <button class="ghost" id="newBtn">Nokta gir, çiz, hesapla</button>
     <button class="ghost" id="demoBtn">Örnek çizimi göster</button>
+    <div class="son" id="sonBox" hidden><p class="sonh">Son dosyalar</p><div id="sonList"></div></div>
   </div>
   <div class="hint" id="hint" hidden></div>
   <div class="fabs" id="fabs" hidden>
@@ -485,7 +496,7 @@ function openExport(){
 }
 function openAbout(){
   sheet('Pafta hakkında',`<div class="about">
-    <p><b>Pafta</b>, NCZ çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış ücretsiz bir uygulamadır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez.</p>
+    <p><b>Pafta</b>, NCZ çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış ücretsiz bir uygulamadır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
     <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmi olarak desteklenen bir uygulama değildir.</p>
@@ -802,7 +813,7 @@ function loadPointFile(bytes,name){ // NCN / TXT / CSV: ad Y X Z
   return true;
 }
 function loadBytes(bytes,name){
-  if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){loadPointFile(bytes,name);return;}
+  if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
   $('busy').hidden=false;
   setTimeout(()=>{
     try{
@@ -813,7 +824,8 @@ function loadBytes(bytes,name){
       resize(); fit();
       const un=Object.values(M.unsupported).reduce((a,b)=>a+b,0);
       toast(M.items.length+' nesne · '+M.layers.length+' katman');
-    }catch(e){ if(!(bytes.length<2e6&&loadPointFile(bytes,name)))toast('Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
+      sonEkle(bytes,name);
+    }catch(e){ if(bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast('Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
     $('busy').hidden=true;
   },30);
 }
@@ -827,7 +839,7 @@ window.__toast=toast;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(!b)return; e.preventDefault(); const i=$(b.dataset.pm); if(!i)return;
   const v=i.value.trim(); i.value=v.startsWith('-')?v.slice(1):'-'+v; i.dispatchEvent(new Event('input',{bubbles:true})); i.focus();
   try{const n=i.value.length; i.setSelectionRange(n,n);}catch(_){}});
-$('openBtn').onclick=openFile; $('emptyOpen').onclick=openFile;
+$('openBtn').onclick=openRecent; $('emptyOpen').onclick=openFile;
 $('infoBtn').onclick=openAbout;
 $('bLayers').onclick=openLayers; $('bExport').onclick=openExport;
 $('bPoints').onclick=()=>{if(!M){newProject();return;} openPoints();}; $('newBtn').onclick=newProject;
@@ -838,6 +850,95 @@ $('zNames').onclick=()=>{showNames=!showNames;$('zNames').setAttribute('aria-pre
 $('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.6,r.width/2,r.height/2);};
 $('zOut').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1/1.6,r.width/2,r.height/2);};
 window.addEventListener('resize',()=>{clearTimeout(resize.t);resize.t=setTimeout(()=>{const r=cv.getBoundingClientRect();const keep=M&&cv.width;resize();if(M&&!keep)fit();},120);});
+
+// Değerlendirme: uygulama birkaç kez işe yaradıktan sonra (en az 3 dosya, 2 ayrı gün) telefonun kendi
+// "değerlendir" penceresi istenir; 120 günde en çok bir kez. Pencereyi Google Play / App Store gösterir.
+function degerlendir(){
+  try{
+    if(!AB||!AB.requestReview)return;
+    const o=JSON.parse(localStorage.getItem('pafta.deg')||'{}'), gun=new Date().toDateString();
+    o.n=(o.n||0)+1; if(o.d!==gun){o.g=(o.g||0)+1;o.d=gun;}
+    if(o.n>=3&&o.g>=2&&(!o.t||Date.now()-o.t>120*864e5)){o.t=Date.now();setTimeout(()=>{try{AB.requestReview();}catch(e){}},3000);}
+    localStorage.setItem('pafta.deg',JSON.stringify(o));
+  }catch(e){}
+}
+
+/* ---------- son dosyalar ----------
+   Açılan dosyanın bir kopyası yalnızca bu cihazda (uygulamanın kendi deposunda) saklanır;
+   listeden tek dokunuşla yeniden açılır, × ile silinir. Hiçbir yere gönderilmez. */
+const SON_MAX=12, SON_BYTES=80e6;
+let sonDb=null;
+function sonAc(){
+  if(!sonDb){
+    sonDb=new Promise((ok,no)=>{try{const r=indexedDB.open('pafta-son',1);
+      r.onupgradeneeded=()=>{const db=r.result;db.createObjectStore('son',{keyPath:'k'});db.createObjectStore('veri',{keyPath:'k'});};
+      r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error);}catch(e){no(e);}});
+    sonDb.catch(()=>{});
+  }
+  return sonDb;
+}
+function sonIs(stores,mode,fn){
+  return sonAc().then(db=>new Promise((ok,no)=>{const t=db.transaction(stores,mode); const r=fn(t);
+    t.oncomplete=()=>ok(r&&r.result); t.onerror=t.onabort=()=>no(t.error);}));
+}
+async function sonListe(){
+  try{return ((await sonIs('son','readonly',t=>t.objectStore('son').getAll()))||[]).sort((a,b)=>b.ts-a.ts);}catch(e){return [];}
+}
+async function sonEkle(bytes,name){
+  try{
+    degerlendir();
+    if(!bytes||!bytes.length||bytes.length>SON_BYTES)return;
+    const k=name+'|'+bytes.length, L=(await sonListe()).filter(o=>o.k!==k), drop=[];
+    let n=1,top=bytes.length;
+    for(const o of L){ if(n<SON_MAX&&top+o.size<=SON_BYTES){n++;top+=o.size;} else drop.push(o.k); }
+    const copy=bytes.slice();
+    await sonIs(['son','veri'],'readwrite',t=>{const a=t.objectStore('son'),b=t.objectStore('veri');
+      a.put({k,name,size:copy.length,ts:Date.now()}); b.put({k,bytes:copy}); drop.forEach(x=>{a.delete(x);b.delete(x);});});
+  }catch(e){}
+  sonCiz();
+}
+async function sonSil(k){
+  try{await sonIs(['son','veri'],'readwrite',t=>{t.objectStore('son').delete(k);t.objectStore('veri').delete(k);});}catch(e){}
+  await sonCiz();
+}
+const sonBoy=n=>n<1024?n+' B':n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB';
+function sonTarih(ts){
+  const d=new Date(ts), b=new Date(); b.setHours(0,0,0,0);
+  const saat=d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  if(d>=b)return 'Bugün '+saat;
+  if(d>=b-864e5)return 'Dün '+saat;
+  return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:d.getFullYear()===b.getFullYear()?undefined:'numeric'});
+}
+function sonSatir(L){
+  return L.map(o=>`<div class="sonr${M&&!M.empty&&M.file===o.name?' cur':''}" data-k="${esc(o.k)}"><button class="op" type="button"><span class="nm">${esc(o.name)}</span><small>${sonTarih(o.ts)} · ${sonBoy(o.size)}</small></button><button class="del" type="button" aria-label="${esc(o.name)} dosyasını listeden kaldır">×</button></div>`).join('');
+}
+async function sonCiz(){
+  const L=await sonListe();
+  $('sonBox').hidden=!L.length; $('empty').classList.toggle('has-son',!!L.length);
+  $('sonList').innerHTML=sonSatir(L);
+  if(!$('sheet').hidden&&$('sonPick'))openRecent();
+}
+async function sonYukle(k){
+  let o=null;
+  try{o=await sonIs('veri','readonly',t=>t.objectStore('veri').get(k));}catch(e){}
+  const name=k.slice(0,k.lastIndexOf('|'));
+  if(!o||!o.bytes){toast('Dosya bulunamadı');sonSil(k);return;}
+  loadBytes(o.bytes instanceof Uint8Array?o.bytes:new Uint8Array(o.bytes),name);
+}
+function sonTik(e){
+  const r=e.target.closest('.sonr'); if(!r)return;
+  if(e.target.closest('.del')){sonSil(r.dataset.k);return;}
+  if(e.target.closest('.op')){closeSheet();sonYukle(r.dataset.k);}
+}
+// Üstteki "Aç": son dosya varsa önce liste, yoksa doğrudan telefonun dosya seçicisi
+async function openRecent(){
+  const L=await sonListe();
+  if(!L.length){closeSheet();openFile();return;}
+  sheet('Dosya aç',`<button class="bigbtn" id="sonPick" type="button" style="width:100%">Telefondan dosya seç</button><p class="sonh">Son dosyalar</p>${sonSatir(L)}`);
+  $('shBody').onclick=e=>{if(e.target.closest('#sonPick')){closeSheet();openFile();return;} sonTik(e);};
+}
+$('sonList').onclick=sonTik;
+sonCiz();
 
 /* ---------- örnek çizim (uydurma veri) ---------- */
 $('demoBtn').onclick=()=>{
