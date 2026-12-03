@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NCZ Dosyası Açma: Online Netcad NCZ Görüntüleyici | Pafta</title>
+<meta name="description" content="Netcad NCZ dosyasını Netcad olmadan, tarayıcıda açın. Katmanları görün, koordinat okuyun, mesafe ve alan ölçün, noktaları NCN, GSI, Excel olarak indirin. Ücretsiz, kurulum yok.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Online NCZ Görüntüleyici | Pafta">
+<meta property="og:description" content="Netcad NCZ çizimlerini tarayıcıda açın: koordinat okuyun, ölçün, noktaları dışa aktarın.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../ncn-gsi/img/pafta-ikon.png">
+<link rel="stylesheet" href="../ncn-gsi/tema.css">
+<link rel="stylesheet" href="../ncn-gsi/ortak.css">
+<style>
+.viewer{display:block;width:100%;height:min(74vh,720px);min-height:460px;border:1px solid var(--line);border-radius:14px;background:#050806}
+.under{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.under a{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<header class="st">
+  <a class="st-brand" href="./"><img src="../ncn-gsi/img/pafta-ikon.png" alt="" width="30" height="30">Pafta</a>
+  <nav class="st-nav" aria-label="Araçlar">
+    <a href="./" aria-current="page">NCZ görüntüleyici</a><span class="sep" aria-hidden="true"></span><a href="../ncn-gsi/"><img src="../ncn-gsi/img/jalon-ikon.png" alt="" width="18" height="18">Jalon · NCN ⇄ GSI</a><a href="../ncn-gsi/koordinat.html">Koordinat dönüştürücü</a><a href="../ncn-gsi/alan.html">Alan hesabı</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <h1>Online NCZ Görüntüleyici</h1>
+  <p class="lead">Netcad NCZ çizimlerini Netcad kurmadan tarayıcıda açın. Dosya cihazınızda işlenir, hiçbir yere yüklenmez.</p>
+
+  <iframe class="viewer" src="goruntuleyici.html" title="Pafta NCZ görüntüleyici" allow="clipboard-write"></iframe>
+  <div class="under"><span>NCZ, NCN, TXT ve CSV dosyalarını açar. Elinizde dosya yoksa "Örnek çizimi göster" ile deneyin.</span><a href="goruntuleyici.html">Tam ekran aç</a></div>
+
+  <aside class="apps" aria-label="Android uygulamaları">
+    <div class="app"><img src="../ncn-gsi/img/jalon-ikon.png" alt="" width="48" height="48"><div><b>Jalon</b><span>NCN ve GSI dosyalarını sahada telefonda birleştir, dönüştür.</span></div><a href="https://play.google.com/store/apps/details?id=com.egemen.jalon" rel="noopener">Google Play</a></div>
+    <div class="app"><img src="../ncn-gsi/img/pafta-ikon.png" alt="" width="48" height="48"><div><b>Pafta</b><span>Netcad NCZ çizimlerini telefonda aç, ölç, koordinat oku.</span></div><a href="https://play.google.com/store/apps/details?id=com.egemen.pafta" rel="noopener">Google Play</a></div>
+  </aside>
+
+  <div class="reklam" id="reklam"></div>
+
+  <section class="seo">
+    <h2>NCZ dosyası nedir, nasıl açılır?</h2>
+    <p>NCZ, Netcad'in çizim dosyası biçimidir; içinde çizgiler, parseller, noktalar, yazılar ve katmanlar bulunur. Normalde yalnızca Netcad ile açılır. Bu sayfadaki görüntüleyiciyle NCZ dosyasını bilgisayarınıza ya da telefonunuza program kurmadan açabilirsiniz: "Aç" düğmesine basıp dosyayı seçmeniz yeterli.</p>
+    <h2>Neler yapabilirsiniz?</h2>
+    <p>Katmanları açıp kapatabilir, bir noktaya dokunarak Y, X ve Z koordinatlarını okuyabilir, noktalar arasında mesafe ve alan ölçebilirsiniz. Çizimdeki noktaları Netcad NCN, Leica GSI-16, Excel veya CSV olarak indirebilirsiniz.</p>
+    <h2>Telefonda kullanmak için</h2>
+    <p>Arazide ve şantiyede kullanmak için Pafta'nın Android uygulamasını Google Play'den indirebilirsiniz. Uygulama internet olmadan da çalışır ve dosya yöneticisinden "Birlikte aç" ile gelen NCZ dosyalarını doğrudan açar.</p>
+  </section>
+
+  <footer class="foot">© 2026 Egemen Çalıkoğlu · <a href="gizlilik.html">Gizlilik</a> · <a href="/destek.html">Destek</a></footer>
+</main>
+</body>
+</html>
