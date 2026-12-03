@@ -33,6 +33,8 @@ import android.widget.LinearLayout;
 import androidx.webkit.WebViewAssetLoader;
 
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.MobileAds;
@@ -175,6 +177,20 @@ public class MainActivity extends Activity {
 
     /** Sayfadaki JavaScript'in çağırdığı köprü: window.AndroidBridge */
     private class Bridge {
+        // Google Play'in kendi "değerlendir" penceresi; gösterilip gösterilmeyeceğine Play karar verir
+        @JavascriptInterface
+        public void requestReview() {
+            runOnUiThread(() -> {
+                try {
+                    ReviewManager rm = ReviewManagerFactory.create(MainActivity.this);
+                    rm.requestReviewFlow().addOnCompleteListener(task -> {
+                        if (task.isSuccessful() && !isFinishing()) rm.launchReviewFlow(MainActivity.this, task.getResult());
+                    });
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
         @JavascriptInterface
         public void pickNcz() {
             runOnUiThread(() -> {

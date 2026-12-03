@@ -88,7 +88,8 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
               pickNcz: function () { webkit.messageHandlers.shell.postMessage({ op: 'pickBinary' }); },
               saveFile: function (n, d) { webkit.messageHandlers.shell.postMessage({ op: 'save', name: String(n), data: String(d) }); },
               saveFileBase64: function (n, d) { webkit.messageHandlers.shell.postMessage({ op: 'save', name: String(n), b64: String(d) }); },
-              copy: function (t) { webkit.messageHandlers.shell.postMessage({ op: 'copy', text: String(t) }); }
+              copy: function (t) { webkit.messageHandlers.shell.postMessage({ op: 'copy', text: String(t) }); },
+              requestReview: function () { webkit.messageHandlers.shell.postMessage({ op: 'review' }); }
             };
             """)
         return list
@@ -181,6 +182,8 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
             }
         case "copy":
             UIPasteboard.general.string = body["text"] as? String ?? ""
+        case "review":
+            Degerlendirme.iste(in: view)
         case "log":
             NSLog("[kabuk] %@", body["text"] as? String ?? "")
         default:
