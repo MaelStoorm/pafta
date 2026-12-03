@@ -13,10 +13,12 @@
 <link rel="stylesheet" href="../ncn-gsi/tema.css">
 <link rel="stylesheet" href="../ncn-gsi/ortak.css">
 <style>
-.wrap{max-width:1500px;padding-top:14px}
-h1{font-size:22px;margin-bottom:2px}
-.lead{margin-bottom:10px}
-.viewer{display:block;width:100%;height:calc(100vh - 190px);min-height:540px;border:1px solid var(--line);border-radius:14px;background:#050806}
+.wrap{max-width:1500px;padding-top:12px}
+h1{font-size:21px;margin-bottom:0}
+.lead{max-width:none;margin-bottom:8px;font-size:14px}
+/* görüntüleyici, %100 yakınlaştırmada tek ekrana sığar: üst bar + başlık + alt satır kadar yer bırakılır */
+.viewer{display:block;width:100%;height:calc(100vh - 182px);height:calc(100dvh - 182px);min-height:360px;border:1px solid var(--line);border-radius:14px;background:#050806}
+@media (max-width:760px){.viewer{height:calc(100dvh - 150px);min-height:440px}}
 .under{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
 .under a{color:var(--ink);font-weight:600}
 </style>
