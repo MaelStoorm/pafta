@@ -98,6 +98,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .fmt button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px}
 .fmt button b{font-size:17px}
 .fmt button span{font-weight:500;font-size:12.5px;color:var(--muted)}
+.pdfo{display:grid;gap:6px;margin:6px 0 4px}.pdfo>b{font-size:14px;margin-top:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 10px;font-weight:700;font-size:14px;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chk{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:15px}
 .chk input{width:22px;height:22px;accent-color:var(--hl)}
 .note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:8px 0}
@@ -482,10 +485,12 @@ function openExport(){
       <button data-f="dxf"><b>DXF</b><span>Çizim, noktalar, şev çizgileri</span></button>
       <button data-f="xlsx"><b>Excel</b><span>Nokta, Y, X, Z sütunları</span></button>
       <button data-f="csv"><b>CSV</b><span>Excel'de ayrı hücreler</span></button>
+      <button data-f="pdf"><b>PDF</b><span>Çizimin çıktısı (A4 / A3, ölçekli)</span></button>
     </div>`);
   $('shBody').querySelector('.fmt').onclick=e=>{const b=e.target.closest('button[data-f]'); if(!b)return;
     const base=(M.file||'pafta').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
     const f=b.dataset.f;
+    if(f==='pdf'){openPDF($('xVis').checked);return;}
     if(f==='dxf'){saveText(base+'.dxf',buildDXF($('xVis').checked).join('\r\n')+'\r\n');return;}
     const pts=exportPoints($('xVis').checked); if(!pts.length){toast('Aktarılacak nokta yok.');return;}
     if(f==='ncn')saveText(base+'.NCN',pts.map(p=>`${p.n} ${p.y.toFixed(3)} ${p.x.toFixed(3)} ${p.z.toFixed(3)}`).join('\r\n')+'\r\n');
@@ -493,6 +498,102 @@ function openExport(){
     if(f==='csv')saveText(base+'.csv','﻿'+buildCSV(pts).join('\r\n')+'\r\n');
     if(f==='xlsx')saveBytes(base+'.xlsx',buildXLSX(pts),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   };
+}
+/* ---------- PDF çıktısı ---------- */
+// Çizim beyaz kâğıda göre renklerle yüksek çözünürlükte çizilir, JPEG olarak tek sayfalık PDF'e konur.
+const PAPER={A4:[297,210],A3:[420,297]};
+let pdfOpt={paper:'A4',area:'all',scale:0};
+try{const o=JSON.parse(localStorage.getItem('pafta.pdf')||'null'); if(o)pdfOpt=Object.assign(pdfOpt,o);}catch(e){}
+function openPDF(onlyVis){
+  const seg=(k,arr)=>`<div class="seg" data-k="${k}">`+arr.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(pdfOpt[k])===String(v)}">${t}</button>`).join('')+'</div>';
+  sheet('PDF çıktısı',`<p class="note">Çizim beyaz kâğıda uygun renklerle tek sayfa PDF olarak kaydedilir. Altında dosya adı, tarih, ölçek ve kuzey oku yer alır.</p>
+    <div class="pdfo"><b>Kâğıt</b>${seg('paper',[['A4','A4'],['A3','A3']])}
+    <b>Alan</b>${seg('area',[['all','Tüm çizim'],['view','Ekranda görünen']])}
+    <b>Ölçek</b>${seg('scale',[[0,'Sayfaya sığdır'],[500,'1/500'],[1000,'1/1000'],[2000,'1/2000'],[5000,'1/5000']])}</div>
+    <p class="note" id="pdfNote"></p>
+    <button class="bigbtn" id="pdfGo" style="width:100%">PDF oluştur</button>`);
+  const note=()=>{const r=plotFrame(); $('pdfNote').textContent=r?`Yaklaşık ölçek 1/${r.sc}${pdfOpt.scale&&r.crop?' · Çizimin tamamı sayfaya sığmıyor, ortası basılır.':''}`:'';};
+  $('shBody').querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'); if(!b)return; const k=g.dataset.k;
+    pdfOpt[k]=k==='scale'?+b.dataset.v:b.dataset.v; g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); try{localStorage.setItem('pafta.pdf',JSON.stringify(pdfOpt));}catch(e){} note();});
+  note();
+  $('pdfGo').onclick=()=>{$('pdfGo').disabled=true; $('pdfGo').textContent='Hazırlanıyor…';
+    setTimeout(()=>{try{const base=(M.file||'pafta').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
+      saveBytes(base+'.pdf',buildPDF(onlyVis),'application/pdf'); closeSheet&&closeSheet();}catch(e){toast('PDF oluşturulamadı');}
+      const g=$('pdfGo'); if(g){g.disabled=false; g.textContent='PDF oluştur';}},30);};
+}
+function plotFrame(){
+  if(!M)return null;
+  let [mw,mh]=PAPER[pdfOpt.paper]; // yatay; çizim dikse sayfa dikey olur
+  let x0,y0,x1,y1;
+  if(pdfOpt.area==='view'){const r=cv.getBoundingClientRect(); [x0,y1]=toW(0,0); [x1,y0]=toW(r.width,r.height);}
+  else [x0,y0,x1,y1]=M.box;
+  const w=Math.max(x1-x0,1),h=Math.max(y1-y0,1); if(h>w)[mw,mh]=[mh,mw];
+  const m=10, foot=14, aw=mw-2*m, ah=mh-2*m-foot; // mm
+  let sc, crop=false;
+  if(pdfOpt.scale){sc=pdfOpt.scale; crop=w*1000/sc>aw||h*1000/sc>ah;} else sc=Math.max(w*1000/aw,h*1000/ah)*1.05; // kenarlarda biraz boşluk
+  return {mw,mh,m,foot,aw,ah,cx:(x0+x1)/2,cy:(y0+y1)/2,sc:pdfOpt.scale||Math.ceil(sc/10)*10,k:1000/(pdfOpt.scale||sc),crop};
+}
+function printColor(c){ // koyu zemin renklerini beyaz kâğıtta okunur yap
+  let r,g,b; const m=/rgb\((\d+),(\d+),(\d+)\)/.exec(c);
+  if(m){r=+m[1];g=+m[2];b=+m[3];} else if(/^#[0-9a-f]{6}/i.test(c)){r=parseInt(c.substr(1,2),16);g=parseInt(c.substr(3,2),16);b=parseInt(c.substr(5,2),16);} else return '#000';
+  const lum=(0.299*r+0.587*g+0.114*b)/255; if(lum>0.85)return '#000';
+  if(lum>0.5){const f=0.5/lum; r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);}
+  return `rgb(${r},${g},${b})`;
+}
+function buildPDF(onlyVis){
+  const F=plotFrame(), DPI=pdfOpt.paper==='A3'?200:250, px=DPI/25.4; // mm → piksel
+  const W=Math.round(F.mw*px), H=Math.round(F.mh*px);
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  const ax=F.m*px, ay=F.m*px, aw=F.aw*px, ah=F.ah*px, s=F.k*px/1; // dünya metresi → piksel
+  const P=(x,y)=>[ax+aw/2+(x-F.cx)*s, ay+ah/2-(y-F.cy)*s];
+  const vis=L=>!onlyVis||L.visible;
+  g.save(); g.beginPath(); g.rect(ax,ay,aw,ah); g.clip();
+  g.setTransform(s,0,0,-s,ax+aw/2+(M.ox-F.cx)*s, ay+ah/2+(F.cy-M.oy)*s);
+  g.lineWidth=0.25*px/s; g.lineJoin='round'; g.lineCap='round';
+  M.paths.forEach(p=>{if(!vis(p.L))return; g.strokeStyle=printColor(p.color); g.stroke(p.p);});
+  g.setTransform(1,0,0,1,0,0);
+  const rad=0.45*px;
+  M.dots.forEach(it=>{if(!vis(it.L))return; const [x,y]=P(it.xy[0][0],it.xy[0][1]); g.fillStyle=printColor(it.color); g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();});
+  if(showNames){const fs=1.8*px; g.font=`600 ${fs}px system-ui,sans-serif`; g.textBaseline='bottom'; const taken=[];
+    M.dots.forEach(it=>{if(!vis(it.L)||!(it.name||'').trim())return; const [x,y]=P(it.xy[0][0],it.xy[0][1]); const t=it.name.trim(), w=g.measureText(t).width, bx=x+rad*1.6, by=y-rad;
+      if(taken.some(b=>bx<b[2]&&bx+w>b[0]&&by-fs<b[3]&&by>b[1]))return; taken.push([bx,by-fs,bx+w,by]); g.fillStyle=printColor(it.color); g.fillText(t,bx,by);});}
+  M.texts.forEach(it=>{if(!vis(it.L))return; const fp=(it.h||1)*s; if(fp<1.2*px*0.5)return; const [x,y]=P(it.xy[0][0],it.xy[0][1]);
+    g.save(); g.translate(x,y); if(it.rot)g.rotate(-it.rot*Math.PI/180); g.fillStyle=printColor(it.color); g.font=fp.toFixed(1)+'px system-ui,sans-serif'; g.textBaseline='alphabetic'; g.fillText(it.text,0,0); g.restore();});
+  if(UL.visible){const ln=(pts,col,close,wd)=>{if(pts.length<2)return; g.strokeStyle=col; g.lineWidth=wd*px; g.beginPath(); pts.forEach((q,i)=>{const [x,y]=P(q.y,q.x); i?g.lineTo(x,y):g.moveTo(x,y);}); if(close)g.closePath(); g.stroke();};
+    US.forEach(sh=>ln(sh.pts,'#c47f00',sh.closed,0.45)); ln(sevRing('sa'),'#0277bd',true,0.45); ln(sevRing('su'),'#e65100',true,0.45);}
+  g.restore();
+  // çerçeve ve alt bilgi
+  g.strokeStyle='#000'; g.lineWidth=0.35*px; g.strokeRect(ax,ay,aw,ah);
+  const fy=ay+ah+F.foot*px*0.62, d=new Date(), tarih=`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
+  g.fillStyle='#000'; g.textBaseline='middle'; g.font=`700 ${3.6*px}px system-ui,sans-serif`; g.fillText(M.file||'Pafta',ax,fy);
+  g.font=`500 ${3*px}px system-ui,sans-serif`; const r=`Ölçek 1/${F.sc}   ·   ${tarih}   ·   Pafta - NCZ Görüntüleyici`; g.fillText(r,ax+aw-g.measureText(r).width-14*px,fy);
+  // kuzey oku
+  const nx=ax+aw-6*px, ny=fy; g.beginPath(); g.moveTo(nx,ny-4.5*px); g.lineTo(nx+2.2*px,ny+3*px); g.lineTo(nx,ny+1.6*px); g.lineTo(nx-2.2*px,ny+3*px); g.closePath(); g.fill();
+  g.font=`700 ${2.4*px}px system-ui,sans-serif`; g.textAlign='center'; g.fillText('K',nx,ny-6.3*px); g.textAlign='left';
+  // ölçek çubuğu
+  const barM=[1,2,5,10,20,50,100,200,500,1000,2000].find(v=>v*s>=20*px)||1000, bl=barM*s, bx0=ax+aw*0.42, by0=fy;
+  g.lineWidth=0.3*px; g.strokeRect(bx0,by0-0.8*px,bl,1.6*px); g.fillRect(bx0,by0-0.8*px,bl/2,1.6*px);
+  g.font=`500 ${2.2*px}px system-ui,sans-serif`; g.fillText('0',bx0-0.6*px,by0+3*px); g.fillText(barM+' m',bx0+bl-2*px,by0+3*px);
+  const jpg=atob(c.toDataURL('image/jpeg',0.92).split(',')[1]);
+  return pdfFromJpeg(jpg,W,H,F.mw*72/25.4,F.mh*72/25.4);
+}
+function pdfFromJpeg(jpg,w,h,pw,ph){
+  const enc=new TextEncoder(), parts=[], offs=[]; let len=0;
+  const push=b=>{parts.push(b); len+=b.length;}, str=t=>push(enc.encode(t));
+  const img=new Uint8Array(jpg.length); for(let i=0;i<jpg.length;i++)img[i]=jpg.charCodeAt(i);
+  const content=`q ${pw.toFixed(2)} 0 0 ${ph.toFixed(2)} 0 0 cm /Im0 Do Q`;
+  str('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(n,body)=>{offs[n]=len; str(n+' 0 obj\n'); if(typeof body==='string')str(body); else body(); str('\nendobj\n');};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4,()=>{str(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`); push(img); str('\nendstream');});
+  obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  obj(6,`<< /Producer (Pafta) /Title (${(M.file||'Pafta').replace(/[()\\]/g,'').replace(/[^\x20-\x7e]/g,'_')}) >>`);
+  const xref=len; let x='xref\n0 7\n0000000000 65535 f \n'; for(let i=1;i<=6;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  str(x+`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out=new Uint8Array(len); let o=0; parts.forEach(b=>{out.set(b,o); o+=b.length;}); return out;
 }
 function openAbout(){
   sheet('Pafta hakkında',`<div class="about">
