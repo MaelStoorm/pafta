@@ -3,6 +3,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -43,5 +44,11 @@
                 <data android:mimeType="application/x-ncz" />
             </intent-filter>
         </activity>
+        <!-- Telefonun içinden kurulan hatırlatma ve güncelleme sonrası yenilik bildirimi -->
+        <receiver android:name=".Bildirim" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

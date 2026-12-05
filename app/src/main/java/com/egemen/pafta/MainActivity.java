@@ -103,6 +103,18 @@ public class MainActivity extends Activity {
         collectIntentUris(getIntent());
         web.loadUrl(START_URL);
         requestConsentThenAds();
+        Bildirim.kanal(this);
+        izinIste();
+    }
+
+    /* ---------------- Bildirim izni (Android 13+), bir kez sorulur ---------------- */
+    private void izinIste() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences p = getSharedPreferences("bildirim", MODE_PRIVATE);
+        if (p.getBoolean("izinSoruldu", false)) return;
+        p.edit().putBoolean("izinSoruldu", true).apply();
+        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7);
     }
 
     /* ---------------- Kenardan kenara ekran (Android 15+) ---------------- */
@@ -362,12 +374,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         if (adView != null) adView.pause();
+        Bildirim.hatirlatmaKur(this);
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        Bildirim.hatirlatmaIptal(this);
         if (adView != null) adView.resume();
     }
 

@@ -964,6 +964,11 @@ function degerlendir(){
   }catch(e){}
 }
 
+// Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
+(function(){try{const v='1.3.0'; if(localStorage.getItem('pafta.yeni')===v)return;
+  const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
+  if(!ilk)setTimeout(()=>toast('Yeni: Dışa aktar > PDF ile çizimini PDF olarak kaydedebilirsin.'),1500);}catch(e){}})();
+
 /* ---------- son dosyalar ----------
    Açılan dosyanın bir kopyası yalnızca bu cihazda (uygulamanın kendi deposunda) saklanır;
    listeden tek dokunuşla yeniden açılır, × ile silinir. Hiçbir yere gönderilmez. */
