@@ -8,7 +8,8 @@ import UIKit
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        true
+        Bildirim.basla()
+        return true
     }
 
     func application(_ application: UIApplication,
@@ -37,6 +38,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window = w
         for ctx in options.urlContexts { page.openIncoming(ctx.url) }
     }
+
+    func sceneWillEnterForeground(_ scene: UIScene) { Bildirim.acildi() }
+
+    func sceneDidEnterBackground(_ scene: UIScene) { Bildirim.arkaPlan() }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for ctx in URLContexts { page.openIncoming(ctx.url) }

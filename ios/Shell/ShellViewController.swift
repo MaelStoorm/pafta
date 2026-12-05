@@ -250,6 +250,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         pendingFiles.removeAll()
         guard let data = read(url) else { return toast("Dosya okunamadı: \(url.lastPathComponent)") }
         call("window.onNativeFile", [url.lastPathComponent, data.base64EncodedString()])
+        Bildirim.izinIste()
     }
 
     private func read(_ url: URL) -> Data? {

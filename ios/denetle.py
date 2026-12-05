@@ -11,7 +11,7 @@ from pathlib import Path
 YASAK = [
     r"AndroidBridge", r"android:start", r"android:end", r"[Aa]d[Mm]ob", r"[Rr]eklam", r"rewarded",
     r"purchase", r"[Bb]illing", r"workers\.dev", r"__vekil__", r"[Pp]roxy", r"ExtraCSS",
-    r"CLLocationManager", r"UNUserNotificationCenter", r"URLSession", r"Geolocation", r"Reminders",
+    r"CLLocationManager", r"URLSession", r"registerForRemoteNotifications", r"aps-environment", r"Geolocation", r"Reminders",
 ]
 hatalar = []
 for kok in sys.argv[1:]:
@@ -23,6 +23,10 @@ for kok in sys.argv[1:]:
             for m in re.finditer(y, metin):
                 satir = metin.count("\n", 0, m.start()) + 1
                 hatalar.append(f"{f}:{satir}: yasak ifade: {m.group(0)}")
+        # Yerel bildirimler yalnızca Bildirim.swift içinde kurulur (push yok)
+        if f.name != "Bildirim.swift":
+            for m in re.finditer(r"UNUserNotificationCenter|UserNotifications", metin):
+                hatalar.append(f"{f}:{metin.count(chr(10), 0, m.start()) + 1}: bildirim kodu yalnızca Bildirim.swift içinde olabilir")
         if f.suffix == ".html":
             for i, kod in enumerate(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", metin)):
                 with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as t:
