@@ -57,6 +57,9 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        Plus.shared.bildir = { [weak self] degisti in self?.plusGonder(degisti) }
+        Plus.shared.mesaj = { [weak self] m in self?.toast(m) }
+        Plus.shared.basla()
         web.load(URLRequest(url: URL(string: "\(SiteScheme.scheme)://\(SiteScheme.host)/\(config.startPage)")!))
     }
 
@@ -89,8 +92,13 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
               saveFile: function (n, d) { webkit.messageHandlers.shell.postMessage({ op: 'save', name: String(n), data: String(d) }); },
               saveFileBase64: function (n, d) { webkit.messageHandlers.shell.postMessage({ op: 'save', name: String(n), b64: String(d) }); },
               copy: function (t) { webkit.messageHandlers.shell.postMessage({ op: 'copy', text: String(t) }); },
-              requestReview: function () { webkit.messageHandlers.shell.postMessage({ op: 'review' }); }
+              requestReview: function () { webkit.messageHandlers.shell.postMessage({ op: 'review' }); },
+              isPlus: function () { return !!window.__plusDurum; },
+              plusPrices: function () { return JSON.stringify(window.__plusFiyat || {}); },
+              buyPlus: function (p) { webkit.messageHandlers.shell.postMessage({ op: 'plusAl', plan: String(p) }); },
+              restorePlus: function () { webkit.messageHandlers.shell.postMessage({ op: 'plusGeri' }); }
             };
+            window.__plusDurum = \(Plus.shared.plus ? "true" : "false");
             """)
         return list
     }
@@ -100,6 +108,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageReady = true
         flushPendingFiles()
+        plusGonder(false)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -182,6 +191,10 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
             }
         case "copy":
             UIPasteboard.general.string = body["text"] as? String ?? ""
+        case "plusAl":
+            Plus.shared.satinAl(body["plan"] as? String ?? "yil")
+        case "plusGeri":
+            Plus.shared.geriYukle()
         case "review":
             Degerlendirme.iste(in: view)
         case "log":
@@ -260,6 +273,13 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     }
 
     private func toast(_ message: String) { call("window.__toast", [message]) }
+
+    /// Plus durumunu ve mağaza fiyatlarını sayfaya yazar; durum değiştiyse sayfaya haber verir.
+    func plusGonder(_ degisti: Bool) {
+        let f = (try? JSONSerialization.data(withJSONObject: Plus.shared.fiyatlar)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+        web.evaluateJavaScript("window.__plusDurum=\(Plus.shared.plus ? "true" : "false");window.__plusFiyat=\(f);"
+            + (degisti ? "window.onPlusChanged&&window.onPlusChanged();" : ""), completionHandler: nil)
+    }
 
     func call(_ function: String, _ args: [Any]) {
         guard let json = try? JSONSerialization.data(withJSONObject: args),

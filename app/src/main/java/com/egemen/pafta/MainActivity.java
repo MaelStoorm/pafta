@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     private FrameLayout adContainer;
     private AdView adView;
     private WebViewAssetLoader assetLoader;
+    private Plus plus;
     private ConsentInformation consentInformation;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
 
@@ -100,6 +101,15 @@ public class MainActivity extends Activity {
         }
         applySystemBarInsets(root);
         setupWebView();
+        plus = new Plus(this, new Plus.Dinleyici() {
+            @Override public void degisti(boolean p) {
+                runOnUiThread(() -> {
+                    reklamlariAyarla();
+                    if (pageReady) web.evaluateJavascript("window.onPlusChanged&&window.onPlusChanged()", null);
+                });
+            }
+            @Override public void mesaj(String m) { toastJs(m); }
+        });
         collectIntentUris(getIntent());
         web.loadUrl(START_URL);
         requestConsentThenAds();
@@ -234,6 +244,19 @@ public class MainActivity extends Activity {
             startSave(name, bytes);
         }
 
+        // Pafta Plus
+        @JavascriptInterface
+        public boolean isPlus() { return plus != null && plus.plusMu(); }
+
+        @JavascriptInterface
+        public String plusPrices() { return plus == null ? "{}" : plus.fiyatlar(); }
+
+        @JavascriptInterface
+        public void buyPlus(String plan) { if (plus != null) plus.satinAl(plan); }
+
+        @JavascriptInterface
+        public void restorePlus() { if (plus != null) plus.kontrol(true); }
+
         @JavascriptInterface
         public void copy(String text) {
             runOnUiThread(() -> {
@@ -352,7 +375,21 @@ public class MainActivity extends Activity {
         if (consentInformation.canRequestAds()) startAds();
     }
 
+    /** Plus kullanıcısına reklam gösterilmez. */
+    private void reklamlariAyarla() {
+        if (plus != null && plus.plusMu()) {
+            if (adView != null) { adView.destroy(); adView = null; }
+            adContainer.removeAllViews();
+            adContainer.setVisibility(View.GONE);
+        } else {
+            adContainer.setVisibility(View.VISIBLE);
+            if (adsStarted.get() && adView == null) loadBanner();
+            else if (consentInformation != null && consentInformation.canRequestAds()) startAds();
+        }
+    }
+
     private void startAds() {
+        if (plus != null && plus.plusMu()) return;
         if (adsStarted.getAndSet(true)) return;
         new Thread(() -> {
             MobileAds.initialize(this, status -> { });
@@ -361,6 +398,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadBanner() {
+        if (plus != null && plus.plusMu()) return;
         adView = new AdView(this);
         adView.setAdUnitId(getString(R.string.admob_banner_id));
         DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -382,12 +420,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Bildirim.hatirlatmaIptal(this);
+        if (plus != null) plus.kontrol(false);
         if (adView != null) adView.resume();
     }
 
     @Override
     protected void onDestroy() {
         if (adView != null) adView.destroy();
+        if (plus != null) plus.kapat();
         if (web != null) web.destroy();
         super.onDestroy();
     }
