@@ -68,8 +68,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .tag{font-size:12px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
 
 /* alt bar */
-.bar{display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));flex:none;z-index:5}
-.bar button{border:0;background:transparent;border-radius:12px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.bar{display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));flex:none;z-index:5}
+.bar button{border:0;background:transparent;border-radius:12px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .bar button svg{width:26px;height:26px}
 .bar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .bar button:disabled{opacity:.35}
@@ -138,6 +138,25 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .three button[data-tag="su"]{border-color:#ff9f43;color:#ff9f43}.three button[data-tag="sa"]{border-color:#4fc3f7;color:#4fc3f7}
 .tg{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
 .tg.su{background:#ff9f4333;color:#ff9f43}.tg.sa{background:#4fc3f733;color:#4fc3f7}
+.pl{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.06em;background:linear-gradient(90deg,#ffd23f,#ff9f43);color:#1a1200;border-radius:6px;padding:2px 6px;vertical-align:2px;margin-left:4px}
+.tools{display:grid;gap:10px;margin-top:4px}
+.tools button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:14px}
+.tools button b{font-size:16px}.tools button span{font-size:13px;color:var(--muted);line-height:1.35}
+.tools button[aria-checked="true"]{border-color:var(--hl)}.tools em{font-style:normal;font-weight:800;color:var(--ink)}
+.plusban{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin:12px 0 4px;text-align:left;border:1px solid #ffd23f66;background:linear-gradient(135deg,#ffd23f1f,#ff9f4314);border-radius:14px;padding:12px 14px}
+.plusban b{color:#ffd23f;font-size:15px}.plusban span{font-size:13px;color:var(--muted)}
+.plusw{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#ffd23f1a;border:1px solid #ffd23f55;font-size:14px;line-height:1.4}
+.plusl{display:grid;gap:10px;margin:4px 0 14px}
+.plusl div{display:flex;gap:10px;align-items:flex-start}.plusl i{font-style:normal;color:#ffd23f;font-size:16px;line-height:1.2}
+.plusl span{font-size:13px;color:var(--muted);line-height:1.4}.plusl b{display:block;color:var(--ink);font-size:15px}
+.plusp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.plusp button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px;text-align:left}
+.plusp button[aria-pressed="true"]{border-color:#ffd23f;background:#ffd23f14}
+.plusp b{font-size:14px;color:var(--muted)}.plusp span{font-size:20px;font-weight:800}.plusp small{font-size:12px;color:#ffd23f}
+.linkb{display:block;margin:4px auto 0;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline;padding:8px}
+.arow{display:flex;gap:8px;align-items:center;margin:6px 0}.arow .inp{flex:1;min-width:0}
+.arow>button{border:0;border-radius:10px;padding:10px 16px;font-weight:800;background:var(--accent);color:var(--accent-ink)}
+.card .v.sm{font-size:14px}
 </style>
 </head>
 <body>
@@ -186,6 +205,8 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="1.5" transform="rotate(-30 12 12)"/><path d="M7.5 11.5 9 14M11 9.5l1.5 2.5M14.5 7.5 16 10" transform="rotate(0)"/></svg>Ölç</button>
   <button id="bPoints">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 9 7l8 3-3 9z"/><circle cx="5" cy="19" r="2" fill="currentColor"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="10" r="2" fill="currentColor"/><path d="M19 15v6M16 18h6"/></svg>Noktalar</button>
+  <button id="bTools" aria-pressed="false" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 15 9"/><path d="m14 4 1.2 2.8L18 8l-2.8 1.2L14 12l-1.2-2.8L10 8l2.8-1.2z" fill="currentColor"/><path d="M19 14v4M17 16h4"/></svg>Araçlar</button>
   <button id="bExport" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Dışa aktar</button>
 </nav>
@@ -346,6 +367,7 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(x-16,y); ctx.lineTo(x-5,y); ctx.moveTo(x+5,y); ctx.lineTo(x+16,y); ctx.moveTo(x,y-16); ctx.lineTo(x,y-5); ctx.moveTo(x,y+5); ctx.lineTo(x,y+16); ctx.stroke();
     if(pick.snapped)snapMark(x,y,pick.kind,'#ffd23f'); else {ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.stroke();}}
   if(meas.length&&meas[meas.length-1].snapped){const q=meas[meas.length-1],[x,y]=toS(q.x,q.y); snapMark(x,y,q.kind,'#ffd23f');}
+  drawPlus();
   updateScale(r.width);
 }
 function updateScale(w){
@@ -412,6 +434,7 @@ function nearestPoint(p){ // aynı yerdeki adlı nokta
   let best=null,bd=1e-6; M.dots.forEach(it=>{const d=Math.hypot(it.xy[0][0]-p.x,it.xy[0][1]-p.y); if(d<=bd){bd=d;best=it;}}); return best;
 }
 function tap(sx,sy){
+  if(tapPlus(sx,sy))return;
   if(mode==='coord'){pick=snap(sx,sy); pick.pt=pick.snapped&&pick.kind==='end'?nearestPoint(pick):null; draw(); showCoord();}
   else if(mode==='measure'){meas.push(snap(sx,sy)); draw(); showMeasure();}
   else if(mode==='draw'){const q=snap(sx,sy); if(!q.snapped){toast('Bir noktaya dokun');return;} const pt=q.kind==='end'?nearestPoint(q):null; drw.push({n:pt&&pt.name?pt.name.trim():'',y:q.x,x:q.y,z:pt&&pt.z!=null?pt.z:null}); draw(); showDraw();}
@@ -420,11 +443,11 @@ function tap(sx,sy){
 /* ---------- modlar ---------- */
 function clearMode(){mode='x';setMode('x');}
 function setMode(m){
-  mode=mode===m?'':m; pick=null; meas=[]; drw=[];
+  mode=mode===m?'':m; pick=null; meas=[]; drw=[]; azw=[]; yaziAt=null; sm=[];
   $('bCoord').setAttribute('aria-pressed',mode==='coord'); $('bMeasure').setAttribute('aria-pressed',mode==='measure');
   if(mode)TIN=null;
-  const h=$('hint'); h.hidden=!mode; h.textContent=mode==='coord'?'Koordinatını görmek istediğin yere dokun':mode==='draw'?'Birleştirmek istediğin noktalara sırayla dokun':'Ölçmek için noktalara sırayla dokun';
-  $('card').hidden=true; if(mode==='draw')showDraw(); draw();
+  const h=$('hint'); h.hidden=!mode; h.textContent=mode==='coord'?'Koordinatını görmek istediğin yere dokun':mode==='draw'?'Birleştirmek istediğin noktalara sırayla dokun':mode==='azim'?'Başlangıç noktasına dokun':mode==='yazi'?'Yazının yerine dokun':mode==='semt'?'İki noktaya sırayla dokun':'Ölçmek için noktalara sırayla dokun';
+  $('card').hidden=true; if(mode==='draw')showDraw(); if(mode==='azim')showAzim(); if(mode==='yazi')showYazi(); if(mode==='semt')showSemt(); $('bTools').setAttribute('aria-pressed',['azim','yazi','semt'].includes(mode)); draw();
 }
 function showCoord(){
   const c=$('card'); const p=pick, pt=p.pt;
@@ -478,6 +501,7 @@ function exportPoints(onlyVisible){
 function openExport(){
   const all=exportPoints(false).length;
   sheet('Dışa aktar',`<p class="note">Çizimdeki <b>${all}</b> nokta, nokta adları ve kotlarıyla birlikte dosyaya yazılır.</p>
+    ${isPlus()?'':`<button class="plusban" id="xPlus"><b>Bu ay kalan ücretsiz çıktı: ${ciktiKalan()}/${PLUS_FREE}</b><span>Sınırsız ve damgasız çıktı için Pafta Plus ✦</span></button>`}
     <label class="chk"><input type="checkbox" id="xVis" checked> Sadece görünen katmanlar</label>
     <div class="fmt">
       <button data-f="ncn"><b>NCN</b><span>Netcad nokta dosyası</span></button>
@@ -487,10 +511,13 @@ function openExport(){
       <button data-f="csv"><b>CSV</b><span>Excel'de ayrı hücreler</span></button>
       <button data-f="pdf"><b>PDF</b><span>Çizimin çıktısı (A4 / A3, ölçekli)</span></button>
     </div>`);
+  if($('xPlus'))$('xPlus').onclick=()=>openPlus();
   $('shBody').querySelector('.fmt').onclick=e=>{const b=e.target.closest('button[data-f]'); if(!b)return;
     const base=(M.file||'pafta').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
     const f=b.dataset.f;
     if(f==='pdf'){openPDF($('xVis').checked);return;}
+    if(f!=='dxf'&&!exportPoints($('xVis').checked).length){toast('Aktarılacak nokta yok.');return;}
+    if(!ciktiIzin())return;
     if(f==='dxf'){saveText(base+'.dxf',buildDXF($('xVis').checked).join('\r\n')+'\r\n');return;}
     const pts=exportPoints($('xVis').checked); if(!pts.length){toast('Aktarılacak nokta yok.');return;}
     if(f==='ncn')saveText(base+'.NCN',pts.map(p=>`${p.n} ${p.y.toFixed(3)} ${p.x.toFixed(3)} ${p.z.toFixed(3)}`).join('\r\n')+'\r\n');
@@ -511,12 +538,16 @@ function openPDF(onlyVis){
     <b>Alan</b>${seg('area',[['all','Tüm çizim'],['view','Ekranda görünen']])}
     <b>Ölçek</b>${seg('scale',[[0,'Sayfaya sığdır'],[500,'1/500'],[1000,'1/1000'],[2000,'1/2000'],[5000,'1/5000']])}</div>
     <p class="note" id="pdfNote"></p>
+    <div class="pdfo"><b>Alt bilgi ${isPlus()?'':'<i class="pl">PLUS</i>'}</b><input class="inp" id="pdfAntet" placeholder="Adın ya da firman (ör. Çalıkoğlu Harita)" value="${esc(pdfOpt.antet||'')}" ${isPlus()?'':'readonly'}></div>
+    ${isPlus()?'':`<p class="note">Ücretsiz sürümde PDF'in sağ alt köşesine küçük bir Pafta damgası basılır. Bu ay kalan ücretsiz çıktı: ${ciktiKalan()}/${PLUS_FREE}</p>`}
     <button class="bigbtn" id="pdfGo" style="width:100%">PDF oluştur</button>`);
+  $('pdfAntet').onfocus=()=>{if(!isPlus()){$('pdfAntet').blur(); openPlus('antet');}};
+  $('pdfAntet').oninput=()=>{pdfOpt.antet=$('pdfAntet').value.slice(0,60); try{localStorage.setItem('pafta.pdf',JSON.stringify(pdfOpt));}catch(e){}};
   const note=()=>{const r=plotFrame(); $('pdfNote').textContent=r?`Yaklaşık ölçek 1/${r.sc}${pdfOpt.scale&&r.crop?' · Çizimin tamamı sayfaya sığmıyor, ortası basılır.':''}`:'';};
   $('shBody').querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'); if(!b)return; const k=g.dataset.k;
     pdfOpt[k]=k==='scale'?+b.dataset.v:b.dataset.v; g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); try{localStorage.setItem('pafta.pdf',JSON.stringify(pdfOpt));}catch(e){} note();});
   note();
-  $('pdfGo').onclick=()=>{$('pdfGo').disabled=true; $('pdfGo').textContent='Hazırlanıyor…';
+  $('pdfGo').onclick=()=>{if(!ciktiIzin())return; $('pdfGo').disabled=true; $('pdfGo').textContent='Hazırlanıyor…';
     setTimeout(()=>{try{const base=(M.file||'pafta').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
       saveBytes(base+'.pdf',buildPDF(onlyVis),'application/pdf'); closeSheet&&closeSheet();}catch(e){toast('PDF oluşturulamadı');}
       const g=$('pdfGo'); if(g){g.disabled=false; g.textContent='PDF oluştur';}},30);};
@@ -562,12 +593,14 @@ function buildPDF(onlyVis){
     g.save(); g.translate(x,y); if(it.rot)g.rotate(-it.rot*Math.PI/180); g.fillStyle=printColor(it.color); g.font=fp.toFixed(1)+'px system-ui,sans-serif'; g.textBaseline='alphabetic'; g.fillText(it.text,0,0); g.restore();});
   if(UL.visible){const ln=(pts,col,close,wd)=>{if(pts.length<2)return; g.strokeStyle=col; g.lineWidth=wd*px; g.beginPath(); pts.forEach((q,i)=>{const [x,y]=P(q.y,q.x); i?g.lineTo(x,y):g.moveTo(x,y);}); if(close)g.closePath(); g.stroke();};
     US.forEach(sh=>ln(sh.pts,'#c47f00',sh.closed,0.45)); ln(sevRing('sa'),'#0277bd',true,0.45); ln(sevRing('su'),'#e65100',true,0.45);}
+  pdfPlus(g,P,px,s);
   g.restore();
+  pdfDamga(g,ax,ay,aw,ah,px);
   // çerçeve ve alt bilgi
   g.strokeStyle='#000'; g.lineWidth=0.35*px; g.strokeRect(ax,ay,aw,ah);
   const fy=ay+ah+F.foot*px*0.62, d=new Date(), tarih=`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
   g.fillStyle='#000'; g.textBaseline='middle'; g.font=`700 ${3.6*px}px system-ui,sans-serif`; g.fillText(M.file||'Pafta',ax,fy);
-  g.font=`500 ${3*px}px system-ui,sans-serif`; const r=`Ölçek 1/${F.sc}   ·   ${tarih}   ·   Pafta - NCZ Görüntüleyici`; g.fillText(r,ax+aw-g.measureText(r).width-14*px,fy);
+  g.font=`500 ${3*px}px system-ui,sans-serif`; const ant=isPlus()&&(pdfOpt.antet||'').trim(), r=`Ölçek 1/${F.sc}   ·   ${tarih}   ·   ${ant?ant.trim():'Pafta - NCZ Görüntüleyici'}`; g.fillText(r,ax+aw-g.measureText(r).width-14*px,fy);
   // kuzey oku
   const nx=ax+aw-6*px, ny=fy; g.beginPath(); g.moveTo(nx,ny-4.5*px); g.lineTo(nx+2.2*px,ny+3*px); g.lineTo(nx,ny+1.6*px); g.lineTo(nx-2.2*px,ny+3*px); g.closePath(); g.fill();
   g.font=`700 ${2.4*px}px system-ui,sans-serif`; g.textAlign='center'; g.fillText('K',nx,ny-6.3*px); g.textAlign='left';
@@ -597,13 +630,14 @@ function pdfFromJpeg(jpg,w,h,pw,ph){
 }
 function openAbout(){
   sheet('Pafta hakkında',`<div class="about">
-    <p><b>Pafta</b>, NCZ çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış ücretsiz bir uygulamadır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
+    <p><b>Pafta</b>, NCZ çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
+    <button class="plusban" id="abPlus"><b>${isPlus()?'Pafta Plus ✦ etkin':'Pafta Plus ✦'}</b><span>${isPlus()?'Teşekkürler!':'Azimutla çizim, yazı, kenar ölçüleri, sınırsız ve damgasız çıktı'}</span></button>
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
     <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmi olarak desteklenen bir uygulama değildir.</p>
     <p class="note">Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.</p>
     ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne</p>`:''}
-  </div>`);
+  </div>`);  $('abPlus').onclick=()=>openPlus();
 }
 
 /* ---------- dışa aktarma biçimleri ---------- */
@@ -635,6 +669,7 @@ function buildDXF(onlyVisible){
     if(su.length>1)poly('SEV_UST',su.map(p=>[p.y,p.x]),su.length>2,0);
     if(sa.length>1)poly('SEV_ALT',sa.map(p=>[p.y,p.x]),sa.length>2,0);
   }
+  dxfPlus(g,n,txt,h,isFinite(minY)?[minY,minX,maxY,maxX]:null);
   g(0,'ENDSEC');g(0,'EOF');
   return L;
 }
@@ -721,7 +756,7 @@ function ensureVisible(){ // girilen noktalardan biri ekran dışındaysa hepsin
 function showApp(){
   if(!M)M=emptyModel();
   $('empty').hidden=true; $('fabs').hidden=false; $('scale').hidden=false; if(M.empty)$('fname').textContent='Noktalarım';
-  ['bLayers','bCoord','bMeasure','bExport'].forEach(id=>$(id).disabled=false);
+  ['bLayers','bCoord','bMeasure','bExport','bTools'].forEach(id=>$(id).disabled=false);
 }
 function newProject(){ if(!M){M=emptyModel(); syncUser(); showApp(); resize(); fit();} openPoints(); }
 function parseLines(t){ // her satır: ad Y X Z  (ayraç boşluk, sekme, ; veya ,)
@@ -754,6 +789,7 @@ function openPoints(){
     <p class="note" style="margin:2px 0 6px">Noktaları işaretleyip etiketle. Adı ŞÜ/SU ile başlayanlar şev üst, ŞA/SA ile başlayanlar şev alt olarak kendiliğinden işaretlenir.</p>
     ${UP.filter(p=>p.t==='su').length>=3?`<button class="btnp" id="pSev" type="button" style="width:100%;margin-bottom:6px">Şev kübajı hesapla</button>`:''}`:''}
     ${US.length?`<div class="sec">Çizimlerim</div>${shp}`:''}
+    ${UT.length?`<div class="sec">Yazılarım</div>${UT.map((t,i)=>`<div class="prow"><div class="pc"><b>${esc(t.t)}</b>${f3(t.y)}  ${f3(t.x)} · ${String(t.h).replace('.',',')} m</div><button class="del" data-tdel="${i}" aria-label="Yazıyı sil">×</button></div>`).join('')}`:''}
     ${UP.length?`<div class="sec">Girilen noktalar</div>${rows}<div class="two" style="margin-top:12px"><button id="pFit" type="button">Haritada göster</button><button id="pClr" type="button" class="danger" style="color:var(--err)">${openPoints.arm?'Emin misin? Sil':'Tümünü sil'}</button></div>`:'<p class="note">Henüz nokta yok. Koordinatını yazıp “Ekle”ye bas, ya da Koordinat modunda çizimdeki bir yere dokunup “Nokta ekle” de.</p>'}`);
   openPoints.arm=false;
   const keep=()=>{openPoints.sel=[...$('shBody').querySelectorAll('input[data-sel]:checked')].map(c=>UP[+c.dataset.sel].n);};
@@ -767,6 +803,7 @@ function openPoints(){
   const body=$('shBody');
   body.onclick=e=>{const t=e.target;
     if(t.dataset.del!=null){keep(); UP.splice(+t.dataset.del,1); saveUser(); syncUser(); draw(); openPoints(); return;}
+    if(t.dataset.tdel!=null){UT.splice(+t.dataset.tdel,1); saveUT(); draw(); keep(); openPoints(); return;}
     if(t.dataset.sdel!=null){US.splice(+t.dataset.sdel,1); saveUser(); draw(); keep(); openPoints(); return;}
     if(t.dataset.calc!=null){const s=US[+t.dataset.calc]; openCalc('Alan '+(+t.dataset.calc+1),s.pts,zpFor(s.pts),true); return;}
     if(t.dataset.tag!=null){keep(); const s=new Set(openPoints.sel); if(!s.size){toast('Önce noktaları işaretle');return;}
@@ -774,7 +811,7 @@ function openPoints(){
       toast(s.size+' nokta: '+(TAGN[t.dataset.tag]||'etiket kaldırıldı')); return;}
     if(t.id==='pSev'){openSev(); return;}
     if(t.id==='pFit'){closeSheet(); fit(); return;}
-    if(t.id==='pClr'){if(!openPoints.armed){openPoints.armed=true; t.textContent='Emin misin? Sil'; return;} openPoints.armed=false; UP=[];US=[]; openPoints.sel=[]; saveUser(); syncUser(); draw(); openPoints(); toast('Noktalar silindi'); return;}
+    if(t.id==='pClr'){if(!openPoints.armed){openPoints.armed=true; t.textContent='Emin misin? Sil'; return;} openPoints.armed=false; UP=[];US=[];UT=[];saveUT(); openPoints.sel=[]; saveUser(); syncUser(); draw(); openPoints(); toast('Noktalar silindi'); return;}
     if(t.id==='pDraw'){keep(); closeSheet(); showApp(); ensureVisible(); if(mode!=='draw')setMode('draw'); return;}
     if(t.id==='pCalc'){keep(); const s=new Set(openPoints.sel); const pts=s.size>=3?UP.filter(p=>s.has(p.n)):UP; if(pts.length<3){toast('En az 3 nokta gerekir');return;} openCalc(s.size>=3?s.size+' seçili nokta':'Tüm noktalar',pts,pts.filter(p=>p.z!=null));}
   };
@@ -920,7 +957,7 @@ function loadBytes(bytes,name){
     try{
       const r=parseNCZ(bytes); M=buildModel(r,name); syncUser(); TIN=null;
       $('empty').hidden=true; $('fabs').hidden=false; $('scale').hidden=false; $('fname').textContent=name;
-      ['bLayers','bCoord','bMeasure','bExport'].forEach(id=>$(id).disabled=false);
+      ['bLayers','bCoord','bMeasure','bExport','bTools'].forEach(id=>$(id).disabled=false);
       clearMode();
       resize(); fit();
       const un=Object.values(M.unsupported).reduce((a,b)=>a+b,0);
@@ -942,7 +979,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(
   try{const n=i.value.length; i.setSelectionRange(n,n);}catch(_){}});
 $('openBtn').onclick=openRecent; $('emptyOpen').onclick=openFile;
 $('infoBtn').onclick=openAbout;
-$('bLayers').onclick=openLayers; $('bExport').onclick=openExport;
+$('bLayers').onclick=openLayers; $('bExport').onclick=openExport; $('bTools').onclick=()=>{if(['azim','yazi','semt'].includes(mode)){setMode(mode);return;} openTools();};
 $('bPoints').onclick=()=>{if(!M){newProject();return;} openPoints();}; $('newBtn').onclick=newProject;
 $('bCoord').onclick=()=>setMode('coord'); $('bMeasure').onclick=()=>setMode('measure');
 $('zFit').onclick=fit;
@@ -1072,7 +1109,186 @@ $('demoBtn').onclick=()=>{
 };
 function loadBytesModel(r,name){ // örnek için ayrıştırıcıyı atla
   M=buildModel(r,name); syncUser(); TIN=null; $('empty').hidden=true; $('fabs').hidden=false; $('scale').hidden=false; $('fname').textContent=name+' (örnek)';
-  ['bLayers','bCoord','bMeasure','bExport'].forEach(id=>$(id).disabled=false); clearMode(); resize(); fit();
+  ['bLayers','bCoord','bMeasure','bExport','bTools'].forEach(id=>$(id).disabled=false); clearMode(); resize(); fit();
+}
+
+/* ---------- Pafta Plus ----------
+  Plus durumunu mağaza bildirir (AppBridge.isPlus; satın alma AppBridge.buyPlus / restorePlus).
+  Ücretsiz sürümde dışa aktarma ayda PLUS_FREE kez yapılabilir ve PDF/DXF çıktısına küçük bir Pafta damgası basılır. */
+const PLUS_FREE=3;
+function isPlus(){try{if(window.__plusTest)return true; if(AB&&AB.isPlus)return !!AB.isPlus();}catch(e){} return false;}
+function ciktiDurum(){const d=new Date(), ay=d.getFullYear()+'-'+(d.getMonth()+1); let o={}; try{o=JSON.parse(localStorage.getItem('pafta.cikti')||'{}');}catch(e){} if(o.ay!==ay)o={ay,n:0}; return o;}
+function ciktiKalan(){return Math.max(0,PLUS_FREE-ciktiDurum().n);}
+function ciktiIzin(){ // dışa aktarmadan hemen önce: hak varsa düşer ve true döner
+  if(isPlus())return true; const o=ciktiDurum(); if(o.n>=PLUS_FREE){openPlus('cikti');return false;}
+  o.n++; try{localStorage.setItem('pafta.cikti',JSON.stringify(o));}catch(e){}
+  const k=PLUS_FREE-o.n; setTimeout(()=>toast(k?`Bu ay ${k} ücretsiz çıktı hakkın kaldı`:'Bu ayki son ücretsiz çıktın buydu'),1600); return true;}
+function needPlus(why){if(isPlus())return true; openPlus(why||'ozellik'); return false;}
+window.onPlusChanged=function(){ // mağaza satın alma / geri yükleme sonrası çağırır
+  if(openPlus.on&&!$('sheet').hidden)openPlus(); draw(); toast(isPlus()?'Pafta Plus etkin. Teşekkürler!':'Pafta Plus etkin değil');};
+const PLUS_LIST=[
+  ['Azimutla çizim','Bir noktadan semt (grad) ve mesafe girerek çiz; köşe noktaları kendiliğinden oluşur.'],
+  ['Yazı ekleme','Paftanın istediğin yerine not, ada/parsel no ya da açıklama yaz.'],
+  ['Kenar ölçüleri','Çizdiğin her kenarın uzunluğu çizginin üstüne yazılır; PDF ve DXF çıktısına da geçer.'],
+  ['Semt ve kot farkı','İki nokta arasındaki semti, mesafeyi, kot farkını ve eğimi gör.'],
+  ['Sınırsız, damgasız çıktı','PDF, DXF ve nokta dosyalarını sınırsız al; PDF alt bilgisine kendi adını ya da firmanı yaz.']];
+let plusPlan='yil';
+function openPlus(why){
+  openPlus.on=true; const on=isPlus();
+  let pr={ay:'99,99 ₺',yil:'799,99 ₺'}; try{if(AB&&AB.plusPrices)pr=Object.assign(pr,JSON.parse(AB.plusPrices()||'{}'));}catch(e){}
+  const head=on?'':why==='cikti'?`<p class="plusw">Bu ayki ${PLUS_FREE} ücretsiz çıktı hakkını kullandın. Hakkın ayın başında yenilenir; beklemeden sınırsız ve damgasız çıktı için Plus'a geç.</p>`
+    :why?`<p class="plusw">Bu araç Pafta Plus'ta.</p>`:'';
+  sheet(on?'Pafta Plus ✦ etkin':'Pafta Plus ✦',`${head}<div class="plusl">${PLUS_LIST.map(([a,b])=>`<div><i>✦</i><span><b>${a}</b>${b}</span></div>`).join('')}</div>
+    ${on?'<p class="note">Teşekkürler! Aboneliğini Google Play ya da App Store hesabından yönetebilirsin.</p>':`
+    <div class="plusp"><button data-plan="yil" aria-pressed="${plusPlan==='yil'}"><b>Yıllık</b><span>${esc(pr.yil)}</span><small>2 ay bedava</small></button>
+      <button data-plan="ay" aria-pressed="${plusPlan==='ay'}"><b>Aylık</b><span>${esc(pr.ay)}</span><small>İstediğin zaman iptal</small></button></div>
+    <button class="bigbtn" id="plusGo" style="width:100%">Plus'a geç</button>
+    <p class="note" style="text-align:center">Dosya açma, nokta ekleme, ölçüm, alan ve hacim hesabı her zaman ücretsiz.</p>
+    <button class="linkb" id="plusRestore">Satın alımları geri yükle</button>`}`);
+  if(on)return;
+  $('shBody').querySelector('.plusp').onclick=e=>{const b=e.target.closest('button[data-plan]'); if(!b)return; plusPlan=b.dataset.plan; $('shBody').querySelectorAll('.plusp button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+  $('plusGo').onclick=()=>{if(AB&&AB.buyPlus)AB.buyPlus(plusPlan); else toast('Pafta Plus çok yakında mağazada');};
+  $('plusRestore').onclick=()=>{if(AB&&AB.restorePlus)AB.restorePlus(); else toast('Geri yüklenecek satın alım bulunamadı');};
+}
+
+/* ---------- Araçlar (Plus) ---------- */
+let azw=[], azSave=true, yaziAt=null, sm=[], dimsOn=false;
+let UT=[]; try{UT=JSON.parse(localStorage.getItem('pafta.yazilar')||'[]'); dimsOn=localStorage.getItem('pafta.olcu')==='1';}catch(e){UT=[];}
+function saveUT(){try{localStorage.setItem('pafta.yazilar',JSON.stringify(UT)); localStorage.setItem('pafta.olcu',dimsOn?'1':'0');}catch(e){}}
+const GR=Math.PI/200, gfmt=v=>v.toFixed(4).replace('.',',')+'ᵍ';
+function semt(a,b){let t=Math.atan2(b.y-a.y,b.x-a.x)/GR; if(t<0)t+=400; return t;} // a,b: {y: sağa, x: yukarı}; kuzeyden saat yönünde, grad
+function openTools(){
+  const L=isPlus()?'':'<i class="pl">PLUS</i>';
+  sheet('Araçlar',`<div class="tools">
+    <button data-t="azim"><b>Azimutla çiz ${L}</b><span>Semt (grad) ve mesafe girerek çizgi ya da alan çiz</span></button>
+    <button data-t="yazi"><b>Yazı ekle ${L}</b><span>Paftaya not, ada/parsel no, açıklama yaz</span></button>
+    <button data-t="semt"><b>Semt / mesafe ${L}</b><span>İki nokta arası semt, mesafe, kot farkı, eğim</span></button>
+    <button data-t="olcu" role="switch" aria-checked="${dimsOn}"><b>Kenar ölçüleri ${L}</b><span>Çizimlerinin kenar uzunlukları: <em>${dimsOn?'açık':'kapalı'}</em></span></button>
+  </div>${isPlus()?'':`<button class="plusban" id="tPlus"><b>Pafta Plus ✦</b><span>Bu araçlar ve sınırsız, damgasız çıktı · Bu ay kalan ücretsiz çıktı: ${ciktiKalan()}/${PLUS_FREE}</span></button>`}`);
+  $('shBody').onclick=e=>{if(e.target.closest('#tPlus')){openPlus();return;}
+    const b=e.target.closest('button[data-t]'); if(!b)return; const t=b.dataset.t; if(!needPlus(t))return;
+    if(t==='olcu'){dimsOn=!dimsOn; saveUT(); draw(); openTools(); toast('Kenar ölçüleri '+(dimsOn?'açık':'kapalı')+(dimsOn&&!US.length?' · Önce bir çizim yap':'')); return;}
+    closeSheet(); if(mode!==t)setMode(t);};
+}
+function azName(){let i=1; const has=n=>UP.some(p=>p.n===n); while(has('A'+i))i++; return 'A'+i;}
+function showAzim(){
+  const c=$('card'), n=azw.length;
+  if(!n){c.innerHTML=`<div class="title">Azimutla çiz</div><div class="row"><span class="k">Başlangıç noktasına dokun</span></div><div class="acts"><button id="aCancel">Vazgeç</button></div>`; c.hidden=false; $('aCancel').onclick=()=>setMode('azim'); return;}
+  const last=azw[n-1], tot=polyLen(azw,false);
+  c.innerHTML=`<div class="title">Azimutla çiz <span class="tag">${n-1} kenar</span></div>
+    <div class="row"><span class="k">${n>1?'Son nokta':'Başlangıç'} ${esc(last.n||'')}</span><span class="v sm">${f3(last.y)}  ${f3(last.x)}</span></div>
+    <div class="arow"><input class="inp" id="aS" inputmode="decimal" placeholder="Semt (grad)" enterkeyhint="next"><input class="inp" id="aD" inputmode="decimal" placeholder="Mesafe (m)" enterkeyhint="done"><button id="aAdd" class="pri">Ekle</button></div>
+    ${n>1?`<div class="row"><span class="k">Toplam uzunluk</span><span class="v">${tot.toFixed(2)} m</span></div>`:''}
+    ${n>2?`<div class="row"><span class="k">Kapanış</span><span class="v sm">${Math.hypot(last.y-azw[0].y,last.x-azw[0].x).toFixed(2)} m · ${gfmt(semt(last,azw[0]))}</span></div>`:''}
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="aPts" ${azSave?'checked':''}> Köşeleri nokta olarak kaydet (A1, A2…)</label>
+    <div class="acts"><button id="aUndo">Geri al</button>${n>1?'<button id="aLine">Çizgi bitir</button>':''}${n>2?'<button id="aClose" class="pri">Kapat · alan</button>':''}${n<2?'<button id="aCancel">Vazgeç</button>':''}</div>`;
+  c.hidden=false;
+  const add=()=>{const t=num($('aS').value), d=num($('aD').value);
+    if(!isFinite(t)||!isFinite(d)||d<=0){toast('Semt (grad) ve mesafeyi yaz'); (isFinite(t)?$('aD'):$('aS')).focus(); return;}
+    azw.push({n:'',y:last.y+d*Math.sin(t*GR),x:last.x+d*Math.cos(t*GR),z:null,az:t,d}); draw(); ensureAzVisible(); showAzim(); setTimeout(()=>{const s=$('aS'); if(s)s.focus();},30);};
+  $('aAdd').onclick=add; $('aS').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aD').focus();}}); $('aD').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add();}});
+  $('aPts').onchange=e=>{azSave=e.target.checked;};
+  $('aUndo').onclick=()=>{azw.pop(); draw(); showAzim();};
+  if($('aCancel'))$('aCancel').onclick=()=>setMode('azim');
+  const fin=closed=>{const P=azw.map(p=>Object.assign({},p));
+    if(azSave)P.forEach((p,i)=>{if(i===0&&p.n)return; p.n=azName(); UP.push({n:p.n,y:p.y,x:p.x,z:null});});
+    US.push({pts:P.map(p=>({n:p.n,y:p.y,x:p.x,z:p.z})),closed}); saveUser(); syncUser(); setMode('azim'); draw();
+    if(closed)openCalc('Alan '+US.length,US[US.length-1].pts,zpFor(US[US.length-1].pts),true); else toast('Çizgi kaydedildi · '+polyLen(P,false).toFixed(2)+' m');};
+  if($('aLine'))$('aLine').onclick=()=>fin(false);
+  if($('aClose'))$('aClose').onclick=()=>fin(true);
+  if(n===1)setTimeout(()=>{const s=$('aS'); if(s)s.focus();},30);
+}
+function ensureAzVisible(){const r=cv.getBoundingClientRect(), p=azw[azw.length-1], [x,y]=toS(p.y,p.x);
+  if(x<20||y<20||x>r.width-20||y>r.height*0.55){view.tx+=r.width/2-x; view.ty+=r.height*0.3-y; draw();}}
+const YAZI_H=[0.5,1,2,5];
+function showYazi(){
+  const c=$('card'); const h=showYazi.h||1;
+  if(!yaziAt){c.innerHTML=`<div class="title">Yazı ekle</div><div class="row"><span class="k">Yazının başlayacağı yere dokun</span></div><div class="acts"><button id="yCancel">Kapat</button></div>`; c.hidden=false; $('yCancel').onclick=()=>setMode('yazi'); return;}
+  c.innerHTML=`<div class="title">Yazı ekle <span class="tag">${f3(yaziAt.y)}  ${f3(yaziAt.x)}</span></div>
+    <input class="inp" id="yT" placeholder="Yazı (ör. 101 ada 5 parsel)" enterkeyhint="done" style="width:100%;margin:4px 0 8px">
+    <div class="arow"><span class="k" style="flex:none">Boy</span><div class="seg" id="yH" style="flex:1">${YAZI_H.map(v=>`<button data-v="${v}" aria-pressed="${v===h}">${String(v).replace('.',',')} m</button>`).join('')}</div>
+      <input class="inp" id="yR" inputmode="decimal" placeholder="Açı ᵍ" style="width:76px;flex:none" value="${showYazi.r||''}"></div>
+    <div class="acts"><button id="yCancel">Kapat</button><button id="yAdd" class="pri">Ekle</button></div>`;
+  c.hidden=false;
+  $('yH').onclick=e=>{const b=e.target.closest('button'); if(!b)return; showYazi.h=+b.dataset.v; $('yH').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+  const add=()=>{const t=$('yT').value.trim(); if(!t){toast('Yazıyı yaz');$('yT').focus();return;} const r=num($('yR').value); showYazi.r=isFinite(r)?$('yR').value:'';
+    UT.push({y:yaziAt.y,x:yaziAt.x,t,h:showYazi.h||1,r:isFinite(r)?r:0}); saveUT(); yaziAt=null; draw(); showYazi(); toast('Yazı eklendi · başka yere dokunup devam edebilirsin');};
+  $('yAdd').onclick=add; $('yT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add();}});
+  $('yCancel').onclick=()=>setMode('yazi');
+  setTimeout(()=>{const i=$('yT'); if(i)i.focus();},30);
+}
+function showSemt(){
+  const c=$('card');
+  if(sm.length<2){c.innerHTML=`<div class="title">Semt / mesafe</div><div class="row"><span class="k">${sm.length?'İkinci noktaya dokun':'Birinci noktaya dokun'}</span></div><div class="acts"><button id="sCancel">Kapat</button></div>`; c.hidden=false; $('sCancel').onclick=()=>setMode('semt'); return;}
+  const [a,b]=sm, d=Math.hypot(b.y-a.y,b.x-a.x), dz=a.z!=null&&b.z!=null?b.z-a.z:null, t=semt(a,b), t2=(t+200)%400;
+  const nm=p=>p.n?esc(p.n):'•';
+  c.innerHTML=`<div class="title">${nm(a)} → ${nm(b)}</div>
+    <div class="row"><span class="k">Semt ${nm(a)}→${nm(b)}</span><span class="v">${gfmt(t)}</span></div>
+    <div class="row"><span class="k">Semt ${nm(b)}→${nm(a)}</span><span class="v sm">${gfmt(t2)}</span></div>
+    <div class="row"><span class="k">Yatay mesafe</span><span class="v">${f3(d)} m</span></div>
+    ${dz!=null?`<div class="row"><span class="k">Kot farkı</span><span class="v">${dz>=0?'+':''}${f3(dz)} m</span></div>
+    <div class="row"><span class="k">Eğik mesafe · eğim</span><span class="v sm">${f3(Math.hypot(d,dz))} m · %${d?(dz/d*100).toFixed(2):'-'}</span></div>`:'<div class="row"><span class="k">Kot farkı için iki kotlu noktaya dokun</span></div>'}
+    <div class="acts"><button id="sCancel">Kapat</button><button id="sCopy" class="pri">Kopyala</button></div>`;
+  c.hidden=false;
+  $('sCancel').onclick=()=>setMode('semt');
+  $('sCopy').onclick=()=>copyText(`${a.n||'1'} → ${b.n||'2'}\nSemt: ${gfmt(t)}\nMesafe: ${f3(d)} m`+(dz!=null?`\nKot farkı: ${f3(dz)} m`:''));
+}
+function tapPlus(sx,sy){ // araç modlarında dokunma; true dönerse iş görüldü
+  if(mode==='azim'){if(azw.length){toast('Semt ve mesafeyi kartta yaz');return true;} const q=snap(sx,sy), pt=q.snapped&&q.kind==='end'?nearestPoint(q):null;
+    azw.push({n:pt&&pt.name?pt.name.trim():'',y:q.x,x:q.y,z:pt&&pt.z!=null?pt.z:null}); $('hint').textContent='Semt ve mesafeyi kartta yaz'; draw(); showAzim(); return true;}
+  if(mode==='yazi'){const q=snap(sx,sy); yaziAt={y:q.x,x:q.y}; draw(); showYazi(); return true;}
+  if(mode==='semt'){const q=snap(sx,sy), pt=q.snapped&&q.kind==='end'?nearestPoint(q):null; if(sm.length>=2)sm=[];
+    sm.push({n:pt&&pt.name?pt.name.trim():'',y:q.x,x:q.y,z:pt&&pt.z!=null&&isFinite(pt.z)&&pt.z!==0?pt.z:null}); draw(); showSemt(); return true;}
+  return false;
+}
+function edgeLabels(P,closed,fn){ // her kenar için: orta nokta, açı, uzunluk
+  const n=P.length; for(let i=0;i<(closed?n:n-1);i++){const a=P[i],b=P[(i+1)%n], L=Math.hypot(b.y-a.y,b.x-a.x); if(L<1e-6)continue; fn(a,b,L);}}
+function drawPlus(){ // ekranda: kullanıcı yazıları, kenar ölçüleri, araç önizlemeleri
+  const r=cv.getBoundingClientRect();
+  ctx.lineJoin='round';
+  if(UL.visible)UT.forEach(t=>{const [x,y]=toS(t.y,t.x); if(x<-600||y<-200||x>r.width+600||y>r.height+200)return; const px=Math.max(10,Math.min(220,t.h*view.s));
+    ctx.save(); ctx.translate(x,y); if(t.r)ctx.rotate(-t.r*GR); ctx.font=`700 ${px.toFixed(1)}px system-ui,sans-serif`; ctx.textBaseline='alphabetic';
+    ctx.lineWidth=Math.max(2.5,px/6); ctx.strokeStyle='rgba(0,0,0,.85)'; ctx.strokeText(t.t,0,0); ctx.fillStyle='#ffe58a'; ctx.fillText(t.t,0,0); ctx.restore();});
+  if(dimsOn&&UL.visible&&isPlus()){ctx.font='700 12px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    US.forEach(sh=>edgeLabels(sh.pts,sh.closed,(a,b,L)=>{const [ax,ay]=toS(a.y,a.x),[bx,by]=toS(b.y,b.x), sl=Math.hypot(bx-ax,by-ay), t=L.toFixed(2);
+      if(sl<ctx.measureText(t).width+14)return; let an=Math.atan2(by-ay,bx-ax); if(an>Math.PI/2)an-=Math.PI; if(an<-Math.PI/2)an+=Math.PI;
+      ctx.save(); ctx.translate((ax+bx)/2,(ay+by)/2); ctx.rotate(an); ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.85)'; ctx.strokeText(t,0,-3); ctx.fillStyle='#ffd23f'; ctx.fillText(t,0,-3); ctx.restore();}));
+    ctx.textAlign='left';}
+  if(azw.length){ctx.strokeStyle='#c792ff'; ctx.lineWidth=3; ctx.beginPath(); azw.forEach((p,i)=>{const [x,y]=toS(p.y,p.x); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.stroke();
+    if(azw.length>2){ctx.setLineDash([6,6]); const a=toS(azw[azw.length-1].y,azw[azw.length-1].x),b=toS(azw[0].y,azw[0].x); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]);}
+    ctx.font='700 12px ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    edgeLabels(azw,false,(a,b,L)=>{const [ax,ay]=toS(a.y,a.x),[bx,by]=toS(b.y,b.x); let an=Math.atan2(by-ay,bx-ax); if(an>Math.PI/2)an-=Math.PI; if(an<-Math.PI/2)an+=Math.PI;
+      ctx.save(); ctx.translate((ax+bx)/2,(ay+by)/2); ctx.rotate(an); ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.85)'; const t=L.toFixed(2)+' m'; ctx.strokeText(t,0,-4); ctx.fillStyle='#e0c8ff'; ctx.fillText(t,0,-4); ctx.restore();});
+    ctx.textAlign='left';
+    azw.forEach((p,i)=>{const [x,y]=toS(p.y,p.x); ctx.fillStyle='#050806'; ctx.strokeStyle='#c792ff'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,y,i?6:8,0,Math.PI*2); ctx.fill(); ctx.stroke();});}
+  if(yaziAt){const [x,y]=toS(yaziAt.y,yaziAt.x); ctx.strokeStyle='#ffe58a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y-14); ctx.lineTo(x,y+4); ctx.moveTo(x-6,y); ctx.lineTo(x+10,y); ctx.stroke();}
+  if(sm.length){ctx.strokeStyle='#4fd1e8'; ctx.lineWidth=2.5; ctx.beginPath(); sm.forEach((p,i)=>{const [x,y]=toS(p.y,p.x); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.stroke();
+    sm.forEach(p=>{const [x,y]=toS(p.y,p.x); ctx.fillStyle='#050806'; ctx.strokeStyle='#4fd1e8'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2); ctx.fill(); ctx.stroke();});}
+}
+function pdfPlus(g,P,px,s){ // PDF'e kullanıcı yazıları ve kenar ölçüleri
+  if(!UL.visible)return;
+  UT.forEach(t=>{const [x,y]=P(t.y,t.x), fp=Math.max(1.6*px,t.h*s); g.save(); g.translate(x,y); if(t.r)g.rotate(-t.r*GR); g.fillStyle='#111'; g.font=`700 ${fp.toFixed(1)}px system-ui,sans-serif`; g.textBaseline='alphabetic'; g.fillText(t.t,0,0); g.restore();});
+  if(dimsOn&&isPlus()){const fs=1.9*px; g.font=`700 ${fs}px ui-monospace,Menlo,monospace`; g.textAlign='center'; g.textBaseline='bottom';
+    US.forEach(sh=>edgeLabels(sh.pts,sh.closed,(a,b,L)=>{const [ax,ay]=P(a.y,a.x),[bx,by]=P(b.y,b.x), t=L.toFixed(2); if(Math.hypot(bx-ax,by-ay)<g.measureText(t).width+2*px)return;
+      let an=Math.atan2(by-ay,bx-ax); if(an>Math.PI/2)an-=Math.PI; if(an<-Math.PI/2)an+=Math.PI; g.save(); g.translate((ax+bx)/2,(ay+by)/2); g.rotate(an); g.fillStyle='#8a5a00'; g.fillText(t,0,-0.5*px); g.restore();}));
+    g.textAlign='left';}
+}
+function pdfDamga(g,ax,ay,aw,ah,px){ // ücretsiz sürüm: sağ alt köşede küçük Pafta damgası
+  if(isPlus())return;
+  const t1='Pafta ile oluşturuldu', t2='Google Play · App Store', pad=1.6*px, s=6*px;
+  g.font=`800 ${2.6*px}px system-ui,sans-serif`; const w1=g.measureText(t1).width; g.font=`600 ${2*px}px system-ui,sans-serif`; const w2=g.measureText(t2).width;
+  const bw=s+pad*3+Math.max(w1,w2), bh=s+pad*2, bx=ax+aw-bw-1.5*px, by=ay+ah-bh-1.5*px;
+  g.save(); g.globalAlpha=.92; g.fillStyle='#fff'; g.strokeStyle='#1e6b47'; g.lineWidth=0.3*px; g.beginPath(); g.roundRect?g.roundRect(bx,by,bw,bh,1.5*px):g.rect(bx,by,bw,bh); g.fill(); g.stroke(); g.globalAlpha=1;
+  const lx=bx+pad, ly=by+pad; g.fillStyle='#050806'; g.fillRect(lx,ly,s,s); g.strokeStyle='#3fd08f'; g.lineWidth=0.45*px; g.beginPath();
+  const q=(u,v)=>[lx+u*s/32,ly+v*s/32]; [[8,22],[14,9],[24,13],[20,24]].forEach(([u,v],i)=>{const [x,y]=q(u,v); i?g.lineTo(x,y):g.moveTo(x,y);}); g.closePath(); g.stroke();
+  g.fillStyle='#1e6b47'; g.textBaseline='alphabetic'; g.font=`800 ${2.6*px}px system-ui,sans-serif`; g.fillText(t1,lx+s+pad,ly+s*0.48);
+  g.fillStyle='#444'; g.font=`600 ${2*px}px system-ui,sans-serif`; g.fillText(t2,lx+s+pad,ly+s*0.95); g.restore();
+}
+function dxfPlus(g,n,txt,h,box){ // DXF: kullanıcı yazıları, kenar ölçüleri, ücretsiz sürümde damga
+  if(UL.visible)UT.forEach(t=>{g(0,'TEXT');g(8,'YAZILARIM');g(10,n(t.y));g(20,n(t.x));g(30,0);g(40,n(t.h));if(t.r)g(50,n(t.r*0.9));g(1,txt(t.t));});
+  if(dimsOn&&isPlus()&&UL.visible)US.forEach(sh=>edgeLabels(sh.pts,sh.closed,(a,b,L)=>{let an=Math.atan2(b.x-a.x,b.y-a.y)*180/Math.PI; if(an>90)an-=180; if(an<-90)an+=180;
+    const my=(a.y+b.y)/2, mx=(a.x+b.x)/2; g(0,'TEXT');g(8,'KENAR_OLCULERI');g(10,n(my));g(20,n(mx));g(30,0);g(40,n(h*0.8));g(50,n(an));g(72,1);g(11,n(my));g(21,n(mx));g(31,0);g(1,L.toFixed(2));}));
+  if(!isPlus()&&box){const [x1,y0]=[box[2],box[1]]; g(0,'TEXT');g(8,'PAFTA_DAMGA');g(10,n(x1));g(20,n(y0-h*2.2));g(30,0);g(40,n(h));g(72,2);g(11,n(x1));g(21,n(y0-h*2.2));g(31,0);g(1,txt('Pafta ile oluşturuldu · Google Play / App Store'));}
 }
 resize();
 </script>
