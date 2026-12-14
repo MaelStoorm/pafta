@@ -20,6 +20,9 @@ for kok in sys.argv[1:]:
     for f in dosyalar:
         metin = f.read_text(encoding="utf-8", errors="ignore")
         for y in YASAK:
+            # Uygulama içi abonelik (Pafta Plus) yalnızca Plus.swift içinde, StoreKit ile yapılır
+            if f.name == "Plus.swift" and y == r"purchase":
+                continue
             for m in re.finditer(y, metin):
                 satir = metin.count("\n", 0, m.start()) + 1
                 hatalar.append(f"{f}:{satir}: yasak ifade: {m.group(0)}")
