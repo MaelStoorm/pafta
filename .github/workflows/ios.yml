@@ -12,6 +12,11 @@ on:
       - '.github/workflows/ios.yml'
       - 'app/src/main/assets/**'
   workflow_dispatch:
+    inputs:
+      yukle:
+        description: "App Store Connect'e (TestFlight) yüklensin mi?"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -108,7 +113,7 @@ jobs:
         if: steps.keys.outputs.ok == '1'
         run: |
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
-          DEST=export; [ "$APP_EXISTS" = "1" ] && DEST=upload
+          DEST=export; [ "$APP_EXISTS" = "1" ] && [ "${{ github.event.inputs.yukle }}" != "false" ] && DEST=upload
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
