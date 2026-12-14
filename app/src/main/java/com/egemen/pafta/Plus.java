@@ -53,6 +53,7 @@ class Plus implements PurchasesUpdatedListener {
         bc = BillingClient.newBuilder(a)
                 .setListener(this)
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .enableAutoServiceReconnection()
                 .build();
         baglan(null);
     }
@@ -111,7 +112,8 @@ class Plus implements PurchasesUpdatedListener {
                 .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(URUN).setProductType(BillingClient.ProductType.SUBS).build()))
                 .build();
-        bc.queryProductDetailsAsync(p, (r, list) -> {
+        bc.queryProductDetailsAsync(p, (r, sonuc) -> {
+            List<ProductDetails> list = sonuc == null ? null : sonuc.getProductDetailsList();
             if (r.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null && !list.isEmpty()) {
                 urun = list.get(0);
             }
