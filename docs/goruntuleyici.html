@@ -967,7 +967,7 @@ function degerlendir(){
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const v='1.3.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
-  if(!ilk)setTimeout(()=>toast('Yeni: Dışa aktar > PDF ile çizimini PDF olarak kaydedebilirsin.'),1500);}catch(e){}})();
+  }catch(e){}})();
 
 /* ---------- son dosyalar ----------
    Açılan dosyanın bir kopyası yalnızca bu cihazda (uygulamanın kendi deposunda) saklanır;
@@ -1075,6 +1075,22 @@ function loadBytesModel(r,name){ // örnek için ayrıştırıcıyı atla
   ['bLayers','bCoord','bMeasure','bExport'].forEach(id=>$(id).disabled=false); clearMode(); resize(); fit();
 }
 resize();
+</script>
+<script>
+/* Web sürümü: dosya olarak kaydetme (NCN, GSI, DXF, Excel, CSV, PDF) yalnızca Pafta uygulamasında.
+   Web'de açma, katmanlar, koordinat okuma, ölçüm ve alan hesabı serbest. */
+(function(){
+  const PLAY='https://play.google.com/store/apps/details?id=com.egemen.pafta', IOS='https://apps.apple.com/app/id6821247449';
+  function uygulamada(){
+    sheet('Dışa aktar',`<p class="note" style="margin-top:0">Çizimi ve noktaları <b>PDF, DXF, NCN, GSI, Excel</b> ya da <b>CSV</b> olarak kaydetmek Pafta uygulamasında. Web sürümünde açma, koordinat okuma, ölçüm ve alan hesabı ücretsiz.</p>
+      <div style="display:grid;gap:8px;margin-top:12px">
+        <a class="btnp" style="text-align:center;text-decoration:none" href="${PLAY}" target="_blank" rel="noopener">Google Play'den indir</a>
+        <a class="btng" style="text-align:center;text-decoration:none;color:inherit" href="${IOS}" target="_blank" rel="noopener">App Store'dan indir</a>
+      </div>`);
+  }
+  window.openExport=uygulamada; window.saveText=uygulamada; window.saveBytes=uygulamada;
+  try{ $('bExport').onclick=uygulamada; }catch(e){}
+})();
 </script>
 </body>
 </html>
