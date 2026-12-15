@@ -1169,11 +1169,11 @@ const IC={ // küçük çizgi simgeler
   semt:'<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="m7.7 16.3 8.6-8.6"/><path d="M12 4v3M12 17v3" stroke-dasharray="1.5 2"/>',
   olcu:'<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3"/>',
   cikti:'<path d="M12 4v10"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/>',
-  reklam:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="m4 4 16 16"/>',
+  bant:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="m4 4 16 16"/>',
   kilit:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 const ico=(k,c)=>`<svg class="${c||'ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const PLUS_LIST=[['azim','Azimutla çizim'],['yazi','Yazı ekleme'],['olcu','Kenar ölçüleri'],['semt','Semt ve kot farkı'],['cikti','Sınırsız çıktı'],
-  /*android:start*/['reklam','Reklamsız'],/*android:end*/
+  /*android:start*/['bant','Reklamsız'],/*android:end*/
   ];
 let plusPlan='yil';
 function openPlus(why){
