@@ -155,6 +155,7 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .plusp button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:2px solid var(--line);background:var(--panel2);border-radius:14px;padding:11px 12px;text-align:left}
 .plusp button[aria-pressed="true"]{border-color:#ffd23f;background:#ffd23f12}
 .plusp b{font-size:13px;color:var(--muted)}.plusp span{font-size:19px;font-weight:800}.plusp small{font-size:11.5px;color:#ffd23f}
+.plusl{margin:8px 0 0;text-align:center;font-size:11px;line-height:1.45;color:var(--muted)}.plusl a{color:inherit;text-decoration:underline}
 .plusf{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}.plusf .linkb{display:inline;margin:0;padding:0;font-size:12.5px}
 .linkb{display:block;margin:4px auto 0;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline;padding:8px}
 .arow{display:flex;gap:8px;align-items:center;margin:6px 0}.arow .inp{flex:1;min-width:0}
@@ -1176,17 +1177,20 @@ const PLUS_LIST=[['azim','Azimutla çizim'],['yazi','Yazı ekleme'],['olcu','Ken
   /*android:start*/['bant','Reklamsız'],/*android:end*/
   ];
 let plusPlan='yil';
+const IOS=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
 function openPlus(why){
   openPlus.on=true; const on=isPlus();
   let pr={ay:'99,99 ₺',yil:'799,99 ₺'}; try{if(AB&&AB.plusPrices)pr=Object.assign(pr,JSON.parse(AB.plusPrices()||'{}'));}catch(e){}
   const head=on?'':why==='cikti'?`<p class="plusw">Bu ayki ${PLUS_FREE} ücretsiz çıktın bitti. Ayın başında yenilenir.</p>`:why?`<p class="plusw">Bu araç Pafta Plus'ta.</p>`:'';
   sheet(on?'Pafta Plus ✦ etkin':'Pafta Plus ✦',`${head}
     <div class="plusg">${PLUS_LIST.map(([k,a])=>`<div>${ico(k)}<span>${a}</span>${on?'<i>✓</i>':''}</div>`).join('')}</div>
-    ${on?'<p class="note" style="text-align:center">Aboneliğini Google Play ya da App Store hesabından yönetebilirsin.</p>':`
+    ${on?`<p class="note" style="text-align:center">Aboneliğini ${IOS?'App Store':'Google Play'} hesabındaki abonelik ayarlarından yönetebilirsin.</p>`:`
     <div class="plusp"><button data-plan="yil" aria-pressed="${plusPlan==='yil'}"><b>Yıllık</b><span>${esc(pr.yil)}</span><small>2 ay bedava</small></button>
       <button data-plan="ay" aria-pressed="${plusPlan==='ay'}"><b>Aylık</b><span>${esc(pr.ay)}</span><small>İstediğin an iptal</small></button></div>
     <button class="bigbtn" id="plusGo" style="width:100%">Plus'a geç</button>
-    <p class="plusf">Temel özellikler her zaman ücretsiz · <button class="linkb" id="plusRestore">Geri yükle</button></p>`}`);
+    <p class="plusf">Temel özellikler her zaman ücretsiz · <button class="linkb" id="plusRestore">Geri yükle</button></p>
+    <p class="plusl">Yıllık plan 12 ay, aylık plan 1 ay sürer. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı ücretle otomatik yenilenir; ödeme ${IOS?'Apple Kimliği':'Google Play'} hesabından alınır. İptal için mağaza hesabındaki abonelik ayarlarını kullanabilirsin.<br>
+      <a href="https://maelstoorm.github.io/pafta/gizlilik.html" target="_blank" rel="noopener">Gizlilik Politikası</a> · <a href="${IOS?'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/':'https://play.google.com/about/play-terms/'}" target="_blank" rel="noopener">Kullanım Koşulları</a></p>`}`);
   if(on)return;
   $('shBody').querySelector('.plusp').onclick=e=>{const b=e.target.closest('button[data-plan]'); if(!b)return; plusPlan=b.dataset.plan; $('shBody').querySelectorAll('.plusp button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
   $('plusGo').onclick=()=>{if(AB&&AB.buyPlus)AB.buyPlus(plusPlan); else toast('Pafta Plus çok yakında mağazada');};
@@ -1318,7 +1322,7 @@ function pdfPlus(g,P,px,s){ // PDF'e kullanıcı yazıları ve kenar ölçüleri
 }
 function pdfDamga(g,ax,ay,aw,ah,px){ // ücretsiz sürüm: sağ alt köşede küçük Pafta damgası
   if(isPlus())return;
-  const t1='Pafta ile oluşturuldu', t2='Google Play · App Store', pad=1.6*px, s=6*px;
+  const t1='Pafta ile oluşturuldu', t2=IOS?'App Store':'Google Play · App Store', pad=1.6*px, s=6*px;
   g.font=`800 ${2.6*px}px system-ui,sans-serif`; const w1=g.measureText(t1).width; g.font=`600 ${2*px}px system-ui,sans-serif`; const w2=g.measureText(t2).width;
   const bw=s+pad*3+Math.max(w1,w2), bh=s+pad*2, bx=ax+aw-bw-1.5*px, by=ay+ah-bh-1.5*px;
   g.save(); g.globalAlpha=.92; g.fillStyle='#fff'; g.strokeStyle='#1e6b47'; g.lineWidth=0.3*px; g.beginPath(); g.roundRect?g.roundRect(bx,by,bw,bh,1.5*px):g.rect(bx,by,bw,bh); g.fill(); g.stroke(); g.globalAlpha=1;
@@ -1331,7 +1335,7 @@ function dxfPlus(g,n,txt,h,box){ // DXF: kullanıcı yazıları, kenar ölçüle
   if(UL.visible)UT.forEach(t=>{g(0,'TEXT');g(8,'YAZILARIM');g(10,n(t.y));g(20,n(t.x));g(30,0);g(40,n(t.h));if(t.r)g(50,n(t.r*0.9));g(1,txt(t.t));});
   if(dimsOn&&isPlus()&&UL.visible)US.forEach(sh=>edgeLabels(sh.pts,sh.closed,(a,b,L)=>{let an=Math.atan2(b.x-a.x,b.y-a.y)*180/Math.PI; if(an>90)an-=180; if(an<-90)an+=180;
     const my=(a.y+b.y)/2, mx=(a.x+b.x)/2; g(0,'TEXT');g(8,'KENAR_OLCULERI');g(10,n(my));g(20,n(mx));g(30,0);g(40,n(h*0.8));g(50,n(an));g(72,1);g(11,n(my));g(21,n(mx));g(31,0);g(1,L.toFixed(2));}));
-  if(!isPlus()&&box){const [x1,y0]=[box[2],box[1]]; g(0,'TEXT');g(8,'PAFTA_DAMGA');g(10,n(x1));g(20,n(y0-h*2.2));g(30,0);g(40,n(h));g(72,2);g(11,n(x1));g(21,n(y0-h*2.2));g(31,0);g(1,txt('Pafta ile oluşturuldu · Google Play / App Store'));}
+  if(!isPlus()&&box){const [x1,y0]=[box[2],box[1]]; g(0,'TEXT');g(8,'PAFTA_DAMGA');g(10,n(x1));g(20,n(y0-h*2.2));g(30,0);g(40,n(h));g(72,2);g(11,n(x1));g(21,n(y0-h*2.2));g(31,0);g(1,txt(IOS?'Pafta ile oluşturuldu · App Store':'Pafta ile oluşturuldu · Google Play / App Store'));}
 }
 plusGorunum();
 resize();
