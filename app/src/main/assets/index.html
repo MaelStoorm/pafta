@@ -1027,7 +1027,11 @@ function degerlendir(){
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const v='1.4.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
-  if(!ilk)setTimeout(()=>toast('Yeni: Araçlar menüsü ve Pafta Plus ✦ azimutla çizim, yazı ekleme, kenar ölçüleri.'),1500);}catch(e){}})();
+  if(!ilk&&!isPlus())setTimeout(()=>{if(!$('sheet').hidden)return;
+    sheet('Yeni: Pafta Plus ✦',`<p class="note" style="margin-top:0">Alttaki <b>Araçlar</b> menüsünde yeni meslek araçları var. Görüntüleme, ölçüm ve alan hesabı her zaman ücretsiz.</p>
+      <div class="plusg">${PLUS_LIST.map(([k,a])=>`<div>${ico(k)}<span>${a}</span></div>`).join('')}</div>
+      <button class="bigbtn" id="yeniGo" style="width:100%">Plus'ı incele</button><button class="linkb" id="yeniSonra">Sonra</button>`);
+    $('yeniGo').onclick=()=>openPlus(); $('yeniSonra').onclick=closeSheet;},1500);}catch(e){}})();
 
 /* ---------- son dosyalar ----------
    Açılan dosyanın bir kopyası yalnızca bu cihazda (uygulamanın kendi deposunda) saklanır;
