@@ -160,13 +160,33 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .arow{display:flex;gap:8px;align-items:center;margin:6px 0}.arow .inp{flex:1;min-width:0}
 .arow>button{border:0;border-radius:10px;padding:10px 16px;font-weight:800;background:var(--accent);color:var(--accent-ink)}
 .card .v.sm{font-size:14px}
+
+/* Pafta Plus görünümü */
+.plusbadge{display:none;margin-left:2px;font-size:10px;font-weight:900;letter-spacing:.1em;padding:3px 7px;border-radius:7px;background:linear-gradient(135deg,#ffe58a,#ffb84d);color:#2a1a00;vertical-align:middle;box-shadow:0 0 12px #ffd23f55}
+html.plus .plusbadge{display:inline-block}
+html.plus .top{background:linear-gradient(120deg,#0d2a1d 0%,#1e6b47 55%,#24573a 100%);box-shadow:inset 0 -2px 0 #ffd23f99}
+html.plus .brand svg path{stroke:#ffd23f}html.plus .brand svg circle{fill:#ffd23f}
+html.plus #bTools svg{color:#ffd23f}html.plus #bTools[aria-pressed="true"]{color:#ffd23f}
+html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f33}
+.plushi{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.72);animation:phIn .35s ease}
+.plushi.out{opacity:0;transition:opacity .3s}
+.plushi .sp{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.plushi .sp i{position:absolute;top:-30px;font-style:normal;color:#ffd23f;text-shadow:0 0 10px #ffb84d;animation:phFall 2.8s ease-in forwards}
+.plushi .card2{position:relative;width:min(380px,100%);background:var(--panel);border:1px solid #ffd23f66;border-radius:22px;padding:22px 18px 18px;text-align:center;box-shadow:0 0 40px #ffd23f33;animation:phPop .45s cubic-bezier(.2,1.4,.4,1)}
+.plushi .glow{font-size:44px;line-height:1;color:#ffd23f;text-shadow:0 0 24px #ffb84d;animation:phSpin 2.4s ease-in-out infinite}
+.plushi h2{margin:10px 0 4px;font-size:21px}.plushi p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.plushi .plusg{text-align:left}
+@keyframes phIn{from{opacity:0}to{opacity:1}}
+@keyframes phPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes phFall{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(110vh) rotate(260deg);opacity:0}}
+@keyframes phSpin{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(20deg)}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" fill="#050806"/><path d="M8 22 L14 9 L24 13 L20 24 Z" fill="none" stroke="#3fd08f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="8" cy="22" r="2.2" fill="#3fd08f"/><circle cx="14" cy="9" r="2.2" fill="#3fd08f"/><circle cx="24" cy="13" r="2.2" fill="#3fd08f"/><circle cx="20" cy="24" r="2.2" fill="#3fd08f"/></svg>
-    Pafta
+    Pafta<span class="plusbadge" aria-label="Plus">PLUS</span>
   </div>
   <div class="fname" id="fname"></div>
   <button class="topbtn" id="openBtn" aria-label="Dosya aç">
@@ -1127,8 +1147,18 @@ function ciktiIzin(){ // dışa aktarmadan hemen önce: hak varsa düşer ve tru
   o.n++; try{localStorage.setItem('pafta.cikti',JSON.stringify(o));}catch(e){}
   const k=PLUS_FREE-o.n; setTimeout(()=>toast(k?`Bu ay ${k} ücretsiz çıktı hakkın kaldı`:'Bu ayki son ücretsiz çıktın buydu'),1600); return true;}
 function needPlus(why){if(isPlus())return true; openPlus(why||'ozellik'); return false;}
+function plusGorunum(){document.documentElement.classList.toggle('plus',isPlus());}
 window.onPlusChanged=function(){ // mağaza satın alma / geri yükleme sonrası çağırır
-  if(openPlus.on&&!$('sheet').hidden)openPlus(); draw(); toast(isPlus()?'Pafta Plus etkin. Teşekkürler!':'Pafta Plus etkin değil');};
+  plusGorunum(); if(openPlus.on&&!$('sheet').hidden)closeSheet(); draw();
+  if(isPlus())plusHosgeldin(); else toast('Pafta Plus aboneliğin sona erdi');};
+function plusHosgeldin(){ // satın alma sonrası kutlama
+  if($('plusHi'))return; const o=document.createElement('div'); o.id='plusHi'; o.className='plushi';
+  let sp=''; for(let i=0;i<26;i++){const x=Math.random()*100, d=(Math.random()*1.6).toFixed(2), z=(10+Math.random()*16)|0; sp+=`<i style="left:${x}%;animation-delay:${d}s;font-size:${z}px">✦</i>`;}
+  o.innerHTML=`<div class="sp">${sp}</div><div class="card2"><div class="glow">✦</div><h2>Pafta Plus'a hoş geldin!</h2><p>Tüm araçların açıldı. İyi çalışmalar 💛</p>
+    <div class="plusg">${PLUS_LIST.map(([k,a])=>`<div>${ico(k)}<span>${a}</span></div>`).join('')}</div><button class="bigbtn" id="plusHiGo" style="width:100%">Hadi başlayalım</button></div>`;
+  document.body.appendChild(o); const kapat=()=>{o.classList.add('out'); setTimeout(()=>o.remove(),300);};
+  $('plusHiGo').onclick=kapat; o.onclick=e=>{if(e.target===o)kapat();};
+}
 const IC={ // küçük çizgi simgeler
   azim:'<path d="M4 20 19 5"/><path d="M4 20h10"/><path d="M9.5 20a6 6 0 0 0-2-4.3"/>',
   yazi:'<path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
@@ -1299,6 +1329,7 @@ function dxfPlus(g,n,txt,h,box){ // DXF: kullanıcı yazıları, kenar ölçüle
     const my=(a.y+b.y)/2, mx=(a.x+b.x)/2; g(0,'TEXT');g(8,'KENAR_OLCULERI');g(10,n(my));g(20,n(mx));g(30,0);g(40,n(h*0.8));g(50,n(an));g(72,1);g(11,n(my));g(21,n(mx));g(31,0);g(1,L.toFixed(2));}));
   if(!isPlus()&&box){const [x1,y0]=[box[2],box[1]]; g(0,'TEXT');g(8,'PAFTA_DAMGA');g(10,n(x1));g(20,n(y0-h*2.2));g(30,0);g(40,n(h));g(72,2);g(11,n(x1));g(21,n(y0-h*2.2));g(31,0);g(1,txt('Pafta ile oluşturuldu · Google Play / App Store'));}
 }
+plusGorunum();
 resize();
 </script>
 </body>
