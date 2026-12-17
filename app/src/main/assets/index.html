@@ -52,6 +52,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
 .zbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:24px;font-weight:700;line-height:1}
 .zbtn.small{font-size:12px;font-weight:800}
+.zbtn svg{width:22px;height:22px;display:block;margin:auto}
+.card .hedef{display:flex;align-items:center;gap:14px;padding:4px 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.card .hedef .ok{width:58px;height:58px;flex:none;border-radius:50%;background:#ffd23f1f;color:#ffd23f;display:grid;place-items:center}
+.card .hedef svg{width:38px;height:38px;transition:transform .25s}
+.card .hd{font:800 26px ui-monospace,Menlo,monospace;color:#ffd23f}.card .hs{color:var(--muted);font-size:13px;margin-top:2px}
+.card .kn{color:var(--muted);font-size:12px;margin:4px 0 0;line-height:1.35}
+.araq{width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;margin-bottom:10px}
+.aral{display:flex;flex-direction:column;gap:6px}.aral button{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 12px;color:inherit}
+.aral button b{font-size:15px}.aral button span{font:13px ui-monospace,Menlo,monospace;color:var(--muted);text-align:right}.aral button i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--muted)}
 .zbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .scale{position:absolute;left:12px;bottom:14px;font:600 12px ui-monospace,Menlo,monospace;color:var(--muted);pointer-events:none}
 .scale i{display:block;height:6px;border:2px solid var(--muted);border-top:0;margin-bottom:3px}
@@ -215,6 +224,8 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
     <button class="zbtn small" id="zNames" aria-pressed="true" aria-label="Nokta adlarını göster">Adlar</button>
     <button class="zbtn small" id="zFit" aria-label="Tümünü göster">Tümü</button>
     <button class="zbtn small" id="zSnap" aria-pressed="true" aria-label="Yakalama ayarları">Yakala</button>
+    <button class="zbtn small" id="zAra" aria-label="Nokta ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
+    <button class="zbtn small" id="zKonum" aria-pressed="false" aria-label="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>
   </div>
   <div class="scale" id="scale" hidden></div>
   <div class="card" id="card" hidden></div>
@@ -391,6 +402,7 @@ function draw(){
     if(pick.snapped)snapMark(x,y,pick.kind,'#ffd23f'); else {ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.stroke();}}
   if(meas.length&&meas[meas.length-1].snapped){const q=meas[meas.length-1],[x,y]=toS(q.x,q.y); snapMark(x,y,q.kind,'#ffd23f');}
   drawPlus();
+  drawKonum();
   updateScale(r.width);
 }
 function updateScale(w){
@@ -478,14 +490,16 @@ function showCoord(){
     <div class="row"><span class="k">Y (sağa)</span><span class="v">${f3(p.x)}</span></div>
     <div class="row"><span class="k">X (yukarı)</span><span class="v">${f3(p.y)}</span></div>
     ${pt&&pt.z?`<div class="row"><span class="k">Z (kot)</span><span class="v">${f3(pt.z)}</span></div>`:''}
-    <div class="acts"><button id="cCopy" class="pri">Kopyala</button>${pt&&pt.L===UL?'':'<button id="cAdd">Nokta ekle</button>'}<button id="cClose">Kapat</button></div>`;
+    <div class="acts"><button id="cCopy" class="pri">Kopyala</button>${pt&&pt.L===UL?'':'<button id="cAdd">Nokta ekle</button>'}<button id="cGit">${isPlus()?'':'✦ '}Git</button><button id="cClose">Kapat</button></div>`;
   c.hidden=false;
   $('cCopy').onclick=()=>copyText(`${pt&&pt.name?pt.name+' ':''}${f3(p.x)} ${f3(p.y)}${pt&&pt.z?' '+f3(pt.z):''}`);
   $('cClose').onclick=()=>{pick=null;c.hidden=true;draw();};
+  $('cGit').onclick=()=>{const n=pt&&pt.name?pt.name.trim():''; const y=p.x,x=p.y; if(mode==='coord')setMode('coord'); hedefSec(n,y,x);};
+  c.dataset.k='coord';
   if($('cAdd'))$('cAdd').onclick=()=>{const n=addPoint({n:pt&&pt.name?pt.name.trim():'',y:p.x,x:p.y,z:pt&&pt.z?pt.z:null}); toast(n+' noktalarına eklendi');};
 }
 function showMeasure(){
-  const c=$('card'); let tot=0; for(let i=1;i<meas.length;i++)tot+=Math.hypot(meas[i].x-meas[i-1].x,meas[i].y-meas[i-1].y);
+  const c=$('card'); c.dataset.k=''; let tot=0; for(let i=1;i<meas.length;i++)tot+=Math.hypot(meas[i].x-meas[i-1].x,meas[i].y-meas[i-1].y);
   const last=meas.length>1?Math.hypot(meas[meas.length-1].x-meas[meas.length-2].x,meas[meas.length-1].y-meas[meas.length-2].y):0;
   let area=0; if(meas.length>2){for(let i=0;i<meas.length;i++){const a=meas[i],b=meas[(i+1)%meas.length]; area+=(a.x-M.ox)*(b.y-M.oy)-(b.x-M.ox)*(a.y-M.oy);} area=Math.abs(area)/2;}
   const per=meas.length>2?tot+Math.hypot(meas[0].x-meas[meas.length-1].x,meas[0].y-meas[meas.length-1].y):0;
@@ -525,6 +539,7 @@ function openExport(){
   const all=exportPoints(false).length;
   sheet('Dışa aktar',`<p class="note">Çizimdeki <b>${all}</b> nokta, nokta adları ve kotlarıyla birlikte dosyaya yazılır.</p>
     ${isPlus()?'':`<button class="plusban" id="xPlus"><b>Bu ay kalan ücretsiz çıktı: ${ciktiKalan()}/${PLUS_FREE}</b><span>Sınırsız ve damgasız çıktı için Pafta Plus ✦</span></button>`}
+    ${AB&&AB.shareFile||navigator.canShare?`<div class="seg" id="xMod" style="margin:2px 0 10px"><button data-m="0" aria-pressed="${!paylasMod}">Telefona kaydet</button><button data-m="1" aria-pressed="${paylasMod}">Paylaş (WhatsApp…)</button></div>`:''}
     <label class="chk"><input type="checkbox" id="xVis" checked> Sadece görünen katmanlar</label>
     <div class="fmt">
       <button data-f="ncn"><b>NCN</b><span>Netcad nokta dosyası</span></button>
@@ -535,6 +550,7 @@ function openExport(){
       <button data-f="pdf"><b>PDF</b><span>Çizimin çıktısı (A4 / A3, ölçekli)</span></button>
     </div>`);
   if($('xPlus'))$('xPlus').onclick=()=>openPlus();
+  if($('xMod'))$('xMod').onclick=e=>{const b=e.target.closest('button[data-m]'); if(!b)return; paylasMod=b.dataset.m==='1'; $('xMod').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
   $('shBody').querySelector('.fmt').onclick=e=>{const b=e.target.closest('button[data-f]'); if(!b)return;
     const base=(M.file||'pafta').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
     const f=b.dataset.f;
@@ -729,10 +745,12 @@ function buildXLSX(pts){
     ['xl/styles.xml',X+`<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]]);
 }
 function saveText(name,data){
+  if(paylasMod&&paylas(name,new TextEncoder().encode(data),'application/octet-stream'))return;
   if(AB){AB.saveFile(name,data);return;}
   download(new Blob([data],{type:'text/plain'}),name);
 }
 function saveBytes(name,bytes,mime){
+  if(paylasMod&&paylas(name,bytes,mime))return;
   if(AB&&AB.saveFileBase64){let b='';for(let i=0;i<bytes.length;i+=0x8000)b+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));AB.saveFileBase64(name,btoa(b));return;}
   download(new Blob([bytes],{type:mime}),name);
 }
@@ -1021,7 +1039,7 @@ $('bExport').onclick=()=>{if(bosMu()){toast('Dışa aktarmak için önce bir dos
 $('bTools').onclick=()=>{if(['azim','yazi','semt'].includes(mode)){setMode(mode);return;} bosAlan(); openTools();};
 $('bPoints').onclick=()=>{if(!M){newProject();return;} openPoints();}; $('newBtn').onclick=newProject;
 $('bCoord').onclick=()=>{bosAlan(); setMode('coord');}; $('bMeasure').onclick=()=>{bosAlan(); setMode('measure');};
-$('zFit').onclick=fit;
+$('zFit').onclick=fit; $('zAra').onclick=openAra; $('zKonum').onclick=konumAc;
 $('zSnap').onclick=()=>{openSnap();}; updSnapBtn();
 $('zNames').onclick=()=>{showNames=!showNames;$('zNames').setAttribute('aria-pressed',showNames);draw();};
 $('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.6,r.width/2,r.height/2);};
@@ -1041,13 +1059,13 @@ function degerlendir(){
 }
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
-(function(){try{const v='1.4.0'; if(localStorage.getItem('pafta.yeni')===v)return;
+(function(){try{const v='1.5.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
-  if(!ilk&&!isPlus())setTimeout(()=>{if(!$('sheet').hidden)return;
-    sheet('Yeni: Pafta Plus ✦',`<p class="note" style="margin-top:0">Alttaki <b>Araçlar</b> menüsünde yeni meslek araçları var. Görüntüleme, ölçüm ve alan hesabı her zaman ücretsiz.</p>
-      <div class="plusg">${PLUS_LIST.map(([k,a])=>`<div>${ico(k)}<span>${a}</span></div>`).join('')}</div>
-      <button class="bigbtn" id="yeniGo" style="width:100%">Plus'ı incele</button><button class="linkb" id="yeniSonra">Sonra</button>`);
-    $('yeniGo').onclick=()=>openPlus(); $('yeniSonra').onclick=closeSheet;},1500);}catch(e){}})();
+  if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
+    sheet('Pafta 1.5.0',`<div class="plusg"><div>${ico('konum')}<span>Konumum ve aplikasyon ✦</span></div><div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Nokta ara</span></div><div>${ico('cikti')}<span>WhatsApp ile paylaş</span></div><div>${ico('semt')}<span>Şev çizgisini sen çiz</span></div></div>
+      <p class="note">Sağdaki ◎ ile konumunu haritada gör; bir noktada “Git” deyince Pafta seni oraya yönlendirir. 🔍 ile nokta adını yazıp bul. Dışa aktarırken “Paylaş” seçebilirsin. Şev noktaları artık kendiliğinden birleşmez: Noktalar → Çiz ile sırayla dokun.</p>
+      <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
+    $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();
 
 /* ---------- son dosyalar ----------
    Açılan dosyanın bir kopyası yalnızca bu cihazda (uygulamanın kendi deposunda) saklanır;
@@ -1155,6 +1173,118 @@ function loadBytesModel(r,name){ // örnek için ayrıştırıcıyı atla
   ['bLayers','bCoord','bMeasure','bExport','bTools'].forEach(id=>$(id).disabled=false); clearMode(); resize(); fit();
 }
 
+/* ---------- Konumum ve aplikasyon (Plus), nokta ara ve paylaş (ücretsiz) ----------
+   Telefonun konumu yalnızca ekranda gösterilir; hiçbir yere gönderilmez, saklanmaz.
+   GPS (WGS84) enlem/boylamı seçilen projeksiyona çevrilir: ITRF96 3° TM (varsayılan), ED50 3° TM ya da ED50 6° UTM. */
+const ELL={grs80:[6378137,1/298.257222101],intl:[6378388,1/297]};
+function tmIleri(lat,lon,lon0,el,k0){ // Snyder, enine Merkatör: [Y (sağa), X (yukarı)]
+  const [a,f]=ELL[el], e2=f*(2-f), ep2=e2/(1-e2), e4=e2*e2, e6=e4*e2, r=Math.PI/180, p=lat*r;
+  const N=a/Math.sqrt(1-e2*Math.sin(p)**2), T=Math.tan(p)**2, C=ep2*Math.cos(p)**2, A=(lon-lon0)*r*Math.cos(p);
+  const Mm=a*((1-e2/4-3*e4/64-5*e6/256)*p-(3*e2/8+3*e4/32+45*e6/1024)*Math.sin(2*p)+(15*e4/256+45*e6/1024)*Math.sin(4*p)-(35*e6/3072)*Math.sin(6*p));
+  const Y=500000+k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120);
+  const X=k0*(Mm+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));
+  return [Y,X];}
+function wgsToEd50(lat,lon){ // 3 parametreli kaba datum dönüşümü (birkaç metre doğruluk)
+  const r=Math.PI/180, [a,f]=[6378137,1/298.257223563], e2=f*(2-f), p=lat*r, l=lon*r, N=a/Math.sqrt(1-e2*Math.sin(p)**2);
+  let X=N*Math.cos(p)*Math.cos(l)+87, Y=N*Math.cos(p)*Math.sin(l)+98, Z=N*(1-e2)*Math.sin(p)+121;
+  const [a2,f2]=ELL.intl, e22=f2*(2-f2), q=Math.hypot(X,Y); let pp=Math.atan2(Z,q*(1-e22));
+  for(let i=0;i<6;i++){const n=a2/Math.sqrt(1-e22*Math.sin(pp)**2); pp=Math.atan2(Z+e22*n*Math.sin(pp),q);}
+  return [pp/r,Math.atan2(Y,X)/r];}
+let KON={on:false,lat:null,lon:null,acc:null,y:null,x:null,ilk:true,heading:null}, HEDEF=null;
+let konAyar={datum:'itrf',dom:'auto'}; try{const o=JSON.parse(localStorage.getItem('pafta.konum')||'null'); if(o)konAyar=Object.assign(konAyar,o);}catch(e){}
+const DATUM={itrf:'ITRF96 · 3° TM',ed3:'ED50 · 3° TM',ed6:'ED50 · 6° UTM'};
+function konDom(lon){if(konAyar.datum==='ed6'){const z=Math.floor((lon+180)/6)+1; return z*6-183;} return konAyar.dom!=='auto'?+konAyar.dom:Math.round(lon/3)*3;}
+function konProj(lat,lon){const d=konAyar.datum, l0=konDom(lon);
+  if(d==='itrf')return tmIleri(lat,lon,l0,'grs80',1);
+  const [la,lo]=wgsToEd50(lat,lon); return tmIleri(la,lo,l0,'intl',d==='ed6'?0.9996:1);}
+const yonAd=az=>['Kuzey','Kuzeydoğu','Doğu','Güneydoğu','Güney','Güneybatı','Batı','Kuzeybatı'][Math.round(((az%360)+360)%360/45)%8];
+function konumAc(){if(!needPlus('konum'))return; if(KON.on){konumKapat();return;}
+  KON.on=true; KON.ilk=true; $('zKonum').setAttribute('aria-pressed','true'); bosAlan(); showKonum();
+  if(AB&&AB.konumBaslat)AB.konumBaslat();
+  else if(navigator.geolocation)KON.w=navigator.geolocation.watchPosition(p=>onKonum({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,gps:true}),()=>onKonum({hata:'izin'}),{enableHighAccuracy:true,maximumAge:2000});
+  else onKonum({hata:'yok'});
+  pusulaAc();}
+function konumKapat(){KON.on=false; KON.y=null; HEDEF=null; $('zKonum').setAttribute('aria-pressed','false');
+  if(AB&&AB.konumDurdur)AB.konumDurdur(); else if(KON.w!=null&&navigator.geolocation)navigator.geolocation.clearWatch(KON.w);
+  if($('card').dataset.k==='konum')$('card').hidden=true; draw();}
+window.onKonum=function(d){
+  if(!KON.on)return;
+  if(d.hata){const m={izin:'Konum izni verilmedi. Telefon ayarlarından Pafta için konuma izin ver.',kapali:'Telefonun konumu kapalı. Konumu açıp tekrar dene.',yok:'Bu cihazda konum bulunamadı.'}[d.hata]||'Konum alınamadı'; toast(m); konumKapat(); return;}
+  KON.lat=d.lat; KON.lon=d.lon; KON.acc=d.acc; KON.gps=d.gps; [KON.y,KON.x]=konProj(d.lat,d.lon);
+  if(KON.ilk){KON.ilk=false; const uz=M&&M.items.length?Math.hypot(KON.y-(M.box[0]+M.box[2])/2,KON.x-(M.box[1]+M.box[3])/2):0;
+    if(M&&M.empty&&!M.items.length&&!M.originSet){M.ox=KON.y;M.oy=KON.x;M.originSet=true;}
+    if(uz>50000)toast(`Konumun çizimden ${(uz/1000).toFixed(0)} km uzakta. Datum ve DOM doğru mu? Konum kartındaki “Ayar”dan değiştir.`);
+    konumOrtala();}
+  draw(); if($('card').dataset.k==='konum'||$('card').hidden)showKonum();};
+function konumOrtala(){if(KON.y==null)return; const r=cv.getBoundingClientRect(); if(!M.items.length||view.s<0.05)view.s=Math.max(view.s,2);
+  view.tx=r.width/2-(KON.y-M.ox)*view.s; view.ty=r.height*0.4+(KON.x-M.oy)*view.s; draw();}
+function pusulaAc(){if(pusulaAc.on)return; pusulaAc.on=true;
+  const h=e=>{let hd=null; if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading; else if(e.absolute&&e.alpha!=null)hd=360-e.alpha; if(hd==null)return;
+    KON.heading=hd; const a=$('konOk'); if(a&&HEDEF&&KON.y!=null)a.style.transform=`rotate(${hedefAz()-hd}deg)`;};
+  window.addEventListener('deviceorientationabsolute',h); window.addEventListener('deviceorientation',h);}
+function hedefAz(){return (Math.atan2(HEDEF.y-KON.y,HEDEF.x-KON.x)*180/Math.PI+360)%360;}
+function showKonum(){
+  const c=$('card'); c.dataset.k='konum'; const has=KON.y!=null;
+  const acc=has?(KON.acc<10?KON.acc.toFixed(1):Math.round(KON.acc)):null;
+  let hed='';
+  if(HEDEF&&has){const dY=HEDEF.y-KON.y, dX=HEDEF.x-KON.x, d=Math.hypot(dY,dX), az=hedefAz(), var_=d<=Math.max(KON.acc,1.5);
+    hed=`<div class="hedef"><div class="ok"><svg id="konOk" viewBox="0 0 40 40" style="transform:rotate(${az-(KON.heading??0)}deg)"><path d="M20 3 31 34 20 27 9 34z" fill="currentColor"/></svg></div>
+      <div><div class="hd">${var_?'Hedefe vardın':`${d<1000?d.toFixed(1)+' m':(d/1000).toFixed(2)+' km'}`}</div>
+      <div class="hs">${esc(HEDEF.n||'Hedef')} · ${var_?'GPS payı içinde':yonAd(az)+' · '+az.toFixed(0)+'° ('+(az/0.9).toFixed(1)+'g)'}</div>
+      <div class="hs">${dY>=0?'Doğuya':'Batıya'} ${Math.abs(dY).toFixed(1)} m · ${dX>=0?'Kuzeye':'Güneye'} ${Math.abs(dX).toFixed(1)} m</div></div></div>
+      <p class="kn">${KON.heading==null?'Ok, harita kuzeyine göre. Telefonu kuzeye çevirip ilerle.':'Ok, telefonun baktığı yöne göre döner.'}</p>`;}
+  c.innerHTML=`<div class="title">Konumum <span class="tag">${has?'±'+acc+' m':'aranıyor…'}</span></div>
+    ${hed}
+    ${has?`<div class="row"><span class="k">Y (sağa)</span><span class="v">${f3(KON.y)}</span></div><div class="row"><span class="k">X (yukarı)</span><span class="v">${f3(KON.x)}</span></div>`:'<div class="row"><span class="k">Uydu sinyali bekleniyor. Açık alanda daha hızlı bulunur.</span></div>'}
+    <div class="row"><span class="k">${DATUM[konAyar.datum]} · DOM ${has?konDom(KON.lon):'–'}</span><button class="linkb" id="kAyar">Ayar</button></div>
+    <p class="kn">Telefon GPS'i genelde 3–10 m sapar; ölçü için değil, yer bulmak içindir.</p>
+    <div class="acts">${has?'<button id="kKaydet">Nokta kaydet</button><button id="kOrtala">Ortala</button>':''}${HEDEF?'<button id="kHedefSil">Hedefi bırak</button>':''}<button id="kKapat">Kapat</button></div>`;
+  c.hidden=false;
+  $('kKapat').onclick=konumKapat; $('kAyar').onclick=konumAyar;
+  if($('kOrtala'))$('kOrtala').onclick=konumOrtala;
+  if($('kHedefSil'))$('kHedefSil').onclick=()=>{HEDEF=null; draw(); showKonum();};
+  if($('kKaydet'))$('kKaydet').onclick=()=>{let i=1; while(UP.some(p=>p.n==='GPS'+i))i++; const n=addPoint({n:'GPS'+i,y:KON.y,x:KON.x,z:null},true); syncUser(); draw(); toast(n+' noktalarına eklendi (±'+acc+' m)');};
+}
+function konumAyar(){
+  const seg=(k,arr)=>`<div class="seg" data-k="${k}">`+arr.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(konAyar[k])===String(v)}">${t}</button>`).join('')+'</div>';
+  sheet('Konum ayarı',`<p class="note" style="margin-top:0">Açtığın paftanın koordinat sistemini seç. Çoğu güncel çizim ITRF96 3°'dir; eski çizimler ED50 olabilir.</p>
+    <div class="pdfo"><b>Datum</b>${seg('datum',[['itrf','ITRF96 3°'],['ed3','ED50 3°'],['ed6','ED50 6° UTM']])}</div>
+    ${konAyar.datum==='ed6'?'':`<div class="pdfo"><b>DOM (orta meridyen)</b>${seg('dom',[['auto','Otomatik'],['27','27'],['30','30'],['33','33'],['36','36'],['39','39'],['42','42'],['45','45']])}</div>`}
+    <p class="note">Otomatik: bulunduğun yere en yakın 3° dilim seçilir (İstanbul için 30). ED50 dönüşümü yaklaşıktır (birkaç metre).</p>`);
+  $('shBody').onclick=e=>{const b=e.target.closest('.seg button'); if(!b)return; konAyar[b.closest('.seg').dataset.k]=b.dataset.v;
+    try{localStorage.setItem('pafta.konum',JSON.stringify(konAyar));}catch(_){}
+    if(KON.lat!=null)[KON.y,KON.x]=konProj(KON.lat,KON.lon); konumAyar(); draw(); if(KON.on)showKonum();};
+}
+function hedefSec(n,y,x){if(!needPlus('konum'))return; HEDEF={n,y,x}; if(!KON.on)konumAc(); else{draw(); showKonum();} toast((n||'Hedef')+' hedef seçildi');}
+function drawKonum(){
+  if(!KON.on||KON.y==null)return; const [x,y]=toS(KON.y,KON.x), rr=Math.max(10,KON.acc*view.s);
+  if(HEDEF){const [hx,hy]=toS(HEDEF.y,HEDEF.x); ctx.strokeStyle='#ffd23f'; ctx.lineWidth=2; ctx.setLineDash([8,6]); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(hx,hy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(hx,hy,11,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hx-16,hy); ctx.lineTo(hx+16,hy); ctx.moveTo(hx,hy-16); ctx.lineTo(hx,hy+16); ctx.stroke();}
+  ctx.fillStyle='rgba(66,153,255,.16)'; ctx.strokeStyle='rgba(66,153,255,.5)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(x,y,rr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  if(KON.heading!=null){const h=(KON.heading-90)*Math.PI/180; ctx.fillStyle='rgba(66,153,255,.35)'; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,34,h-0.45,h+0.45); ctx.closePath(); ctx.fill();}
+  ctx.fillStyle='#4299ff'; ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,8,0,Math.PI*2); ctx.fill(); ctx.stroke();}
+/* nokta ara (ücretsiz) */
+function openAra(){
+  if(!M||!M.dots||!M.dots.length){toast('Aranacak nokta yok. Önce bir dosya aç ya da nokta ekle.');return;}
+  sheet('Nokta ara',`<input id="araQ" class="araq" type="search" placeholder="Nokta adı (ör. K17, 105)" autocomplete="off" autocapitalize="characters"><div id="araL" class="aral"></div>`);
+  const q=$('araQ'), L=$('araL');
+  const run=()=>{const s=q.value.trim().toLocaleUpperCase('tr'); if(!s){L.innerHTML='<p class="note">'+M.dots.filter(d=>(d.name||'').trim()).length+' adlı nokta var. Adını yaz.</p>';return;}
+    const tam=[],bas=[],ic=[]; M.dots.forEach(d=>{const n=(d.name||'').trim(); if(!n)return; const N=n.toLocaleUpperCase('tr'); if(N===s)tam.push(d); else if(N.startsWith(s))bas.push(d); else if(N.includes(s))ic.push(d);});
+    const r=tam.concat(bas,ic).slice(0,60);
+    L.innerHTML=r.length?r.map((d,i)=>`<button data-i="${M.dots.indexOf(d)}"><b>${esc(d.name.trim())}</b><span>${f3(d.xy[0][0])}  ${f3(d.xy[0][1])}${d.z?'  '+f3(d.z):''}</span><i>${esc(d.L.name)}</i></button>`).join(''):'<p class="note">Bu adla nokta bulunamadı.</p>';};
+  q.oninput=run; run(); setTimeout(()=>q.focus(),60);
+  L.onclick=e=>{const b=e.target.closest('button[data-i]'); if(!b)return; const d=M.dots[+b.dataset.i]; closeSheet(); noktayaGit(d);};
+}
+function noktayaGit(d){const r=cv.getBoundingClientRect(), [Y,X]=d.xy[0]; if(!d.L.visible){d.L.visible=true;}
+  view.s=Math.max(view.s,8); view.tx=r.width/2-(Y-M.ox)*view.s; view.ty=r.height*0.38+(X-M.oy)*view.s;
+  if(mode!=='coord')setMode('coord'); pick={x:Y,y:X,snapped:true,kind:'end',pt:d}; draw(); showCoord();}
+/* paylaş (ücretsiz) */
+let paylasMod=false;
+function paylas(name,bytes,mime){let b='';for(let i=0;i<bytes.length;i+=0x8000)b+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  if(AB&&AB.shareFile){AB.shareFile(name,btoa(b),mime);return true;}
+  try{const f=new File([bytes],name,{type:mime}); if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return true;}}catch(e){}
+  return false;}
+
 /* ---------- Pafta Plus ----------
   Plus durumunu mağaza bildirir (AppBridge.isPlus; satın alma AppBridge.buyPlus / restorePlus).
   Ücretsiz sürümde dışa aktarma ayda PLUS_FREE kez yapılabilir ve PDF/DXF çıktısına küçük bir Pafta damgası basılır. */
@@ -1186,9 +1316,10 @@ const IC={ // küçük çizgi simgeler
   olcu:'<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3"/>',
   cikti:'<path d="M12 4v10"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/>',
   bant:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="m4 4 16 16"/>',
+  konum:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
   kilit:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 const ico=(k,c)=>`<svg class="${c||'ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const PLUS_LIST=[['azim','Azimutla çizim'],['yazi','Yazı ekleme'],['olcu','Kenar ölçüleri'],['semt','Semt ve kot farkı'],['cikti','Sınırsız çıktı'],
+const PLUS_LIST=[['konum','Konumum ve aplikasyon'],['azim','Azimutla çizim'],['yazi','Yazı ekleme'],['olcu','Kenar ölçüleri'],['semt','Semt ve kot farkı'],['cikti','Sınırsız çıktı'],
   /*android:start*/['bant','Reklamsız'],/*android:end*/
   ];
 let plusPlan='yil';

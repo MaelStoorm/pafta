@@ -10,7 +10,12 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Looper;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -30,6 +35,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
+import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
 import com.google.android.gms.ads.AdRequest;
@@ -45,6 +51,8 @@ import com.google.android.ump.UserMessagingPlatform;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -57,6 +65,11 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://appassets.androidplatform.net/assets/index.html";
     private static final int REQ_OPEN = 1;
     private static final int REQ_SAVE = 2;
+    private static final int REQ_LOC = 8;
+
+    // Konumum (Pafta Plus): telefonun konumu yalnızca ekranda gösterilir, hiçbir yere gönderilmez
+    private LocationManager konumYon;
+    private LocationListener konumDinle;
 
     private WebView web;
     private FrameLayout adContainer;
@@ -257,6 +270,37 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void restorePlus() { if (plus != null) plus.kontrol(true); }
 
+        // Dışa aktarılan dosyayı paylaşım menüsüyle gönder (WhatsApp, e-posta...)
+        @JavascriptInterface
+        public void shareFile(String name, String b64, String mime) {
+            try {
+                byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "paylas");
+                File[] eski = dir.listFiles();
+                if (eski != null) for (File f : eski) f.delete();
+                dir.mkdirs();
+                File f = new File(dir, name.replaceAll("[\\/:*?\"<>|]", "_"));
+                try (FileOutputStream os = new FileOutputStream(f)) { os.write(bytes); }
+                Uri u = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".dosya", f);
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType(mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+                i.putExtra(Intent.EXTRA_STREAM, u);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> {
+                    try { startActivity(Intent.createChooser(i, "Paylaş")); }
+                    catch (Exception e) { toastJs("Paylaşım ekranı açılamadı."); }
+                });
+            } catch (Exception e) {
+                toastJs("Dosya paylaşılamadı.");
+            }
+        }
+
+        @JavascriptInterface
+        public void konumBaslat() { runOnUiThread(MainActivity.this::konumBaslat); }
+
+        @JavascriptInterface
+        public void konumDurdur() { runOnUiThread(MainActivity.this::konumDurdur); }
+
         @JavascriptInterface
         public void copy(String text) {
             runOnUiThread(() -> {
@@ -265,6 +309,67 @@ public class MainActivity extends Activity {
             });
         }
     }
+
+    /* ---------------- Konumum ---------------- */
+    private void konumBaslat() {
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,
+                    android.Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+            return;
+        }
+        konumDurdur();
+        konumYon = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        if (konumYon == null) { konumJs("{\"hata\":\"yok\"}"); return; }
+        if (!konumYon.isProviderEnabled(LocationManager.GPS_PROVIDER) && !konumYon.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            konumJs("{\"hata\":\"kapali\"}");
+            return;
+        }
+        konumDinle = new LocationListener() {
+            @Override public void onLocationChanged(Location l) { konumGonder(l); }
+            @Override public void onStatusChanged(String p, int s, Bundle b) { }
+            @Override public void onProviderEnabled(String p) { }
+            @Override public void onProviderDisabled(String p) { }
+        };
+        try {
+            for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                if (!konumYon.isProviderEnabled(p)) continue;
+                konumYon.requestLocationUpdates(p, 1000, 0, konumDinle, Looper.getMainLooper());
+                Location son = konumYon.getLastKnownLocation(p);
+                if (son != null && System.currentTimeMillis() - son.getTime() < 120000) konumGonder(son);
+            }
+        } catch (SecurityException e) {
+            konumJs("{\"hata\":\"izin\"}");
+        }
+    }
+
+    private void konumDurdur() {
+        if (konumYon != null && konumDinle != null) {
+            try { konumYon.removeUpdates(konumDinle); } catch (Exception ignored) { }
+        }
+        konumDinle = null;
+    }
+
+    private void konumGonder(Location l) {
+        konumJs("{\"lat\":" + l.getLatitude() + ",\"lon\":" + l.getLongitude()
+                + ",\"acc\":" + (l.hasAccuracy() ? l.getAccuracy() : 99)
+                + ",\"gps\":" + LocationManager.GPS_PROVIDER.equals(l.getProvider()) + "}");
+    }
+
+    private void konumJs(String json) {
+        if (web == null || !pageReady) return;
+        web.post(() -> web.evaluateJavascript("window.onKonum&&window.onKonum(" + json + ")", null));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_LOC) return;
+        boolean ok = false;
+        for (int g : grantResults) if (g == PackageManager.PERMISSION_GRANTED) ok = true;
+        if (ok) konumBaslat(); else konumJs("{\"hata\":\"izin\"}");
+    }
+
+    private boolean konumDurakladi = false;
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -413,6 +518,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         if (adView != null) adView.pause();
         Bildirim.hatirlatmaKur(this);
+        if (konumDinle != null) { konumDurdur(); konumDurakladi = true; }
         super.onPause();
     }
 
@@ -422,6 +528,7 @@ public class MainActivity extends Activity {
         Bildirim.hatirlatmaIptal(this);
         if (plus != null) plus.kontrol(false);
         if (adView != null) adView.resume();
+        if (konumDurakladi) { konumDurakladi = false; konumBaslat(); }
     }
 
     @Override

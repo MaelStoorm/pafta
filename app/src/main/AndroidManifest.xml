@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Konumum (Pafta Plus): konum yalnızca uygulama açıkken ekranda gösterilir -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -44,6 +48,16 @@
                 <data android:mimeType="application/x-ncz" />
             </intent-filter>
         </activity>
+        <!-- Dışa aktarılan dosyayı paylaşmak için -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.dosya"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/paylas" />
+        </provider>
         <!-- Telefonun içinden kurulan hatırlatma ve güncelleme sonrası yenilik bildirimi -->
         <receiver android:name=".Bildirim" android:exported="false">
             <intent-filter>
