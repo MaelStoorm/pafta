@@ -358,19 +358,17 @@ function draw(){
     if(x<-400||y<-200||x>r.width+400||y>r.height+200)return;
     ctx.save(); ctx.translate(x,y); if(it.rot)ctx.rotate(-it.rot*Math.PI/180); ctx.fillStyle=it.color; ctx.font=Math.min(px,200).toFixed(1)+'px system-ui,sans-serif'; ctx.textBaseline='alphabetic'; ctx.fillText(it.text,0,0); ctx.restore();});
   // elle çizilen şekiller
-  if(UL.visible)US.forEach(sh=>{if(sh.pts.length<2)return; ctx.strokeStyle=UL.color; ctx.lineWidth=2.2; ctx.beginPath();
+  if(UL.visible)US.forEach(sh=>{if(sh.pts.length<2||sh.sev)return; ctx.strokeStyle=UL.color; ctx.lineWidth=2.2; ctx.beginPath();
     sh.pts.forEach((p,i)=>{const [x,y]=toS(p.y,p.x); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); if(sh.closed)ctx.closePath(); ctx.stroke();
     if(sh.closed){ctx.fillStyle='rgba(255,210,63,.10)'; ctx.fill();}});
-  // şev üst / şev alt çizgileri ve şev taraması
-  if(UL.visible){const SU=sevRing('su'),SA=sevRing('sa');
-    const ring=(P,col)=>{if(P.length<2)return; ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.beginPath(); P.forEach((p,i)=>{const [x,y]=toS(p.y,p.x); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); if(P.length>2)ctx.closePath(); ctx.stroke();};
-    ring(SA,TAGC.sa); ring(SU,TAGC.su);
-    if(SU.length>2){const tgt=SA.length?SA:SU, cy=tgt.reduce((a,p)=>a+p.y,0)/tgt.length, cx=tgt.reduce((a,p)=>a+p.x,0)/tgt.length, [ox,oy]=toS(cy,cx);
-      ctx.strokeStyle=TAGC.su; ctx.lineWidth=1.4; ctx.beginPath(); let k=0;
-      SU.forEach((p,i)=>{const q=SU[(i+1)%SU.length], [ax,ay]=toS(p.y,p.x), [bx,by]=toS(q.y,q.x), L=Math.hypot(bx-ax,by-ay); if(L<1)return;
-        let nx=-(by-ay)/L, ny=(bx-ax)/L; const mx=(ax+bx)/2, my=(ay+by)/2; if((ox-mx)*nx+(oy-my)*ny<0){nx=-nx;ny=-ny;}
-        for(let d=6;d<L-3;d+=9){const x=ax+(bx-ax)*d/L, y=ay+(by-ay)*d/L, len=(k++%2)?7:15; ctx.moveTo(x,y); ctx.lineTo(x+nx*len,y+ny*len);}});
-      ctx.stroke();}}
+  // şev üst / şev alt çizgileri ve şev taraması: yalnızca kullanıcının sırayla dokunarak çizdiği şev çizgileri
+  if(UL.visible)US.forEach(sh=>{if(!sh.sev||sh.pts.length<2)return; const P=sh.pts;
+    ctx.strokeStyle=TAGC[sh.sev]; ctx.lineWidth=2.4; ctx.beginPath(); P.forEach((p,i)=>{const [x,y]=toS(p.y,p.x); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); if(sh.closed)ctx.closePath(); ctx.stroke();
+    if(sh.sev!=='su')return; ctx.lineWidth=1.4; ctx.beginPath(); let k=0;
+    sevTicks(sh,(a,b,mx,my,nx,ny)=>{const [ax,ay]=toS(a.y,a.x),[bx,by]=toS(b.y,b.x), L=Math.hypot(bx-ax,by-ay); if(L<1)return;
+      const [tx,ty]=toS(a.y+nx,a.x+ny), sx=(tx-ax), sy=(ty-ay), sl=Math.hypot(sx,sy)||1, ux=sx/sl, uy=sy/sl;
+      for(let d=6;d<L-3;d+=9){const x=ax+(bx-ax)*d/L, y=ay+(by-ay)*d/L, len=(k++%2)?7:15; ctx.moveTo(x,y); ctx.lineTo(x+ux*len,y+uy*len);}});
+    ctx.stroke();});
   // üçgen ağı (hacim)
   if(TIN){ctx.strokeStyle='rgba(63,208,143,.75)'; ctx.lineWidth=1; ctx.beginPath();
     TIN.tris.forEach(t=>{const a=toS(TIN.p[t[0]].y,TIN.p[t[0]].x),b=toS(TIN.p[t[1]].y,TIN.p[t[1]].x),c=toS(TIN.p[t[2]].y,TIN.p[t[2]].x); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.closePath();}); ctx.stroke();}
@@ -616,7 +614,7 @@ function buildPDF(onlyVis){
   M.texts.forEach(it=>{if(!vis(it.L))return; const fp=(it.h||1)*s; if(fp<1.2*px*0.5)return; const [x,y]=P(it.xy[0][0],it.xy[0][1]);
     g.save(); g.translate(x,y); if(it.rot)g.rotate(-it.rot*Math.PI/180); g.fillStyle=printColor(it.color); g.font=fp.toFixed(1)+'px system-ui,sans-serif'; g.textBaseline='alphabetic'; g.fillText(it.text,0,0); g.restore();});
   if(UL.visible){const ln=(pts,col,close,wd)=>{if(pts.length<2)return; g.strokeStyle=col; g.lineWidth=wd*px; g.beginPath(); pts.forEach((q,i)=>{const [x,y]=P(q.y,q.x); i?g.lineTo(x,y):g.moveTo(x,y);}); if(close)g.closePath(); g.stroke();};
-    US.forEach(sh=>ln(sh.pts,'#c47f00',sh.closed,0.45)); ln(sevRing('sa'),'#0277bd',true,0.45); ln(sevRing('su'),'#e65100',true,0.45);}
+    US.forEach(sh=>ln(sh.pts,sh.sev==='su'?'#e65100':sh.sev==='sa'?'#0277bd':'#c47f00',sh.closed,0.45));}
   pdfPlus(g,P,px,s);
   g.restore();
   pdfDamga(g,ax,ay,aw,ah,px);
@@ -688,10 +686,7 @@ function buildDXF(onlyVisible){
     if(it.xy.length>1)poly(layer,it.xy,it.closed,0);
   });
   if(UL.visible||!onlyVisible){
-    US.forEach(sh=>poly('CIZIMLERIM',sh.pts.map(p=>[p.y,p.x]),sh.closed,0));
-    const su=sevRing('su'), sa=sevRing('sa');
-    if(su.length>1)poly('SEV_UST',su.map(p=>[p.y,p.x]),su.length>2,0);
-    if(sa.length>1)poly('SEV_ALT',sa.map(p=>[p.y,p.x]),sa.length>2,0);
+    US.forEach(sh=>poly(sh.sev==='su'?'SEV_UST':sh.sev==='sa'?'SEV_ALT':'CIZIMLERIM',sh.pts.map(p=>[p.y,p.x]),sh.closed,0));
   }
   dxfPlus(g,n,txt,h,isFinite(minY)?[minY,minX,maxY,maxX]:null);
   g(0,'ENDSEC');g(0,'EOF');
@@ -795,7 +790,7 @@ function parseLines(t){ // her satır: ad Y X Z  (ayraç boşluk, sekme, ; veya 
 function openPoints(){
   const sel=new Set((openPoints.sel||[]).filter(n=>UP.some(p=>p.n===n)));
   const rows=UP.map((p,i)=>`<div class="prow"><input type="checkbox" data-sel="${i}" ${sel.has(p.n)?'checked':''} aria-label="${esc(p.n)} seç"><div class="pc"><b>${esc(p.n)}${p.t?` <i class="tg ${p.t}">${TAGN[p.t]}</i>`:''}</b>${f3(p.y)}  ${f3(p.x)}${p.z!=null?'  '+f3(p.z):''}</div><button class="del" data-del="${i}" aria-label="${esc(p.n)} sil">×</button></div>`).join('');
-  const shp=US.map((s,i)=>`<div class="prow"><div class="pc"><b>${s.closed?'Alan':'Çizgi'} ${i+1}</b>${s.pts.map(p=>esc(p.n||'•')).join('–')}${s.closed?' · '+polyArea(s.pts).toFixed(2)+' m²':' · '+polyLen(s.pts,false).toFixed(2)+' m'}</div>${s.closed?`<button class="del" data-calc="${i}" aria-label="Hesapla" style="font-size:13px;width:auto;padding:0 10px;border-radius:10px">Hesap</button>`:''}<button class="del" data-sdel="${i}" aria-label="Sil">×</button></div>`).join('');
+  const shp=US.map((s,i)=>`<div class="prow"><div class="pc"><b>${s.sev?TAGN[s.sev]+' çizgisi':s.closed?'Alan':'Çizgi'} ${i+1}</b>${s.pts.map(p=>esc(p.n||'•')).join('–')}${s.closed?' · '+polyArea(s.pts).toFixed(2)+' m²':' · '+polyLen(s.pts,false).toFixed(2)+' m'}</div>${s.closed&&!s.sev?`<button class="del" data-calc="${i}" aria-label="Hesapla" style="font-size:13px;width:auto;padding:0 10px;border-radius:10px">Hesap</button>`:''}<button class="del" data-sdel="${i}" aria-label="Sil">×</button></div>`).join('');
   sheet('Noktalar ('+UP.length+')',`
     <form class="pform" id="pForm" autocomplete="off">
       <input class="inp full" id="pN" placeholder="Nokta adı (boşsa ${nextName()})" enterkeyhint="next">
@@ -810,7 +805,7 @@ function openPoints(){
     ${UP.length>=2?`<div class="two"><button id="pDraw" type="button">Elle çiz</button><button id="pCalc" type="button">Alan / hacim</button></div>
     <p class="note" style="margin:2px 0 6px">Alan ve hacim işaretlediğin noktalarla, işaret yoksa tüm noktalarla hesaplanır. Alan, noktaların listedeki sırasıyla çizilen şekildir.</p>`:''}
     ${UP.length>=2?`<div class="sec">Şev</div><div class="three"><button type="button" data-tag="su">Şev üst yap</button><button type="button" data-tag="sa">Şev alt yap</button><button type="button" data-tag="">Etiketi kaldır</button></div>
-    <p class="note" style="margin:2px 0 6px">Noktaları işaretleyip etiketle. Adı ŞÜ/SU ile başlayanlar şev üst, ŞA/SA ile başlayanlar şev alt olarak kendiliğinden işaretlenir.</p>
+    <p class="note" style="margin:2px 0 6px">Noktaları işaretleyip etiketle. Adı ŞÜ/SU ile başlayanlar şev üst, ŞA/SA ile başlayanlar şev alt olarak işaretlenir. Noktalar kendiliğinden birleştirilmez: <b>Çiz</b>'e bas, birleştirmek istediğin noktalara sırayla dokun, sonra <b>Şev üst</b> ya da <b>Şev alt</b> seç.</p>
     ${UP.filter(p=>p.t==='su').length>=3?`<button class="btnp" id="pSev" type="button" style="width:100%;margin-bottom:6px">Şev kübajı hesapla</button>`:''}`:''}
     ${US.length?`<div class="sec">Çizimlerim</div>${shp}`:''}
     ${UT.length?`<div class="sec">Yazılarım</div>${UT.map((t,i)=>`<div class="prow"><div class="pc"><b>${esc(t.t)}</b>${f3(t.y)}  ${f3(t.x)} · ${String(t.h).replace('.',',')} m</div><button class="del" data-tdel="${i}" aria-label="Yazıyı sil">×</button></div>`).join('')}`:''}
@@ -844,7 +839,16 @@ function openPoints(){
 function selfX(P){const n=P.length; const cr=(a,b,c)=>(b.y-a.y)*(c.x-a.x)-(b.x-a.x)*(c.y-a.y);
   for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue; const a=P[i],b=P[(i+1)%n],c=P[j],d=P[(j+1)%n];
     if(cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0)return true;} return false;}
-function sevRing(t){ // ölçüm sırasıyla; kendini kesiyorsa merkez etrafında açıya göre sıralanır
+// şev üst çizgisinin her kenarı için tarama yönü: en yakın şev alt çizgisine doğru; yoksa kapalıysa içe, açıksa sola
+function sevTicks(sh,cb){const P=sh.pts, n=P.length, SA=US.filter(o=>o.sev==='sa'&&o.pts.length).flatMap(o=>o.pts);
+  const cy=P.reduce((a,p)=>a+p.y,0)/n, cx=P.reduce((a,p)=>a+p.x,0)/n;
+  for(let i=0;i<(sh.closed?n:n-1);i++){const a=P[i], b=P[(i+1)%n], dy=b.y-a.y, dx=b.x-a.x, L=Math.hypot(dy,dx); if(!L)continue;
+    let ny=-dx/L, nx=dy/L; const my=(a.y+b.y)/2, mx=(a.x+b.x)/2; // (ny,nx): kenara dik birim yön, harita koordinatında
+    let ty,tx; if(SA.length){let best=1e99; SA.forEach(q=>{const d=(q.y-my)**2+(q.x-mx)**2; if(d<best){best=d;ty=q.y;tx=q.x;}});} else if(sh.closed){ty=cy;tx=cx;}
+    if(ty!=null&&((ty-my)*ny+(tx-mx)*nx)<0){ny=-ny;nx=-nx;}
+    cb(a,b,mx,my,ny,nx);}}
+function sevRing(t){ // kübaj için: kullanıcının çizdiği kapalı şev çizgisi; yoksa etiketli noktalar sırasıyla
+  const D=US.find(o=>o.sev===t&&o.closed&&o.pts.length>2); if(D)return D.pts; // ölçüm sırasıyla; kendini kesiyorsa merkez etrafında açıya göre sıralanır
   const P=UP.filter(p=>p.t===t); if(P.length<4||!selfX(P))return P;
   const cy=P.reduce((a,p)=>a+p.y,0)/P.length, cx=P.reduce((a,p)=>a+p.x,0)/P.length;
   return P.slice().sort((a,b)=>Math.atan2(a.x-cx,a.y-cy)-Math.atan2(b.x-cx,b.y-cy));}
@@ -886,14 +890,19 @@ function showDraw(){
     ${n<2?'<div class="row"><span class="k">'+(n?'Sıradaki noktaya dokun':'İlk noktaya dokun')+'</span></div>':''}
     ${n>1?`<div class="row"><span class="k">Uzunluk</span><span class="v">${polyLen(drw,false).toFixed(2)} m</span></div>`:''}
     ${n>2?`<div class="row"><span class="k">Kapatınca alan</span><span class="v">${polyArea(drw).toFixed(2)} m²</span></div>`:''}
-    <div class="acts"><button id="dUndo">Geri al</button>${n>1?'<button id="dLine">Çizgi bitir</button>':''}${n>2?'<button id="dClose" class="pri">Kapat · alan</button>':''}${n<2?'<button id="dCancel">Vazgeç</button>':''}</div>`;
+    <div class="acts"><button id="dUndo">Geri al</button>${n>1?'<button id="dLine">Çizgi bitir</button>':''}${n>2?'<button id="dClose" class="pri">Kapat · alan</button>':''}${n<2?'<button id="dCancel">Vazgeç</button>':''}</div>
+    ${n>1?`<div class="acts"><button id="dSu" style="color:${TAGC.su};border-color:${TAGC.su}">Şev üst</button><button id="dSa" style="color:${TAGC.sa};border-color:${TAGC.sa}">Şev alt</button></div>`:''}`;
   c.hidden=false;
   $('dUndo').onclick=()=>{drw.pop(); draw(); showDraw();};
   if($('dCancel'))$('dCancel').onclick=()=>setMode('draw');
-  const fin=closed=>{const sh={pts:drw.slice(),closed}; US.push(sh); saveUser(); syncUser(); setMode('draw'); draw();
+  const fin=(closed,sev)=>{let pts=drw.slice(); if(sev){const a=pts[0],b=pts[pts.length-1]; if(pts.length>3&&Math.hypot(a.y-b.y,a.x-b.x)<0.001){pts.pop();closed=true;}}
+    const sh={pts,closed}; if(sev)sh.sev=sev; US.push(sh); saveUser(); syncUser(); setMode('draw'); draw();
+    if(sev){toast(TAGN[sev]+' çizgisi kaydedildi · '+polyLen(pts,closed).toFixed(2)+' m');return;}
     if(closed)openCalc('Alan '+US.length,sh.pts,zpFor(sh.pts),true); else toast('Çizgi kaydedildi · '+polyLen(sh.pts,false).toFixed(2)+' m');};
   if($('dLine'))$('dLine').onclick=()=>fin(false);
   if($('dClose'))$('dClose').onclick=()=>fin(true);
+  if($('dSu'))$('dSu').onclick=()=>fin(false,'su');
+  if($('dSa'))$('dSa').onclick=()=>fin(false,'sa');
 }
 
 /* ---------- alan ve hacim ---------- */
