@@ -69,8 +69,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 
 /* alt bar */
 .bar{display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));flex:none;z-index:5}
-.bar button{border:0;background:transparent;border-radius:12px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
-.bar button svg{width:26px;height:26px}
+.bar button{border:0;background:transparent;border-radius:12px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#fff;-webkit-tap-highlight-color:transparent;transition:background .12s,transform .12s;white-space:nowrap}
+.bar button:active{background:#ffffff1f;transform:scale(.94)}
+.bar button svg{width:26px;height:26px;stroke-width:2.2}
 .bar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .bar button:disabled{opacity:.35}
 
@@ -221,17 +222,17 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
 </main>
 
 <nav class="bar" id="bar">
-  <button id="bLayers" disabled>
+  <button id="bLayers">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg>Katmanlar</button>
-  <button id="bCoord" aria-pressed="false" disabled>
+  <button id="bCoord" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Koordinat</button>
-  <button id="bMeasure" aria-pressed="false" disabled>
+  <button id="bMeasure" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="1.5" transform="rotate(-30 12 12)"/><path d="M7.5 11.5 9 14M11 9.5l1.5 2.5M14.5 7.5 16 10" transform="rotate(0)"/></svg>Ölç</button>
   <button id="bPoints">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 9 7l8 3-3 9z"/><circle cx="5" cy="19" r="2" fill="currentColor"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="10" r="2" fill="currentColor"/><path d="M19 15v6M16 18h6"/></svg>Noktalar</button>
-  <button id="bTools" aria-pressed="false" disabled>
+  <button id="bTools" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 15 9"/><path d="m14 4 1.2 2.8L18 8l-2.8 1.2L14 12l-1.2-2.8L10 8l2.8-1.2z" fill="currentColor"/><path d="M19 14v4M17 16h4"/></svg>Araçlar</button>
-  <button id="bExport" disabled>
+  <button id="bExport">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Dışa aktar</button>
 </nav>
 
@@ -1012,9 +1013,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(
   try{const n=i.value.length; i.setSelectionRange(n,n);}catch(_){}});
 $('openBtn').onclick=openRecent; $('emptyOpen').onclick=openFile;
 $('infoBtn').onclick=openAbout;
-$('bLayers').onclick=openLayers; $('bExport').onclick=openExport; $('bTools').onclick=()=>{if(['azim','yazi','semt'].includes(mode)){setMode(mode);return;} openTools();};
+// alttaki düğmeler hep basılabilir: dosya açılmadıysa boş bir çalışma alanı (Noktalarım) açılır
+function bosAlan(){if(M)return true; M=emptyModel(); syncUser(); showApp(); resize(); fit(); return true;}
+const bosMu=()=>!M||(!M.items.length&&!UP.length&&!US.length);
+$('bLayers').onclick=()=>{if(bosMu()){toast('Önce bir dosya aç ya da nokta ekle');return;} openLayers();};
+$('bExport').onclick=()=>{if(bosMu()){toast('Dışa aktarmak için önce bir dosya aç ya da nokta ekle');return;} openExport();};
+$('bTools').onclick=()=>{if(['azim','yazi','semt'].includes(mode)){setMode(mode);return;} bosAlan(); openTools();};
 $('bPoints').onclick=()=>{if(!M){newProject();return;} openPoints();}; $('newBtn').onclick=newProject;
-$('bCoord').onclick=()=>setMode('coord'); $('bMeasure').onclick=()=>setMode('measure');
+$('bCoord').onclick=()=>{bosAlan(); setMode('coord');}; $('bMeasure').onclick=()=>{bosAlan(); setMode('measure');};
 $('zFit').onclick=fit;
 $('zSnap').onclick=()=>{openSnap();}; updSnapBtn();
 $('zNames').onclick=()=>{showNames=!showNames;$('zNames').setAttribute('aria-pressed',showNames);draw();};
