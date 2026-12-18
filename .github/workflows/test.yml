@@ -1,0 +1,26 @@
+name: Testler
+
+on:
+  push:
+    branches: [plus, duzeltme]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+      - name: Test araçları
+        run: |
+          cd tests && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+          pip install ezdxf==1.4.5
+      - name: Regresyon testleri
+        run: node tests/calistir.js
+      - name: iOS denetimi
+        run: |
+          python3 ios/site.py --html app/src/main/assets/index.html --out /tmp/site --copy app/src/main/assets/ncz.js
+          python3 ios/denetle.py /tmp/site ios/Shell ios/project.yml

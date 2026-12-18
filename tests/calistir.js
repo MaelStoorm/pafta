@@ -1,0 +1,46 @@
+// Pafta regresyon testleri: index.html'i gerçek tarayıcıda (Chromium) açar, her vakayı temiz bir sayfada çalıştırır.
+// Kullanım: node tests/calistir.js [vaka-adı-parçası]
+// Tüm veriler sentetiktir; depoya gerçek saha dosyası konmaz.
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+const VAKALAR = require(process.env.PAFTA_VAKALAR || './vakalar');
+
+const KOK = path.resolve(__dirname, '..');
+const SAYFA = 'file://' + path.join(KOK, 'app/src/main/assets/index.html');
+const CIKTI = path.join(__dirname, '.cikti');
+
+(async () => {
+  fs.mkdirSync(CIKTI, { recursive: true });
+  const filtre = process.argv[2] || '';
+  const tarayici = await chromium.launch();
+  const sonuc = { gecti: 0, kaldi: 0, bilinen: 0, uyari: 0 };
+  for (const v of VAKALAR) {
+    if (filtre && !v.ad.includes(filtre)) continue;
+    const sayfa = await tarayici.newPage({ viewport: { width: 420, height: 820 } });
+    const hatalar = [];
+    sayfa.on('pageerror', e => hatalar.push(e.message));
+    await sayfa.addInitScript(() => {
+      Object.defineProperty(navigator, 'geolocation', { value: { watchPosition() { return 1; }, clearWatch() {} } });
+      try { localStorage.clear(); localStorage.setItem('pafta.yeni', '9.9.9'); localStorage.setItem('pafta.deg', '1'); } catch (e) {}
+    });
+    await sayfa.goto(SAYFA);
+    await sayfa.waitForFunction(() => typeof window.__toast === 'function');
+    let hata = null;
+    try {
+      const r = await sayfa.evaluate(v.sayfa, v.arg === undefined ? null : v.arg);
+      if (v.dosya) for (const [ad, icerik] of Object.entries(r.__dosya || {})) fs.writeFileSync(path.join(CIKTI, ad), icerik);
+      await v.dogrula(r, { CIKTI });
+      if (hatalar.length) throw new Error('sayfa hatası: ' + hatalar.join(' | '));
+    } catch (e) { hata = e; }
+    await sayfa.close();
+    if (v.bilinen) {
+      if (hata) { sonuc.bilinen++; console.log(`  ~ ${v.ad}  (bilinen hata ${v.bilinen})`); }
+      else { sonuc.uyari++; console.log(`  ! ${v.ad}  artık geçiyor; "bilinen" işaretini kaldır`); }
+    } else if (hata) { sonuc.kaldi++; console.log(`  ✗ ${v.ad}\n      ${String(hata.message || hata).split('\n').join('\n      ')}`); }
+    else { sonuc.gecti++; console.log(`  ✓ ${v.ad}`); }
+  }
+  await tarayici.close();
+  console.log(`\n${sonuc.gecti} geçti, ${sonuc.kaldi} kaldı, ${sonuc.bilinen} bilinen hata, ${sonuc.uyari} işaret güncellenecek`);
+  process.exit(sonuc.kaldi || sonuc.uyari ? 1 : 0);
+})();

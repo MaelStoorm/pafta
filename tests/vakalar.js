@@ -1,0 +1,240 @@
+// Pafta regresyon vakaları. Her vaka temiz bir sayfada (boş localStorage) çalışır.
+//   sayfa(arg): tarayıcıda çalışır, sonucu döndürür (yalnızca JSON'a çevrilebilen değerler).
+//   dogrula(r): Node'da çalışır; beklenen davranış değilse hata fırlatır.
+//   bilinen: düzeltilmemiş bir bulgu; test kalırsa "bilinen hata" sayılır, geçerse işaret kaldırılmalı.
+// Koordinat adları: Y = sağa (doğu), X = yukarı (kuzey). Sentetik NCZ varlıklarında x = Y, y = X'tir.
+const assert = require('assert/strict');
+const { execFileSync } = require('child_process');
+const path = require('path');
+
+const yakin = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''} beklenen ${b}, bulunan ${a}`);
+const sayi = t => Number(String(t).replace(/\s/g, '').replace(',', '.'));
+
+// sayfada kullanılacak küçük yardımcılar (her vakanın başında tanımlanır)
+const Y = `
+window.T = {
+  nokta:(L,n,x,y,z)=>({geometry_kind:'Point',layer_name:L,layer_code:0,color_argb:0xffffffff,name:n,coordinates:[{x,y,z}]}),
+  cizgi:(L,pts,kapali)=>({geometry_kind:kapali?'Polygon':'Polyline',layer_name:L,layer_code:0,color_argb:0xffffffff,is_closed:!!kapali,coordinates:pts.map(([x,y,z])=>({x,y,z:z||0}))}),
+  yazi:(L,t,x,y,h)=>({geometry_kind:'Text',layer_name:L,layer_code:0,color_argb:0xffffffff,label_text:t,text_height:h||1,coordinates:[{x,y,z:0}]}),
+  model(ents){const L=[...new Set(ents.map(e=>e.layer_name))]; M=buildModel({entities:ents,layer_names:L,layer_colors:L.map(()=>0xffffffff)},'test.NCZ'); syncUser(); showApp(); resize(); fit(); return M;},
+  katman(ad,gorunur){M.layers.find(l=>l.name===ad).visible=gorunur;},
+  ekran(Yd,Xd){return toS(Yd,Xd);},
+  kart(){return $('card').hidden?'':$('card').innerText.replace(/\\s+/g,' ');},
+  pencere(){return $('sheet').hidden?'':$('shTitle').textContent+' | '+$('shBody').innerText.replace(/\\s+/g,' ');},
+  hacim(){const e=$('cVol'); return e?e.innerText.replace(/\\s+/g,' '):'';},
+  dxf(sadeceGorunen){return buildDXF(sadeceGorunen).join('\\r\\n')+'\\r\\n';}
+};`;
+const hazirla = fn => new Function('arg', `${Y}; return (${fn.toString()})(arg);`);
+
+const kazi = t => { const m = /Kazı[^0-9-]*(-?[\d.,]+) m³/.exec(t); return m ? sayi(m[1]) : NaN; };
+const dolgu = t => { const m = /Dolgu[^0-9-]*(-?[\d.,]+) m³/.exec(t); return m ? sayi(m[1]) : NaN; };
+
+function ezdxf(dosya) { // DXF'i bağımsız bir okuyucuyla (ezdxf) açar, varlıkların özetini döndürür
+  const kod = `
+import sys, json, ezdxf
+d = ezdxf.readfile(sys.argv[1]); o = []
+for e in d.modelspace():
+    t = e.dxftype(); r = {"t": t, "l": e.dxf.layer}
+    if t == "POLYLINE": r["v"] = [list(v.dxf.location) for v in e.vertices]; r["3d"] = e.is_3d_polyline; r["kapali"] = e.is_closed
+    elif t in ("POINT",): r["p"] = list(e.dxf.location)
+    elif t == "CIRCLE": r["c"] = list(e.dxf.center); r["r"] = e.dxf.radius
+    elif t == "ARC": r["c"] = list(e.dxf.center); r["r"] = e.dxf.radius; r["a"] = [e.dxf.start_angle, e.dxf.end_angle]
+    elif t == "TEXT": r["s"] = e.dxf.text
+    o.append(r)
+print(json.dumps(o))`;
+  return JSON.parse(execFileSync('python3', ['-c', kod, dosya], { encoding: 'utf8' }));
+}
+
+const V = [];
+const vaka = (ad, sayfa, dogrula, ek) => V.push(Object.assign({ ad, sayfa: hazirla(sayfa), dogrula }, ek || {}));
+
+/* ---------------- İlk inceleme (İ1) ---------------- */
+vaka('İ1-1 nokta dosyası çalışmayı sormadan silmez; değiştir yedekler, geri yüklenir', () => {
+  UP = [{ n: 'K1', y: 500000, x: 4500000, z: 10 }, { n: 'K2', y: 500010, x: 4500000, z: 11 }];
+  US = [{ pts: [{ y: 500000, x: 4500000 }, { y: 500010, x: 4500000 }], closed: false }]; saveUser(); M = null;
+  const enc = new TextEncoder().encode('A 500001 4500002 3\nbozuk satir\n');
+  loadPointFile(enc, 't.txt'); const soruldu = !$('sheet').hidden;
+  $('lpVaz').click(); const vazgec = JSON.parse(localStorage.getItem('pafta.noktalar')).length + '/' + JSON.parse(localStorage.getItem('pafta.cizimler')).length;
+  loadPointFile(enc, 't.txt'); $('lpDeg').click(); const degistir = UP.map(p => p.n).join(',') + '/' + yedekOku().UP.length;
+  openPoints(); $('pYedek').click(); const geri = UP.map(p => p.n).join(',') + '/' + US.length;
+  return { soruldu, vazgec, degistir, geri };
+}, r => { assert.equal(r.soruldu, true); assert.equal(r.vazgec, '2/1'); assert.equal(r.degistir, 'A/2'); assert.equal(r.geri, 'K1,K2/1'); });
+
+vaka('İ1-2 girintili sınırda kübaj taşmaz (95,50 m³), kare 100 m³', () => {
+  const P = [['A', 0, 0], ['B', 10, 0], ['C', 10, 10], ['D', 1, 10], ['E', 4, 1], ['F', 0, 10]].map(([n, y, x]) => ({ n, y, x, z: 1 }));
+  bosAlan(); openCalc.ref = 0; openCalc('t', P, P, true); const a = T.hacim();
+  const K = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([y, x]) => ({ y, x, z: 1 })); openCalc('k', K, K, true);
+  return { a, b: T.hacim() };
+}, r => { yakin(kazi(r.a), 95.5, 0.006, 'girintili'); yakin(kazi(r.b), 100, 0.006, 'kare'); });
+
+vaka('Kübaj: eğimli yüzey (kare 50 m³, L şekli 31,25 m³)', () => {
+  bosAlan(); openCalc.ref = 0;
+  const K = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([y, x]) => ({ y, x, z: x / 10 })); openCalc('k', K, K, true); const a = T.hacim();
+  const L = [[0, 0], [10, 0], [10, 5], [5, 5], [5, 10], [0, 10]].map(([y, x]) => ({ y, x, z: x / 10 }));
+  const Z = L.concat([{ y: 10, x: 10, z: 1 }]); openCalc('L', L, Z, true);
+  return { a, b: T.hacim() };
+}, r => { yakin(kazi(r.a), 50, 0.006, 'eğimli kare'); yakin(kazi(r.b), 31.25, 0.006, 'L'); });
+
+vaka('İ1-3 dilim sınırında konum sıçramaz', () => {
+  window.__plusTest = true; bosAlan(); konumAc(); onKonum({ lat: 41, lon: 28.499999, acc: 4, gps: true }); const a = [KON.y, KON.x];
+  onKonum({ lat: 41, lon: 28.500001, acc: 4, gps: true }); return Math.hypot(a[0] - KON.y, a[1] - KON.x);
+}, r => assert.ok(r < 1, 'sıçrama ' + r));
+
+vaka('İ1-4 düşük doğrulukta "Hedefe vardın" denmez', () => {
+  window.__plusTest = true; bosAlan(); konumAc(); onKonum({ lat: 41, lon: 28.5, acc: 4, gps: true });
+  HEDEF = { n: 'H', y: KON.y + 40, x: KON.x }; onKonum({ lat: 41, lon: 28.5, acc: 50, gps: true }); return T.kart();
+}, t => { assert.ok(!/Hedefe vardın/.test(t)); assert.ok(/hassasiyeti yetersiz/.test(t)); });
+
+vaka('İ1-5 boş kot dışa aktarımda boş kalır, 0 ve eksi korunur (CSV gidiş-dönüş)', () => {
+  const csv = buildCSV([{ n: 'A', y: 500000, x: 4500000, z: null }, { n: 'B', y: 500001, x: 4500001, z: 0 }, { n: 'C', y: 500002, x: 4500002, z: -1.5 }]).join('\r\n');
+  const r = parseLines(csv); return { z: r.out.map(o => o.z), bad: r.bad };
+}, r => { assert.deepEqual(r.z, [null, 0, -1.5]); assert.deepEqual(r.bad, []); });
+
+vaka('İ1-6 "no Y X" satırı', () => parseLines('101 500000 4500000\n500000 4500000 12.5').out,
+  o => { assert.equal(o[0].n, '101'); assert.equal(o[0].y, 500000); assert.equal(o[0].z, null); assert.equal(o[1].n, ''); assert.equal(o[1].z, 12.5); });
+
+vaka('İ1-7 iptal edilen kayıt çıktı hakkı yemez', () => {
+  const a = []; for (let i = 0; i < 3; i++) { ciktiIzin(); window.onKayit(false); } a.push(ciktiKalan());
+  ciktiIzin(); window.onKayit(true); window.onKayit(true); a.push(ciktiKalan()); return a;
+}, r => assert.deepEqual(r, [3, 2]));
+
+vaka('İ1-8 1000 noktalık dosya tek kayıtla yazılır', () => {
+  let n = 0; const o = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { if (/^pafta\.(noktalar|cizimler)$/.test(k)) n++; return o.call(this, k, v); };
+  const lines = [...Array(1000)].map((_, i) => `P${i} ${500000 + i} ${4500000 + i} ${i / 10}`).join('\n');
+  M = null; loadPointFile(new TextEncoder().encode(lines), 'b.txt'); if (!$('sheet').hidden && $('lpAc')) $('lpAc').click();
+  Storage.prototype.setItem = o; return { n, nokta: UP.length };
+}, r => { assert.equal(r.nokta, 1000); assert.ok(r.n <= 2, 'yazma ' + r.n); });
+
+vaka('İ1-9 tek nokta seçiliyken alan hesabı açılmaz', () => {
+  UP = [{ n: 'A', y: 0, x: 0, z: 1 }, { n: 'A', y: 10, x: 0, z: 1 }, { n: 'B', y: 10, x: 10, z: 1 }, { n: 'C', y: 0, x: 10, z: 1 }]; saveUser(); bosAlan(); syncUser();
+  openPoints.sel = [1]; openPoints(); $('pCalc').click(); return !!$('cVol');
+}, r => assert.equal(r, false));
+
+/* ---------------- İkinci inceleme (İ2) ---------------- */
+vaka('İ2-01 NCZ daireleri modele, kutuya ve DXF\'e girer', () => {
+  T.model([T.nokta('N', 'A', 500000, 4500000, 0), { geometry_kind: 'Circle', layer_name: 'DAIRE', layer_code: 0, color_argb: 0xffffffff, radius: 5, coordinates: [{ x: 500100, y: 4500100, z: 0 }] }]);
+  return { box: M.box, dxf: T.dxf(false), __dosya: { 'daire.dxf': T.dxf(false) } };
+}, (r, o) => {
+  yakin(r.box[2], 500105, 0.01, 'kutu sağ'); yakin(r.box[3], 4500105, 0.01, 'kutu üst');
+  const e = ezdxf(path.join(o.CIKTI, 'daire.dxf')).filter(x => x.t === 'CIRCLE'); assert.equal(e.length, 1); yakin(e[0].r, 5, 1e-6); yakin(e[0].c[0], 500100, 1e-4);
+}, { dosya: true });
+
+vaka('İ2-02 kotlu çizgi DXF\'te köşe kotlarıyla (3B) yazılır', () => {
+  T.model([T.cizgi('KOT', [[500000, 4500000, 10], [500010, 4500000, 15], [500020, 4500005, 20]])]);
+  return { __dosya: { 'kot.dxf': T.dxf(false) } };
+}, (r, o) => {
+  const p = ezdxf(path.join(o.CIKTI, 'kot.dxf')).filter(x => x.t === 'POLYLINE');
+  assert.equal(p.length, 1); assert.deepEqual(p[0].v.map(v => v[2]), [10, 15, 20]);
+}, { dosya: true });
+
+vaka('İ2-03 gizli katmandaki noktanın kotu görünür noktaya geçmez', () => {
+  T.model([T.nokta('GORUNUR', 'V', 500000, 4500000, 1), T.nokta('GIZLI', 'H', 500000, 4500000, 10), T.nokta('GORUNUR', 'W', 500020, 4500020, 3)]);
+  T.katman('GIZLI', false); setMode('coord'); const [x, y] = T.ekran(500000, 4500000); tap(x, y); return T.kart();
+}, t => { assert.ok(/Nokta V/.test(t), t); assert.ok(!/10\.000/.test(t), t); });
+
+vaka('İ2-04 kullanıcının 0,000 kotu kartta görünür; NCZ\'nin kotsuz noktasında Z gösterilmez', () => {
+  T.model([T.nokta('N', 'Z0', 500010, 4500010, 0), T.nokta('N', 'Z5', 500020, 4500020, 5)]);
+  UP = [{ n: 'S', y: 500000, x: 4500000, z: 0 }]; syncUser(); setMode('coord');
+  let [x, y] = T.ekran(500000, 4500000); tap(x, y); const a = T.kart();
+  setMode('coord'); setMode('coord'); [x, y] = T.ekran(500010, 4500010); tap(x, y); return { a, b: T.kart() };
+}, r => { assert.ok(/Z \(kot\) 0\.000/.test(r.a), r.a); assert.ok(!/Z \(kot\)/.test(r.b), r.b); });
+
+vaka('1b kabul: sıfır kotlu 2×2 kare, referans −1 → 4 m³ (Ölç → Hacim yolu)', () => {
+  UP = [[0, 0], [2, 0], [2, 2], [0, 2]].map(([a, b], i) => ({ n: 'S' + i, y: 500000 + a, x: 4500000 + b, z: 0 })); saveUser(); bosAlan(); syncUser(); fit();
+  view.s = 40; fit(); setMode('measure'); UP.forEach(p => { const [x, y] = T.ekran(p.y, p.x); tap(x, y); });
+  openCalc.ref = -1; $('mVol').click(); return T.hacim();
+}, t => yakin(kazi(t), 4, 0.006, 'sıfır kot'));
+
+vaka('E1 NCZ\'nin kotsuz (0) noktaları hacme sessizce katılmaz', () => {
+  T.model([T.nokta('N', 'X', 500005, 4500005, 0)]);
+  UP = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([a, b], i) => ({ n: 'K' + i, y: 500000 + a, x: 4500000 + b, z: 5 })); saveUser(); syncUser();
+  openCalc.ref = 0; openPoints.sel = []; openPoints(); $('pCalc').click(); return T.pencere();
+}, t => { yakin(kazi(t), 500, 0.006, 'kotsuz NCZ noktası katılmamalı'); assert.ok(/0,000|kotsuz|Z=0/i.test(t), 'kullanıcıya bildirilmeli: ' + t); });
+
+vaka('İ2-05 kendini kesen sınırda alan/hacim verilmez, uyarı çıkar', () => {
+  bosAlan(); const P = [[0, 0], [10, 10], [0, 10], [10, 0]].map(([y, x], i) => ({ n: 'P' + i, y, x, z: 1 })); openCalc.ref = 0; openCalc('x', P, P, true); return T.pencere();
+}, t => { assert.ok(/kendini kesiyor/i.test(t), t); assert.ok(!/Kazı \(üstte kalan\) 100/.test(t), t); });
+
+vaka('İ2-06 PDF otomatik ölçeği yuvarlak bir değer ve çizim o ölçekle yapılır', () => {
+  const out = []; [[3, 2], [37, 23], [437, 211], [2300, 1700]].forEach(([w, h]) => {
+    T.model([T.cizgi('A', [[500000, 4500000], [500000 + w, 4500000 + h]])]); pdfOpt.scale = 0; pdfOpt.area = 'all'; const F = plotFrame(); out.push([F.sc, F.k, F.crop]);
+  }); return out;
+}, r => r.forEach(([sc, k, crop]) => {
+  const m = sc / Math.pow(10, Math.floor(Math.log10(sc))); assert.ok([1, 2, 2.5, 5].some(v => Math.abs(v - m) < 1e-9), 'yuvarlak değil: 1/' + sc);
+  yakin(k, 1000 / sc, 1e-12, 'çizim ölçeği'); assert.equal(crop, false);
+}));
+
+vaka('İ2-07 GSI\'da aynı numaraya düşen adlar uyarılır', () => {
+  UP = [{ n: '1', y: 500000, x: 4500000, z: 1 }, { n: '01', y: 500001, x: 4500001, z: 2 }]; saveUser(); bosAlan(); syncUser();
+  openExport(); $('shBody').querySelector('button[data-f="gsi"]').click(); return T.pencere();
+}, t => assert.ok(/aynı/i.test(t), t));
+
+vaka('İ2-08 konum güncellemesi çizim kartını ezmez', () => {
+  window.__plusTest = true; UP = [{ n: 'A', y: 500000, x: 4500000, z: 1 }]; saveUser(); bosAlan(); syncUser(); fit();
+  konumAc(); onKonum({ lat: 41, lon: 28.5, acc: 4, gps: true }); setMode('draw'); onKonum({ lat: 41, lon: 28.5, acc: 4, gps: true }); return T.kart();
+}, t => assert.ok(/Elle çiz/.test(t), t));
+
+vaka('İ2-09 elle çizilmiş kapalı şev üst çizgisiyle şev kübajı düğmesi çıkar', () => {
+  UP = [{ n: 'a', y: 0, x: 0, z: 5 }, { n: 'b', y: 10, x: 0, z: 5 }, { n: 'c', y: 5, x: 10, z: 5 }]; US = [{ pts: UP.map(p => ({ ...p })), closed: true, sev: 'su' }]; saveUser(); bosAlan(); syncUser();
+  openPoints(); return !!$('pSev');
+}, r => assert.equal(r, true));
+
+vaka('İ2-10 noktasız kullanıcı çizimi sığdırmaya ve yakalamaya girer', () => {
+  US = [{ pts: [{ y: 500000, x: 4500000 }, { y: 500100, x: 4500100 }], closed: false }]; saveUser(); M = emptyModel(); syncUser();
+  return { box: M.box, seg: M.segs.length };
+}, r => { yakin(r.box[0], 500000, 1e-6); yakin(r.box[3], 4500100, 1e-6); assert.ok(r.seg >= 4); });
+
+vaka('İ2-11 yalnız yazı bulunan proje boş sayılmaz', () => { UT = [{ y: 500000, x: 4500000, t: 'deneme', h: 1, r: 0 }]; M = emptyModel(); syncUser(); return bosMu(); },
+  r => assert.equal(r, false));
+
+vaka('İ2-12 "Sadece görünen katmanlar" kuralı DXF\'te kullanıcı yazıları dahil tutarlı', () => {
+  T.model([T.cizgi('A', [[500000, 4500000], [500010, 4500000]]), T.cizgi('B', [[500000, 4500005], [500010, 4500005]])]);
+  US = [{ pts: [{ y: 500000, x: 4500010 }, { y: 500005, x: 4500010 }], closed: false }]; UT = [{ y: 500002, x: 4500002, t: 'NOT', h: 1, r: 0 }]; saveUser(); syncUser();
+  T.katman('B', false); UL.visible = false;
+  const say = s => ['_A', 'B', 'CIZIMLERIM', 'YAZILARIM'].map(l => (s.match(new RegExp('\\r\\n8\\r\\n' + (l[0] === '_' ? l.slice(1) : l) + '\\r\\n', 'g')) || []).length);
+  return { hepsi: say(T.dxf(false)), gorunen: say(T.dxf(true)) };
+}, r => {
+  assert.ok(r.hepsi.every(n => n > 0), 'tümü: ' + r.hepsi); assert.ok(r.gorunen[0] > 0 && r.gorunen.slice(1).every(n => n === 0), 'görünen: ' + r.gorunen);
+});
+
+vaka('İ2-13 Plus durumu değişince ilgisiz pencere kapanmaz', () => {
+  bosAlan(); openPlus(); closeSheet(); openPoints(); window.onPlusChanged(); return !$('sheet').hidden;
+}, r => assert.equal(r, true));
+
+vaka('İ2-16 mağaza fiyatı gelmeden sabit fiyat ve yanlış indirim yazılmaz', () => { bosAlan(); openPlus(); return T.pencere(); },
+  t => { assert.ok(!/99,99|799,99/.test(t), t); assert.ok(!/2 ay bedava/.test(t), t); });
+
+vaka('İ2-20 aynı ad ve boyuttaki farklı dosyalar son dosyalarda ayrı tutulur', async () => {
+  await sonEkle(new Uint8Array([1, 2, 3]), 'a.ncn'); await sonEkle(new Uint8Array([4, 5, 6]), 'a.ncn'); await sonEkle(new Uint8Array([4, 5, 6]), 'a.ncn');
+  return (await sonListe()).length;
+}, n => assert.equal(n, 2));
+
+/* ---------------- Dışa aktarma gidiş-dönüş ---------------- */
+vaka('NCN / CSV / GSI / Excel: ad, koordinat ve kot korunur', () => {
+  const P = [{ n: 'A1', y: 412345.678, x: 4512345.123, z: 12.345 }, { n: 'B_2', y: 412346.001, x: 4512346.002, z: null }, { n: 'C3', y: 412347.5, x: 4512347.25, z: -0.5 }];
+  const ncn = P.map(p => `${p.n} ${p.y.toFixed(3)} ${p.x.toFixed(3)}${p.z == null ? '' : ' ' + p.z.toFixed(3)}`).join('\r\n');
+  const csv = buildCSV(P).join('\r\n'); const gsi = buildGSI(P); const x = buildXLSX(P);
+  const sheet = new TextDecoder().decode(x); return { ncn: parseLines(ncn).out, csv: parseLines(csv).out, gsi, xl: /412345\.678/.test(sheet) && /-0\.5/.test(sheet) };
+}, r => {
+  for (const k of ['ncn', 'csv']) { assert.deepEqual(r[k].map(o => [o.n, o.y, o.x, o.z]), [['A1', 412345.678, 4512345.123, 12.345], ['B_2', 412346.001, 4512346.002, null], ['C3', 412347.5, 4512347.25, -0.5]], k); }
+  assert.ok(/81\.\.00\+0000000412345678/.test(r.gsi[0]) && /83\.\.00\+0000000000012345/.test(r.gsi[0]), r.gsi[0]); assert.ok(!/83\.\./.test(r.gsi[1])); assert.ok(r.xl);
+});
+
+vaka('DXF bağımsız okuyucuyla açılır (örnek çizim)', () => { $('demoBtn').click(); return { __dosya: { 'ornek.dxf': T.dxf(false) }, n: M.items.length }; }, (r, o) => {
+  const e = ezdxf(path.join(o.CIKTI, 'ornek.dxf')); assert.ok(e.filter(x => x.t === 'POLYLINE').length >= 10); assert.ok(e.filter(x => x.t === 'POINT').length >= 30); assert.ok(e.filter(x => x.t === 'TEXT').length >= 30);
+}, { dosya: true });
+
+vaka('Üçgen ağı: 10.000 noktada 1 saniyenin altında ve düzlemde hacim doğru', () => {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const P = [...Array(10000)].map(() => { const y = rnd() * 100, x = rnd() * 100; return { y, x, z: 2 + y / 100 }; });
+  P.push({ y: 0, x: 0, z: 2 }, { y: 100, x: 0, z: 3 }, { y: 100, x: 100, z: 3 }, { y: 0, x: 100, z: 2 });
+  const t0 = performance.now(), tr = delaunay(P), ms = performance.now() - t0; const v = volume(P, tr, 0); return { ms, v: v.cut, a: v.area };
+}, r => { yakin(r.a, 10000, 0.01, 'alan'); yakin(r.v, 25000, 0.05, 'hacim'); assert.ok(r.ms < 1000, r.ms.toFixed(0) + ' ms'); });
+
+
+// Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
+const BILINEN = ['İ2-01', 'İ2-02', 'İ2-03', 'İ2-04', '1b', 'E1', 'İ2-05', 'İ2-06', 'İ2-07', 'İ2-08', 'İ2-09', 'İ2-10', 'İ2-11', 'İ2-12', 'İ2-13', 'İ2-16', 'İ2-20', 'Üçgen ağı'];
+V.forEach(v => { const b = BILINEN.find(k => v.ad.startsWith(k)); if (b) v.bilinen = b; });
+
+module.exports = V;

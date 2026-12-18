@@ -11,3 +11,6 @@ ios/*.xcodeproj/
 ios/gen/
 ios/*/Info.plist
 __pycache__/
+tests/.cikti/
+tests/node_modules/
+tests/package-lock.json

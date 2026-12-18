@@ -1,0 +1,7 @@
+{
+  "name": "pafta-testler",
+  "private": true,
+  "description": "Pafta regresyon testleri (tarayıcıda, sentetik verilerle)",
+  "scripts": { "test": "node calistir.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
