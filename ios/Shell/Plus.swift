@@ -35,7 +35,9 @@ final class Plus {
     /// Sayfaya verilecek fiyatlar: {"ay":"₺99,99","yil":"₺799,99"}
     var fiyatlar: [String: String] {
         var o: [String: String] = [:]
-        for (k, id) in Plus.urunler { if let p = magaza[id] { o[k] = p.displayPrice } }
+        for (k, id) in Plus.urunler {
+            if let p = magaza[id] { o[k] = p.displayPrice; o[k + "S"] = NSDecimalNumber(decimal: p.price).stringValue }
+        }
         return o
     }
 

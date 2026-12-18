@@ -70,8 +70,9 @@ class Plus implements PurchasesUpdatedListener {
                     List<ProductDetails.PricingPhase> ph = of.getPricingPhases().getPricingPhaseList();
                     if (ph.isEmpty()) continue;
                     String f = ph.get(ph.size() - 1).getFormattedPrice();
-                    if ("aylik".equals(of.getBasePlanId())) o.put("ay", f);
-                    if ("yillik".equals(of.getBasePlanId())) o.put("yil", f);
+                    double tutar = ph.get(ph.size() - 1).getPriceAmountMicros() / 1e6; // indirim oranını sayfa hesaplar
+                    if ("aylik".equals(of.getBasePlanId())) { o.put("ay", f); o.put("ayS", tutar); }
+                    if ("yillik".equals(of.getBasePlanId())) { o.put("yil", f); o.put("yilS", tutar); }
                 }
             }
         } catch (Exception ignored) { }

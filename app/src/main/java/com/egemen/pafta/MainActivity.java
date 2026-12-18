@@ -114,6 +114,7 @@ public class MainActivity extends Activity {
         }
         applySystemBarInsets(root);
         setupWebView();
+        new Thread(() -> paylasimTemizle(new File(getCacheDir(), "paylas"), 0)).start();
         plus = new Plus(this, new Plus.Dinleyici() {
             @Override public void degisti(boolean p) {
                 runOnUiThread(() -> {
@@ -279,9 +280,9 @@ public class MainActivity extends Activity {
         public void shareFile(String name, String b64, String mime) {
             try {
                 byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
-                File dir = new File(getCacheDir(), "paylas");
-                File[] eski = dir.listFiles();
-                if (eski != null) for (File f : eski) f.delete();
+                File kok = new File(getCacheDir(), "paylas");
+                paylasimTemizle(kok, 10 * 60 * 1000L);
+                File dir = new File(kok, String.valueOf(System.currentTimeMillis()));
                 dir.mkdirs();
                 File f = new File(dir, name.replaceAll("[\\/:*?\"<>|]", "_"));
                 try (FileOutputStream os = new FileOutputStream(f)) { os.write(bytes); }
@@ -300,7 +301,18 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void konumBaslat() { runOnUiThread(MainActivity.this::konumBaslat); }
+        public void konumBaslat() { runOnUiThread(() -> { konumIzinIstendi = false; MainActivity.this.konumBaslat(); }); }
+
+        // Uygulamanın ayar sayfası (ör. "Hassas konum"u açmak için)
+        @JavascriptInterface
+        public void ayarlarAc() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", getPackageName(), null)));
+                } catch (Exception e) { toastJs("Ayarlar açılamadı."); }
+            });
+        }
 
         @JavascriptInterface
         public void konumDurdur() { runOnUiThread(MainActivity.this::konumDurdur); }
@@ -314,20 +326,45 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Paylaşım klasöründe yaşı sinirMs'den büyük alt klasörleri ve dosyaları siler (0: hepsi). */
+    private static void paylasimTemizle(File kok, long sinirMs) {
+        File[] l = kok.listFiles();
+        if (l == null) return;
+        long simdi = System.currentTimeMillis();
+        for (File f : l) {
+            if (simdi - f.lastModified() < sinirMs) continue;
+            File[] ic = f.listFiles();
+            if (ic != null) for (File x : ic) x.delete();
+            f.delete();
+        }
+    }
+
     /* ---------------- Konumum ---------------- */
+    // Kullanıcı Konumum'a her bastığında izin en çok bir kez istenir; "yaklaşık" seçilirse onunla çalışılır (tekrar istenmez)
+    private boolean konumIzinIstendi = false;
+    private boolean konumKaba = false;
+
     private void konumBaslat() {
-        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        boolean ince = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean kaba = checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!ince && !kaba) {
+            if (konumIzinIstendi) { konumJs("{\"hata\":\"izin\"}"); return; }
+            konumIzinIstendi = true;
             requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,
                     android.Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
             return;
         }
+        konumKaba = !ince;
         konumDurdur();
         konumYon = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         if (konumYon == null) { konumJs("{\"hata\":\"yok\"}"); return; }
-        if (!konumYon.isProviderEnabled(LocationManager.GPS_PROVIDER) && !konumYon.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+        boolean gpsAcik = konumYon.isProviderEnabled(LocationManager.GPS_PROVIDER), agAcik = konumYon.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+        if (!gpsAcik && !agAcik) {
             konumJs("{\"hata\":\"kapali\"}");
             return;
         }
+        // yalnızca yaklaşık izinde GPS sağlayıcısı kullanılamaz; ağ konumu kapalıysa kullanıcıya söylenir
+        if (konumKaba && !agAcik) { konumJs("{\"hata\":\"kaba\"}"); return; }
         konumDinle = new LocationListener() {
             @Override public void onLocationChanged(Location l) { konumGonder(l); }
             @Override public void onStatusChanged(String p, int s, Bundle b) { }
@@ -337,6 +374,7 @@ public class MainActivity extends Activity {
         try {
             for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
                 if (!konumYon.isProviderEnabled(p)) continue;
+                if (konumKaba && LocationManager.GPS_PROVIDER.equals(p)) continue;
                 konumYon.requestLocationUpdates(p, 1000, 0, konumDinle, Looper.getMainLooper());
                 Location son = konumYon.getLastKnownLocation(p);
                 if (son != null && System.currentTimeMillis() - son.getTime() < 30000) konumGonder(son);
@@ -357,7 +395,8 @@ public class MainActivity extends Activity {
         konumJs("{\"lat\":" + l.getLatitude() + ",\"lon\":" + l.getLongitude()
                 + ",\"acc\":" + (l.hasAccuracy() ? l.getAccuracy() : 99)
                 + ",\"gps\":" + LocationManager.GPS_PROVIDER.equals(l.getProvider())
-                + ",\"yas\":" + Math.max(0, System.currentTimeMillis() - l.getTime()) + "}");
+                + ",\"yas\":" + Math.max(0, System.currentTimeMillis() - l.getTime())
+                + ",\"kaba\":" + konumKaba + "}");
     }
 
     private void konumJs(String json) {
@@ -369,6 +408,7 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode != REQ_LOC) return;
+        // hassas ya da yalnızca yaklaşık izin verildiyse başlar; konumBaslat izni bu oturumda yeniden istemez
         boolean ok = false;
         for (int g : grantResults) if (g == PackageManager.PERMISSION_GRANTED) ok = true;
         if (ok) konumBaslat(); else konumJs("{\"hata\":\"izin\"}");
@@ -394,15 +434,18 @@ public class MainActivity extends Activity {
                 kayitSonucu(false);
                 return;
             }
-            try (OutputStream os = getContentResolver().openOutputStream(data.getData(), "wt")) {
-                if (os == null) throw new Exception("stream");
-                os.write(payload);
-                toastJs(displayName(data.getData(), name) + " kaydedildi.");
-                kayitSonucu(true);
-            } catch (Exception e) {
-                toastJs("Dosya yazılamadı: " + e.getMessage());
-                kayitSonucu(false);
-            }
+            Uri hedef = data.getData();
+            new Thread(() -> { // büyük dosyalarda arayüz donmasın
+                try (OutputStream os = getContentResolver().openOutputStream(hedef, "wt")) {
+                    if (os == null) throw new Exception("stream");
+                    os.write(payload);
+                    toastJs(displayName(hedef, name) + " kaydedildi.");
+                    kayitSonucu(true);
+                } catch (Exception e) {
+                    toastJs("Dosya yazılamadı: " + e.getMessage());
+                    kayitSonucu(false);
+                }
+            }).start();
         }
     }
 
