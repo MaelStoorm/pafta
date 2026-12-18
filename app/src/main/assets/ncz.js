@@ -383,10 +383,14 @@ var parseNCZ = (function () {
       coordinates.push({ x: first.x, y: first.y, z: first.z });
     }
     var box = boxMetrics(coordinates);
+    // çoklu çizgi bayrağı: bit 0 kapalı, bit 1 dolgulu (tarama). Netcad dolgulu alanların sınırını çizmez,
+    // içini boyar; kolon taramaları köşelerde verev parçalara bölündüğü için sınır çizilirse çizgiler yamuk görünür.
+    var flags = ext ? 0 : this.b(offset + 101);
     this.appendEntity(isClosed ? 'Polygon' : 'Polyline', layerCode, this.b(offset + 37),
       box.coordinates, {
         label_text: text,
         is_closed: isClosed,
+        is_filled: isClosed && (flags & 2) !== 0,
         box_width: box.width,
         box_height: box.height,
         rotation_degrees: box.isBox ? box.rotation : 0.0
@@ -668,6 +672,7 @@ var parseNCZ = (function () {
       start_angle: opt(extra, 'start_angle', 0.0),
       end_angle: opt(extra, 'end_angle', 0.0),
       is_closed: opt(extra, 'is_closed', false),
+      is_filled: opt(extra, 'is_filled', false),
       coordinates: coordinates
     });
   };

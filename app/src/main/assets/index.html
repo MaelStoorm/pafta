@@ -282,6 +282,16 @@ function argbToCss(a){
 }
 
 /* ---------- çizimi modele çevir ---------- */
+// Çizimin asıl kutusu: dosyada ülke koordinatlı çizimin yanında 0,0 civarında yerel detaylar (kolon/temel çizimleri) olabilir;
+// o zaman sığdırma ve orijin ülke koordinatlı kısma göre yapılır, yerel detaylar yine çizilir.
+const ulkeKoor=q=>q[0]>100000&&q[0]<900000&&q[1]>3700000&&q[1]<4800000;
+function asilKutu(items){
+  let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity,A=Infinity,B=Infinity,C=-Infinity,D=-Infinity,dis=0;
+  items.forEach(it=>it.xy.forEach(q=>{if(q[0]<a)a=q[0];if(q[0]>c)c=q[0];if(q[1]<b)b=q[1];if(q[1]>d)d=q[1];
+    if(ulkeKoor(q)){if(q[0]<A)A=q[0];if(q[0]>C)C=q[0];if(q[1]<B)B=q[1];if(q[1]>D)D=q[1];}else dis++;}));
+  if(!isFinite(a))return null;
+  return isFinite(A)&&dis?[A,B,C,D]:[a,b,c,d];
+}
 function buildModel(r,fileName){
   const lyrMap=new Map(); const items=[];
   const names=r.layer_names||[], cols=r.layer_colors||[];
@@ -293,7 +303,7 @@ function buildModel(r,fileName){
     if(!L){const idx=names.indexOf(lname);L={name:lname,color:argbToCss(idx>=0?cols[idx]:e.color_argb),count:0,visible:true,points:0};lyrMap.set(lname,L);}
     L.count++;
     const kind=e.geometry_kind;
-    const it={kind,L,color:e.color_argb!=null?argbToCss(e.color_argb):L.color,xy:cs.map(c=>[c.x,c.y]),z:cs[0].z,closed:!!e.is_closed||kind==='Polygon',
+    const it={kind,L,color:e.color_argb!=null?argbToCss(e.color_argb):L.color,xy:cs.map(c=>[c.x,c.y]),z:cs[0].z,closed:!!e.is_closed||kind==='Polygon',fill:!!e.is_filled,
       text:e.label_text||'',name:e.name||'',h:e.text_height||0,rot:e.rotation_degrees||0};
     if(kind==='Point'||kind==='Symbol')L.points++;
     cs.forEach(c=>{if(c.x<minX)minX=c.x;if(c.x>maxX)maxX=c.x;if(c.y<minY)minY=c.y;if(c.y>maxY)maxY=c.y;});
@@ -301,7 +311,7 @@ function buildModel(r,fileName){
   });
   if(!items.length)throw new Error('Bu dosyada çizim bulunamadı.');
   // hassasiyet için orijini çizimin köşesine taşı
-  const ox=minX,oy=minY;
+  const kb=asilKutu(items)||[minX,minY,maxX,maxY]; [minX,minY,maxX,maxY]=kb; const ox=minX,oy=minY;
   const layers=[...lyrMap.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
   const m={file:fileName,items,layers,ox,oy,box:[minX,minY,maxX,maxY],version:r.version_name||'',unsupported:r.unsupported_geometry_types||{}};
   buildPaths(m); return m;
@@ -311,9 +321,10 @@ function buildPaths(m){
   const groups=new Map();
   m.items.forEach(it=>{
     if(!(it.kind==='Line'||it.kind==='Polyline'||it.kind==='Polygon'||it.kind==='Arc'||it.kind==='Circle'||it.kind==='Box'||it.kind==='Triangle'||it.kind==='MapSheet'||(it.xy.length>1&&it.kind!=='Text')))return;
-    const key=it.L.name+'|'+it.color; let g=groups.get(key);
-    if(!g){g={L:it.L,color:it.color,p:new Path2D()};groups.set(key,g);}
-    it.xy.forEach((c,i)=>{const x=c[0]-m.ox,y=c[1]-m.oy; if(i)g.p.lineTo(x,y); else g.p.moveTo(x,y);});
+    const fill=!!it.fill&&it.xy.length>2, tx=Math.floor(it.xy[0][0]/2000)*2000, ty=Math.floor(it.xy[0][1]/2000)*2000;
+    const key=it.L.name+'|'+it.color+(fill?'|f':'')+'|'+tx+'|'+ty; let g=groups.get(key);
+    if(!g){g={L:it.L,color:it.color,fill,ox:tx,oy:ty,p:new Path2D()};groups.set(key,g);}
+    it.xy.forEach((c,i)=>{const x=c[0]-tx,y=c[1]-ty; if(i)g.p.lineTo(x,y); else g.p.moveTo(x,y);});
     if(it.closed&&it.xy.length>2)g.p.closePath();
   });
   m.paths=[...groups.values()];
@@ -322,7 +333,7 @@ function buildPaths(m){
   // yakalama için tüm köşe noktaları
   const v=[], vl=[], sg=[], sl=[];
   m.items.forEach(it=>{if(it.kind==='Text')return; it.xy.forEach(c=>{v.push(c[0],c[1]); vl.push(it.L);});
-    if(it.xy.length>1&&it.kind!=='Point'&&it.kind!=='Symbol'){const n=it.xy.length, cl=it.closed&&n>2;
+    if(it.xy.length>1&&it.kind!=='Point'&&it.kind!=='Symbol'&&!it.fill){const n=it.xy.length, cl=it.closed&&n>2;
       for(let i=0;i<(cl?n:n-1);i++){const a=it.xy[i],b=it.xy[(i+1)%n]; if(a[0]===b[0]&&a[1]===b[1])continue; sg.push(a[0],a[1],b[0],b[1]); sl.push(it.L);}}});
   m.verts=new Float64Array(v); m.vlay=vl; m.segs=new Float64Array(sg); m.slay=sl;
 }
@@ -345,9 +356,10 @@ function draw(){
   const W=cv.width,H=cv.height; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   if(!M)return;
   // çizgiler
-  ctx.setTransform(dpr*view.s,0,0,-dpr*view.s,dpr*view.tx,dpr*view.ty);
-  ctx.lineWidth=1.1/view.s; ctx.lineJoin='round'; ctx.lineCap='round';
-  M.paths.forEach(g=>{if(!g.L.visible)return; ctx.strokeStyle=g.color; ctx.stroke(g.p);});
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  M.paths.forEach(g=>{if(!g.L.visible)return;
+    ctx.setTransform(dpr*view.s,0,0,-dpr*view.s,dpr*(view.tx+(g.ox-M.ox)*view.s),dpr*(view.ty-(g.oy-M.oy)*view.s)); ctx.lineWidth=1.1/view.s;
+    if(g.fill){ctx.globalAlpha=.55; ctx.fillStyle=g.color; ctx.fill(g.p); ctx.globalAlpha=1; return;} ctx.strokeStyle=g.color; ctx.stroke(g.p);});
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const r=cv.getBoundingClientRect();
   // noktalar
@@ -619,9 +631,8 @@ function buildPDF(onlyVis){
   const P=(x,y)=>[ax+aw/2+(x-F.cx)*s, ay+ah/2-(y-F.cy)*s];
   const vis=L=>!onlyVis||L.visible;
   g.save(); g.beginPath(); g.rect(ax,ay,aw,ah); g.clip();
-  g.setTransform(s,0,0,-s,ax+aw/2+(M.ox-F.cx)*s, ay+ah/2+(F.cy-M.oy)*s);
-  g.lineWidth=0.25*px/s; g.lineJoin='round'; g.lineCap='round';
-  M.paths.forEach(p=>{if(!vis(p.L))return; g.strokeStyle=printColor(p.color); g.stroke(p.p);});
+  g.lineJoin='round'; g.lineCap='round';
+  M.paths.forEach(p=>{if(!vis(p.L))return; g.setTransform(s,0,0,-s,ax+aw/2+(p.ox-F.cx)*s, ay+ah/2+(F.cy-p.oy)*s); g.lineWidth=0.25*px/s; if(p.fill){g.globalAlpha=.45; g.fillStyle=printColor(p.color); g.fill(p.p); g.globalAlpha=1; return;} g.strokeStyle=printColor(p.color); g.stroke(p.p);});
   g.setTransform(1,0,0,1,0,0);
   const rad=0.45*px;
   M.dots.forEach(it=>{if(!vis(it.L))return; const [x,y]=P(it.xy[0][0],it.xy[0][1]); g.fillStyle=printColor(it.color); g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();});
@@ -700,6 +711,9 @@ function buildDXF(onlyVisible){
       g(0,'POINT');g(8,it.user&&it.name&&UP.find(p=>p.n===it.name&&p.t)?(UP.find(p=>p.n===it.name).t==='su'?'SEV_UST':'SEV_ALT'):layer);g(10,n(c[0]));g(20,n(c[1]));g(30,n(z));
       const nm=(it.name||'').trim(); if(nm){g(0,'TEXT');g(8,layer+'_AD');g(10,n(c[0]+h*0.4));g(20,n(c[1]+h*0.4));g(30,n(z));g(40,h);g(1,txt(nm));}
       return;}
+    if(it.fill){let c=it.xy.slice(); const a=c[0],z=c[c.length-1]; if(c.length>3&&a[0]===z[0]&&a[1]===z[1])c.pop();
+      if(c.length===3||c.length===4){const q=c.length===3?[c[0],c[1],c[2],c[2]]:[c[0],c[1],c[3],c[2]]; // DXF SOLID köşe sırası 1-2-4-3
+        g(0,'SOLID');g(8,layer);q.forEach((p,i)=>{g(10+i,n(p[0]));g(20+i,n(p[1]));g(30+i,0);});return;}}
     if(it.xy.length>1)poly(layer,it.xy,it.closed,0);
   });
   if(UL.visible||!onlyVisible){
@@ -770,9 +784,8 @@ function syncUser(){
   UL.count=UL.points=UP.length;
   if(UP.length||US.length)M.layers.unshift(UL);
   UP.forEach(p=>M.items.push({kind:'Point',L:UL,color:TAGC[p.t]||UL.color,xy:[[p.y,p.x]],z:p.z,closed:false,text:'',name:p.n,h:0,rot:0,user:true}));
-  let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
-  M.items.forEach(it=>it.xy.forEach(q=>{if(q[0]<a)a=q[0];if(q[0]>c)c=q[0];if(q[1]<b)b=q[1];if(q[1]>d)d=q[1];}));
-  if(isFinite(a)){M.box=[a,b,c,d]; if(M.empty&&!M.originSet){M.ox=a;M.oy=b;M.originSet=true;}}
+  const kb=asilKutu(M.items), [a,b,c,d]=kb||[NaN];
+  if(kb){M.box=kb; if(M.empty&&!M.originSet){M.ox=a;M.oy=b;M.originSet=true;}}
   buildPaths(M);
 }
 // şev üst / şev alt etiketi: addan ya da kod sütunundan (ŞÜ, SU, ŞA, SA...)
