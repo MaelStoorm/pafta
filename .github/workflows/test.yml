@@ -24,3 +24,4 @@ jobs:
         run: |
           python3 ios/site.py --html app/src/main/assets/index.html --out /tmp/site --copy app/src/main/assets/ncz.js
           python3 ios/denetle.py /tmp/site ios/Shell ios/project.yml
+          PAFTA_SAYFA=/tmp/site/index.html node tests/calistir.js

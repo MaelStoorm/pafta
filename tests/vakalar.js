@@ -233,8 +233,64 @@ vaka('Üçgen ağı: 10.000 noktada 1 saniyenin altında ve düzlemde hacim doğ
 }, r => { yakin(r.a, 10000, 0.01, 'alan'); yakin(r.v, 25000, 0.05, 'hacim'); assert.ok(r.ms < 1000, r.ms.toFixed(0) + ' ms'); });
 
 
+/* ---------------- Düzeltmelerle gelen davranışlar ---------------- */
+vaka('Yay: açılar radyansa dereceye çevrilir, DXF\'e ARC yazılır', () => {
+  T.model([T.nokta('N', 'A', 500000, 4500000, 0), { geometry_kind: 'Arc', layer_name: 'YAY', layer_code: 0, color_argb: 0xffffffff, radius: 10, start_angle: 0, end_angle: Math.PI / 2, coordinates: [{ x: 500050, y: 4500050, z: 0 }] }]);
+  const it = M.items.find(i => i.kind === 'Arc'); return { uc: [it.xy[0], it.xy[it.xy.length - 1]], yay: M.yay, __dosya: { 'yay.dxf': T.dxf(false) } };
+}, (r, o) => {
+  yakin(r.uc[0][0], 500060, 1e-6); yakin(r.uc[1][1], 4500060, 1e-6); assert.equal(r.yay, 1);
+  const a = ezdxf(path.join(o.CIKTI, 'yay.dxf')).find(x => x.t === 'ARC'); yakin(a.a[0], 0, 1e-6); yakin(a.a[1], 90, 1e-6); yakin(a.r, 10, 1e-9);
+}, { dosya: true });
+
+vaka('Kendini kesen sınır: "tüm üçgen ağı" ayrı ve açıkça adlandırılmış seçenek', () => {
+  bosAlan(); const P = [[0, 0], [10, 10], [0, 10], [10, 0]].map(([y, x], i) => ({ n: 'P' + i, y, x, z: 1 })); openCalc.ref = 0; openCalc('x', P, P, true);
+  const kirmizi = !!KESIS; $('cSinirsiz').click(); return { kirmizi, t: T.pencere() };
+}, r => { assert.ok(r.kirmizi); assert.ok(/sınır dikkate alınmadan \(ağın tamamı\)/.test(r.t), r.t); yakin(kazi(r.t), 100, 0.006); });
+
+vaka('E1: kotsuz NCZ noktaları kullanıcı isterse 0,000 kotla katılır', () => {
+  T.model([T.nokta('N', 'X', 500005, 4500005, 0)]);
+  UP = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([a, b], i) => ({ n: 'K' + i, y: 500000 + a, x: 4500000 + b, z: 5 })); saveUser(); syncUser();
+  openCalc.ref = 0; openPoints(); $('pCalc').click(); $('cBel').click(); return T.pencere();
+}, t => { yakin(kazi(t), 333.33, 0.006); assert.ok(/senin isteğinle/.test(t)); });
+
+vaka('Aynı yerde iki görünür nokta: kartta seçim sunulur', () => {
+  T.model([T.nokta('A', 'P1', 500000, 4500000, 1), T.nokta('B', 'P2', 500000, 4500000, 2), T.nokta('A', 'P3', 500010, 4500010, 3)]);
+  setMode('coord'); const [x, y] = T.ekran(500000, 4500000); tap(x, y); const a = T.kart(); $('cAlt').querySelectorAll('button')[1].click(); return { a, b: T.kart() };
+}, r => { assert.ok(/Bu yerde 2 nokta/.test(r.a), r.a); assert.ok(/Nokta P2/.test(r.b) && /Z \(kot\) 2\.000/.test(r.b), r.b); });
+
+vaka('GSI uyarısında "Yine de yaz" dosyayı yazar ve tek hak düşer', () => {
+  UP = [{ n: '1', y: 500000, x: 4500000, z: 1 }, { n: '01', y: 500001, x: 4500001, z: 2 }]; saveUser(); bosAlan(); syncUser();
+  openExport(); $('shBody').querySelector('button[data-f="gsi"]').click(); $('gsiYaz').click(); return { kalan: ciktiKalan(), acik: !$('sheet').hidden };
+}, r => { assert.equal(r.kalan, 2); assert.equal(r.acik, false); });
+
+vaka('Plus fiyatı: indirim gerçek fiyatlardan hesaplanır', () => [
+  plusFiyat({ ay: '99,99 ₺', yil: '799,99 ₺' }).ind, plusFiyat({ ay: '₺99,99', yil: '₺999,99', ayS: '99.99', yilS: '999.99' }).ind,
+  plusFiyat({ ay: '$4.99', yil: '$54.99' }).ind, plusFiyat({ ay: '1.299,99 TL', yil: '9.999,99 TL' }).ind, plusFiyat({ ay: '99,99 ₺' }).ind, fiyatSayi('1.299,99 ₺')],
+r => assert.deepEqual(r, ['4 ay bedava', '2 ay bedava', '%8 indirimli', '4 ay bedava', '', 1299.99]));
+
+vaka('Yalnızca yaklaşık konum izni: uyarı gösterilir, varış bildirilmez', () => {
+  window.__plusTest = true; bosAlan(); konumAc(); onKonum({ lat: 41, lon: 28.5, acc: 3, gps: false, kaba: true }); HEDEF = { n: 'H', y: KON.y + 0.5, x: KON.x }; onKonum({ lat: 41, lon: 28.5, acc: 3, gps: false, kaba: true }); return T.kart();
+}, t => { assert.ok(/yalnızca yaklaşık konum izni/.test(t), t); assert.ok(!/Hedefe vardın/.test(t), t); });
+
+vaka('Nokta dosyası: sütun sırası önizlemesi, X Y sırası uyarısı ve seçimle doğru okuma', () => {
+  M = null; loadPointFile(new TextEncoder().encode('A 4500000.5 500000.25 10\nB 4500001 500001 11\n'), 'ters.txt'); const a = T.pencere();
+  $('lpSira').querySelector('button[data-v="nXYZ"]').click(); const b = T.pencere(); $('lpAc').click(); return { a, b, p: UP[0] };
+}, r => { assert.ok(/sütunlar ters olabilir/.test(r.a), r.a); assert.ok(!/ters olabilir/.test(r.b)); assert.equal(r.p.y, 500000.25); assert.equal(r.p.x, 4500000.5); assert.equal(r.p.z, 10); });
+
+vaka('Kullanıcı yazısı eklenince sığdırma kutusuna girer', () => {
+  UP = [{ n: 'A', y: 500000, x: 4500000, z: 1 }]; saveUser(); bosAlan(); syncUser(); UT.push({ y: 500300, x: 4500200, t: 'NOT', h: 1, r: 0 }); saveUT(); return M.box;
+}, b => { yakin(b[2], 500300, 1e-6); yakin(b[3], 4500200, 1e-6); });
+
+vaka('PDF küçük ve büyük çizimde hatasız üretilir (A4 ve A3)', () => {
+  const o = []; for (const [w, pap] of [[2, 'A4'], [40, 'A3'], [3000, 'A4']]) {
+    T.model([T.cizgi('A', [[500000, 4500000], [500000 + w, 4500000 + w / 2]]), T.nokta('A', 'P', 500000, 4500000, 1)]); pdfOpt.paper = pap; pdfOpt.scale = 0;
+    const b = buildPDF(false); o.push(String.fromCharCode(...b.slice(0, 5)) + ' ' + (b.length > 5000)); } return o;
+}, r => r.forEach(x => assert.equal(x, '%PDF- true')));
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
-const BILINEN = ['İ2-01', 'İ2-02', 'İ2-03', 'İ2-04', '1b', 'E1', 'İ2-05', 'İ2-06', 'İ2-07', 'İ2-08', 'İ2-09', 'İ2-10', 'İ2-11', 'İ2-12', 'İ2-13', 'İ2-16', 'İ2-20', 'Üçgen ağı'];
+const BILINEN = [];
+// konumla ilgili vakalar yalnızca Android sayfasında (iOS sürümünde konum yok)
+V.forEach(v => { if (/konum|Konum|dilim|Hedefe|İ2-08/.test(v.ad)) v.android = true; });
 V.forEach(v => { const b = BILINEN.find(k => v.ad.startsWith(k)); if (b) v.bilinen = b; });
 
 module.exports = V;

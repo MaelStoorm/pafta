@@ -283,7 +283,8 @@ var parseNCZ = (function () {
       version_name: this.version_name,
       epsg: this.epsg,
       projection_text: this.projection_text,
-      unsupported_geometry_types: this.unsupported
+      unsupported_geometry_types: this.unsupported,
+      bayrak_uyumsuz: this.bayrakUyumsuz || 0
     };
   };
 
@@ -386,6 +387,8 @@ var parseNCZ = (function () {
     // çoklu çizgi bayrağı: bit 0 kapalı, bit 1 dolgulu (tarama). Netcad dolgulu alanların sınırını çizmez,
     // içini boyar; kolon taramaları köşelerde verev parçalara bölündüğü için sınır çizilirse çizgiler yamuk görünür.
     var flags = ext ? 0 : this.b(offset + 101);
+    // denetim: kapalı bayrağı (bit 0) ile koordinatın kapanması uyuşmuyorsa sayılır (zorla kapatma yapılmaz)
+    if (!ext && ((flags & 1) !== 0) !== isClosed) this.bayrakUyumsuz = (this.bayrakUyumsuz || 0) + 1;
     this.appendEntity(isClosed ? 'Polygon' : 'Polyline', layerCode, this.b(offset + 37),
       box.coordinates, {
         label_text: text,

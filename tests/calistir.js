@@ -7,7 +7,9 @@ const { chromium } = require('playwright');
 const VAKALAR = require(process.env.PAFTA_VAKALAR || './vakalar');
 
 const KOK = path.resolve(__dirname, '..');
-const SAYFA = 'file://' + path.join(KOK, 'app/src/main/assets/index.html');
+// PAFTA_SAYFA: başka bir sayfa (ör. iOS için üretilen site) denenecekse; o zaman yalnızca Android'e özel vakalar atlanır
+const SAYFA = 'file://' + (process.env.PAFTA_SAYFA ? path.resolve(process.env.PAFTA_SAYFA) : path.join(KOK, 'app/src/main/assets/index.html'));
+const IOS = !!process.env.PAFTA_SAYFA;
 const CIKTI = path.join(__dirname, '.cikti');
 
 (async () => {
@@ -17,6 +19,7 @@ const CIKTI = path.join(__dirname, '.cikti');
   const sonuc = { gecti: 0, kaldi: 0, bilinen: 0, uyari: 0 };
   for (const v of VAKALAR) {
     if (filtre && !v.ad.includes(filtre)) continue;
+    if (IOS && v.android) continue;
     const sayfa = await tarayici.newPage({ viewport: { width: 420, height: 820 } });
     const hatalar = [];
     sayfa.on('pageerror', e => hatalar.push(e.message));
