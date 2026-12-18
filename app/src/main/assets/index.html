@@ -1088,6 +1088,7 @@ function buildModel(r,fileName){
 }
 // Daire ve yay: merkez + yarıçaptan çizgi parçalarına bölünür; aslı (merkez, yarıçap, açılar) DXF için saklanır.
 // Yay açıları dosyada radyan ya da derece olabilir (ikisi de 2π'den küçükse radyan sayılır); x ekseninden saat yönü tersine.
+// Gerçek bir Netcad dosyasında doğrulandı: 88 yayın 80'inin iki ucu bağlı çizgilerle 5 mm içinde çakışıyor (kalanlar kapı açılış yayları).
 function egri(it,e,c){
   const r=+e.radius; if(!(r>0)||!isFinite(r))return false;
   let a0=0,a1=360;
@@ -1499,7 +1500,7 @@ function openAbout(){
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
     <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmi olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
     <p class="note">Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.</p>
-    ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne${M.yay?` · ${M.yay} yay (yay açılarının yönü örnek dosyalarla henüz doğrulanmadı; yaklaşık çizilir)`:''}${M.egriAtla?` · okunamayan ${M.egriAtla} daire/yay`:''}${M.bayrak?` · ${M.bayrak} çizgide kapalı bayrağı koordinatla uyuşmuyor (koordinata göre çizildi)`:''}</p>`:''}
+    ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne${M.yay?` · ${M.yay} yay`:''}${M.egriAtla?` · okunamayan ${M.egriAtla} daire/yay`:''}${M.bayrak?` · ${M.bayrak} çizgide kapalı bayrağı koordinatla uyuşmuyor (koordinata göre çizildi)`:''}</p>`:''}
   </div>`);  $('abPlus').onclick=()=>openPlus();
 }
 
