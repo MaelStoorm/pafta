@@ -257,6 +257,10 @@ public class MainActivity extends Activity {
             startSave(name, bytes);
         }
 
+        // Kaydetmenin sonucu sayfaya window.onKayit(true/false) ile bildirilir
+        @JavascriptInterface
+        public boolean kayitBildirir() { return true; }
+
         // Pafta Plus
         @JavascriptInterface
         public boolean isPlus() { return plus != null && plus.plusMu(); }
@@ -335,7 +339,7 @@ public class MainActivity extends Activity {
                 if (!konumYon.isProviderEnabled(p)) continue;
                 konumYon.requestLocationUpdates(p, 1000, 0, konumDinle, Looper.getMainLooper());
                 Location son = konumYon.getLastKnownLocation(p);
-                if (son != null && System.currentTimeMillis() - son.getTime() < 120000) konumGonder(son);
+                if (son != null && System.currentTimeMillis() - son.getTime() < 30000) konumGonder(son);
             }
         } catch (SecurityException e) {
             konumJs("{\"hata\":\"izin\"}");
@@ -352,7 +356,8 @@ public class MainActivity extends Activity {
     private void konumGonder(Location l) {
         konumJs("{\"lat\":" + l.getLatitude() + ",\"lon\":" + l.getLongitude()
                 + ",\"acc\":" + (l.hasAccuracy() ? l.getAccuracy() : 99)
-                + ",\"gps\":" + LocationManager.GPS_PROVIDER.equals(l.getProvider()) + "}");
+                + ",\"gps\":" + LocationManager.GPS_PROVIDER.equals(l.getProvider())
+                + ",\"yas\":" + Math.max(0, System.currentTimeMillis() - l.getTime()) + "}");
     }
 
     private void konumJs(String json) {
@@ -386,14 +391,17 @@ public class MainActivity extends Activity {
             pendingSaveData = null;
             if (resultCode != RESULT_OK || data == null || data.getData() == null || payload == null) {
                 toastJs("Kaydetme iptal edildi.");
+                kayitSonucu(false);
                 return;
             }
             try (OutputStream os = getContentResolver().openOutputStream(data.getData(), "wt")) {
                 if (os == null) throw new Exception("stream");
                 os.write(payload);
                 toastJs(displayName(data.getData(), name) + " kaydedildi.");
+                kayitSonucu(true);
             } catch (Exception e) {
                 toastJs("Dosya yazılamadı: " + e.getMessage());
+                kayitSonucu(false);
             }
         }
     }
@@ -458,6 +466,11 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
         String last = uri.getLastPathSegment();
         return last != null ? last : fallback;
+    }
+
+    private void kayitSonucu(boolean ok) {
+        if (web == null) return;
+        web.post(() -> web.evaluateJavascript("window.onKayit&&window.onKayit(" + ok + ")", null));
     }
 
     private void toastJs(String msg) {

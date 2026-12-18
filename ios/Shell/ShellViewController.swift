@@ -94,6 +94,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
               copy: function (t) { webkit.messageHandlers.shell.postMessage({ op: 'copy', text: String(t) }); },
               requestReview: function () { webkit.messageHandlers.shell.postMessage({ op: 'review' }); },
               isPlus: function () { return !!window.__plusDurum; },
+              kayitBildirir: function () { return true; },
               plusPrices: function () { return JSON.stringify(window.__plusFiyat || {}); },
               buyPlus: function (p) { webkit.messageHandlers.shell.postMessage({ op: 'plusAl', plan: String(p) }); },
               restorePlus: function () { webkit.messageHandlers.shell.postMessage({ op: 'plusGeri' }); }
@@ -220,6 +221,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             try data.write(to: file)
         } catch {
+            web.evaluateJavaScript("window.onKayit&&window.onKayit(false)", completionHandler: nil)
             return toast("Dosya yazılamadı.")
         }
         exportFile = file
@@ -231,6 +233,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         if let f = exportFile {
             toast("\(f.lastPathComponent) kaydedildi.")
+            web.evaluateJavaScript("window.onKayit&&window.onKayit(true)", completionHandler: nil)
             finishExport()
         } else {
             pendingFiles.append(contentsOf: urls)
@@ -241,6 +244,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         if exportFile != nil {
             toast("Kaydetme iptal edildi.")
+            web.evaluateJavaScript("window.onKayit&&window.onKayit(false)", completionHandler: nil)
             finishExport()
         }
     }
