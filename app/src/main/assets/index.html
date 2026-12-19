@@ -1992,11 +1992,12 @@ function degerlendir(){
 }
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
-(function(){try{const v='1.5.0'; if(localStorage.getItem('pafta.yeni')===v)return;
+(function(){try{const v='1.5.2'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
-    sheet('Pafta 1.5.0',`<div class="plusg"><!--android:start--><div>${ico('konum')}<span>Konumum ve aplikasyon ✦</span></div><!--android:end--><div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Nokta ara</span></div><div>${ico('cikti')}<span>WhatsApp ile paylaş</span></div><div>${ico('semt')}<span>Şev çizgisini sen çiz</span></div></div>
-      <p class="note"><!--android:start-->Sağdaki ◎ ile konumunu haritada gör; bir noktada “Git” deyince Pafta seni oraya yönlendirir. <!--android:end-->🔍 ile nokta adını yazıp bul. Dışa aktarırken “Paylaş” seçebilirsin. Şev noktaları artık kendiliğinden birleşmez: Noktalar → Çiz ile sırayla dokun.</p>
+    const daire='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 12h7"/></svg>';
+    sheet('Pafta 1.5.2',`<div class="plusg"><div>${daire}<span>Daire ve yaylar</span></div><div>${ico('olcu')}<span>Daha güvenli kübaj</span></div><div>${ico('cikti')}<span>DXF'te köşe kotları</span></div><div>${ico('semt')}<span>Daha düzgün çizim</span></div></div>
+      <p class="note">Netcad dosyalarındaki daire ve yaylar (kapı açılışları, yuvarlatılmış köşeler) artık çiziliyor. Dolgulu taramalar ve yerel koordinatlı detay içeren dosyalar düzgün açılıyor. Kendini kesen sınırda uyarı çıkıyor; kotsuz noktalar hacme sorulmadan katılmıyor. Nokta dosyası açarken sütun sırasını seçebilirsin.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
     $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();
 
