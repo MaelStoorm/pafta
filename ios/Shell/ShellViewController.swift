@@ -109,9 +109,15 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         web.load(URLRequest(url: URL(string: "\(SiteScheme.scheme)://\(SiteScheme.host)/\(config.startPage)")!))
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        Reklam.shared.bagla(kutu: reklamKutusu, ana: self) { [weak self] h in self?.reklamAlani(h) }
+    private var reklamBaglandi = false
+    /// Reklam ve izin penceresi sayfa açıldıktan biraz sonra başlar; açılışı yavaşlatmasın
+    private func reklamiBaslat() {
+        guard !reklamBaglandi else { return }
+        reklamBaglandi = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self else { return }
+            Reklam.shared.bagla(kutu: self.reklamKutusu, ana: self) { [weak self] h in self?.reklamAlani(h) }
+        }
     }
 
     private func userScripts() -> [String] {
@@ -164,6 +170,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         pageReady = true
         flushPendingFiles()
         plusGonder(false)
+        reklamiBaslat()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

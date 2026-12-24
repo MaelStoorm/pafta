@@ -55,9 +55,9 @@ jobs:
             BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
             xcrun simctl install "$DEV" "$APP"
             xcrun simctl launch "$DEV" "$BID"
-            sleep 20
+            sleep 30
             xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/ekran/$SCHEME-1.png"
-            sleep 6
+            sleep 20
             xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/ekran/$SCHEME-2.png"
             xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'eventMessage CONTAINS "[kabuk]"' > "$RUNNER_TEMP/ekran/$SCHEME-gunluk.txt" 2>&1 || true
             xcrun simctl terminate "$DEV" "$BID" || true
