@@ -39,9 +39,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         for ctx in options.urlContexts { page.openIncoming(ctx.url) }
     }
 
-    func sceneWillEnterForeground(_ scene: UIScene) { Bildirim.acildi() }
+    func sceneWillEnterForeground(_ scene: UIScene) { Bildirim.acildi(); Konum.shared.onPlan() }
 
-    func sceneDidEnterBackground(_ scene: UIScene) { Bildirim.arkaPlan() }
+    func sceneDidEnterBackground(_ scene: UIScene) { Bildirim.arkaPlan(); Konum.shared.arkaPlan() }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for ctx in URLContexts { page.openIncoming(ctx.url) }

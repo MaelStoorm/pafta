@@ -289,8 +289,7 @@ vaka('PDF küçük ve büyük çizimde hatasız üretilir (A4 ve A3)', () => {
 
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
-// konumla ilgili vakalar yalnızca Android sayfasında (iOS sürümünde konum yok)
-V.forEach(v => { if (/konum|Konum|dilim|Hedefe|İ2-08/.test(v.ad)) v.android = true; });
+// 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır
 V.forEach(v => { const b = BILINEN.find(k => v.ad.startsWith(k)); if (b) v.bilinen = b; });
 
 module.exports = V;

@@ -1,6 +1,7 @@
 /*
  * Uygulamanın tek ekranı: sitenin index.html sayfasını açar,
- * dosya köprüsünü tanımlar (NCZ aç, dosya kaydet, kopyala) ve dış bağlantıları telefonda açar.
+ * dosya köprüsünü tanımlar (NCZ aç, dosya kaydet, kopyala, konum) ve dış bağlantıları telefonda açar.
+ * Ekranın altında, sayfanın dışında bir banner reklam kutusu durur (Plus'ta kapalı).
  * Telif Hakkı (c) 2026 Egemen Çalıkoğlu. Tüm hakları saklıdır.
  */
 import UIKit
@@ -16,6 +17,8 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     private var pendingFiles: [URL] = []
 
     private var exportFile: URL?
+    private let reklamKutusu = UIView()
+    private var reklamYuksekligi: NSLayoutConstraint!
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
         config.lightStatusBar ? .lightContent : .darkContent
@@ -51,16 +54,64 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         web.scrollView.bounces = false
         web.allowsLinkPreview = false
         if #available(iOS 16.4, *) { web.isInspectable = false }
-        view = web
-        view.backgroundColor = config.background
+
+        // Sayfa üstte, reklam kutusu altta. Reklam yokken kutunun yüksekliği 0'dır ve sayfa ekranın en altına uzar;
+        // reklam varken kutu güvenli alanın üstünde durur, altında kalan şerit arka plan rengindedir.
+        let kok = UIView()
+        kok.backgroundColor = config.background
+        web.translatesAutoresizingMaskIntoConstraints = false
+        reklamKutusu.translatesAutoresizingMaskIntoConstraints = false
+        reklamKutusu.backgroundColor = config.background
+        reklamKutusu.clipsToBounds = true
+        kok.addSubview(web)
+        kok.addSubview(reklamKutusu)
+        reklamYuksekligi = reklamKutusu.heightAnchor.constraint(equalToConstant: 0)
+        kutuAltEkran = reklamKutusu.bottomAnchor.constraint(equalTo: kok.bottomAnchor)
+        kutuAltGuvenli = reklamKutusu.bottomAnchor.constraint(equalTo: kok.safeAreaLayoutGuide.bottomAnchor)
+        NSLayoutConstraint.activate([
+            web.topAnchor.constraint(equalTo: kok.topAnchor),
+            web.leadingAnchor.constraint(equalTo: kok.leadingAnchor),
+            web.trailingAnchor.constraint(equalTo: kok.trailingAnchor),
+            web.bottomAnchor.constraint(equalTo: reklamKutusu.topAnchor),
+            reklamKutusu.leadingAnchor.constraint(equalTo: kok.leadingAnchor),
+            reklamKutusu.trailingAnchor.constraint(equalTo: kok.trailingAnchor),
+            reklamYuksekligi,
+            kutuAltEkran,
+        ])
+        view = kok
+    }
+
+    private var kutuAltEkran: NSLayoutConstraint!
+    private var kutuAltGuvenli: NSLayoutConstraint!
+
+    /// Reklam gelince (yükseklik > 0) yer açar, gidince kapatır
+    private func reklamAlani(_ yukseklik: CGFloat) {
+        reklamYuksekligi.constant = yukseklik
+        // önce eskisi kapanır, sonra yenisi açılır (iki kısıt aynı anda açık kalmasın)
+        if yukseklik > 0 { kutuAltEkran.isActive = false; kutuAltGuvenli.isActive = true }
+        else { kutuAltGuvenli.isActive = false; kutuAltEkran.isActive = true }
+        view.layoutIfNeeded()
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { _ in Reklam.shared.guncelle() }
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        Plus.shared.bildir = { [weak self] degisti in self?.plusGonder(degisti) }
+        Plus.shared.bildir = { [weak self] degisti in self?.plusGonder(degisti); Reklam.shared.guncelle() }
+        Konum.shared.gonder = { [weak self] json in
+            self?.web.evaluateJavaScript("window.onKonum&&window.onKonum(\(json))", completionHandler: nil)
+        }
         Plus.shared.mesaj = { [weak self] m in self?.toast(m) }
         Plus.shared.basla()
         web.load(URLRequest(url: URL(string: "\(SiteScheme.scheme)://\(SiteScheme.host)/\(config.startPage)")!))
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        Reklam.shared.bagla(kutu: reklamKutusu, ana: self) { [weak self] h in self?.reklamAlani(h) }
     }
 
     private func userScripts() -> [String] {
@@ -97,7 +148,10 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
               kayitBildirir: function () { return true; },
               plusPrices: function () { return JSON.stringify(window.__plusFiyat || {}); },
               buyPlus: function (p) { webkit.messageHandlers.shell.postMessage({ op: 'plusAl', plan: String(p) }); },
-              restorePlus: function () { webkit.messageHandlers.shell.postMessage({ op: 'plusGeri' }); }
+              restorePlus: function () { webkit.messageHandlers.shell.postMessage({ op: 'plusGeri' }); },
+              konumBaslat: function () { webkit.messageHandlers.shell.postMessage({ op: 'konumBaslat' }); },
+              konumDurdur: function () { webkit.messageHandlers.shell.postMessage({ op: 'konumDurdur' }); },
+              ayarlarAc: function () { webkit.messageHandlers.shell.postMessage({ op: 'ayarlar' }); }
             };
             window.__plusDurum = \(Plus.shared.plus ? "true" : "false");
             """)
@@ -196,6 +250,12 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
             Plus.shared.satinAl(body["plan"] as? String ?? "yil")
         case "plusGeri":
             Plus.shared.geriYukle()
+        case "konumBaslat":
+            Konum.shared.baslat()
+        case "konumDurdur":
+            Konum.shared.durdur()
+        case "ayarlar":
+            if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
         case "review":
             Degerlendirme.iste(in: view)
         case "log":

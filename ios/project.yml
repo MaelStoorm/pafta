@@ -4,15 +4,25 @@ name: Pafta
 options:
   deploymentTarget:
     iOS: "15.0"
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    from: 12.0.0
+  GoogleUserMessagingPlatform:
+    url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git
+    from: 3.0.0
 settings:
   base:
-    MARKETING_VERSION: "1.5.2"
+    MARKETING_VERSION: "1.6.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
 targets:
   Pafta:
     type: application
     platform: iOS
+    dependencies:
+      - package: GoogleMobileAds
+      - package: GoogleUserMessagingPlatform
     sources:
       - path: Shell
       - path: Pafta/Assets.xcassets
@@ -26,8 +36,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SHELL_NO_LOCATION
         INFOPLIST_FILE: Pafta/Info.plist
     info:
       path: Pafta/Info.plist
-      properties: {"CFBundleDisplayName": "Pafta", "CFBundleShortVersionString": "$(MARKETING_VERSION)", "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)", "CFBundleDevelopmentRegion": "tr", "LSRequiresIPhoneOS": true, "ITSAppUsesNonExemptEncryption": false, "UIRequiresFullScreen": true, "UIStatusBarStyle": "UIStatusBarStyleLightContent", "UIViewControllerBasedStatusBarAppearance": true, "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"], "UILaunchScreen": {"UIColorName": "LaunchBg"}, "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": false, "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [{"UISceneConfigurationName": "Default", "UISceneDelegateClassName": "$(PRODUCT_MODULE_NAME).SceneDelegate"}]}}, "Shell": {"Background": "#050806", "LightStatusBar": true, "Orientation": "all"}, "LSSupportsOpeningDocumentsInPlace": false, "UTImportedTypeDeclarations": [{"UTTypeIdentifier": "com.netcad.ncz", "UTTypeDescription": "Netcad NCZ", "UTTypeConformsTo": ["public.data"], "UTTypeTagSpecification": {"public.filename-extension": ["ncz", "NCZ"]}}], "CFBundleDocumentTypes": [{"CFBundleTypeName": "Netcad NCZ", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate", "LSItemContentTypes": ["com.netcad.ncz"]}]}
+      properties: {"CFBundleDisplayName": "Pafta", "CFBundleShortVersionString": "$(MARKETING_VERSION)", "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)", "CFBundleDevelopmentRegion": "tr", "LSRequiresIPhoneOS": true, "ITSAppUsesNonExemptEncryption": false, "GADApplicationIdentifier": "ca-app-pub-3290411400875200~5912675645", "SKAdNetworkItems": [{"SKAdNetworkIdentifier": "cstr6suwn9.skadnetwork"}], "NSLocationWhenInUseUsageDescription": "Konumum açıkken konumun, açtığın paftanın üzerinde gösterilir ve seçtiğin noktaya yön ve uzaklık hesaplanır. Konum hiçbir yere gönderilmez ve saklanmaz.", "UIRequiresFullScreen": true, "UIStatusBarStyle": "UIStatusBarStyleLightContent", "UIViewControllerBasedStatusBarAppearance": true, "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"], "UILaunchScreen": {"UIColorName": "LaunchBg"}, "UIApplicationSceneManifest": {"UIApplicationSupportsMultipleScenes": false, "UISceneConfigurations": {"UIWindowSceneSessionRoleApplication": [{"UISceneConfigurationName": "Default", "UISceneDelegateClassName": "$(PRODUCT_MODULE_NAME).SceneDelegate"}]}}, "Shell": {"Background": "#050806", "LightStatusBar": true, "Orientation": "all"}, "LSSupportsOpeningDocumentsInPlace": false, "UTImportedTypeDeclarations": [{"UTTypeIdentifier": "com.netcad.ncz", "UTTypeDescription": "Netcad NCZ", "UTTypeConformsTo": ["public.data"], "UTTypeTagSpecification": {"public.filename-extension": ["ncz", "NCZ"]}}], "CFBundleDocumentTypes": [{"CFBundleTypeName": "Netcad NCZ", "CFBundleTypeRole": "Viewer", "LSHandlerRank": "Alternate", "LSItemContentTypes": ["com.netcad.ncz"]}]}

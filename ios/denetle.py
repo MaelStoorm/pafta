@@ -8,10 +8,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+# 1.6.0'dan beri iPhone'da da alt banner reklam (Reklam.swift) ve Konumum (Konum.swift) var; bunlar açıkça
+# görünen özellikler olduğu için serbest. Android'e özgü ödüllü reklam, Google Play ödemesi ve gizli kod yasak.
 YASAK = [
-    r"AndroidBridge", r"android:start", r"android:end", r"[Aa]d[Mm]ob", r"[Rr]eklam", r"rewarded",
+    r"AndroidBridge", r"android:start", r"android:end", r"rewarded", r"[Rr]ewardedAd", r"[Ii]nterstitial",
     r"purchase", r"[Bb]illing", r"workers\.dev", r"__vekil__", r"[Pp]roxy", r"ExtraCSS",
-    r"CLLocationManager", r"URLSession", r"registerForRemoteNotifications", r"aps-environment", r"Geolocation", r"Reminders",
+    r"URLSession", r"registerForRemoteNotifications", r"aps-environment", r"Reminders",
 ]
 hatalar = []
 for kok in sys.argv[1:]:
