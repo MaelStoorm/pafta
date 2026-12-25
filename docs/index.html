@@ -1,66 +1,18 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NCZ Dosyası Açma: Online Netcad NCZ Görüntüleyici | Pafta</title>
-<meta name="description" content="Netcad NCZ dosyasını Netcad olmadan, tarayıcıda açın. Katmanları görün, koordinat okuyun, mesafe ve alan ölçün. Ücretsiz, kurulum yok. Ücretsiz, kurulum yok.">
-<meta name="theme-color" content="#ffffff">
-<meta property="og:title" content="Online NCZ Görüntüleyici | Pafta">
-<meta property="og:description" content="Netcad NCZ çizimlerini tarayıcıda açın: koordinat okuyun, ölçün, noktaları dışa aktarın.">
-<meta property="og:type" content="website">
-<link rel="icon" href="../ncn-gsi/img/pafta-ikon.png">
-<link rel="stylesheet" href="../ncn-gsi/tema.css">
-<link rel="stylesheet" href="../ncn-gsi/ortak.css">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NCZ görüntüleyici artık Pafta uygulamasında | Pafta</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/ncn-gsi/tema.css">
 <style>
-.wrap{max-width:1500px;padding-top:12px}
-h1{font-size:21px;margin-bottom:0}
-.lead{max-width:none;margin-bottom:8px;font-size:14px}
-/* görüntüleyici, %100 yakınlaştırmada tek ekrana sığar: üst bar + başlık + alt satır kadar yer bırakılır */
-.viewer{display:block;width:100%;height:calc(100vh - 182px);height:calc(100dvh - 182px);min-height:360px;border:1px solid var(--line);border-radius:14px;background:#050806}
-@media (max-width:760px){.viewer{height:calc(100dvh - 150px);min-height:440px}}
-.under{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
-.under a{color:var(--ink);font-weight:600}
-</style>
-</head>
-<body>
-<!--ust--><header class="st">
-  <a class="st-brand" href="/pafta/"><img src="../ncn-gsi/img/pafta-ikon.png" alt="" width="30" height="30">Pafta</a>
-  <a class="st-ev" href="/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Ana sayfa</span></a>
-  <nav class="st-nav" aria-label="Araçlar">
-    <a href="./" aria-current="page">NCZ görüntüleyici</a><span class="sep" aria-hidden="true"></span><a href="../ncn-gsi/"><img src="../ncn-gsi/img/jalon-ikon.png" alt="" width="18" height="18">NCN ⇄ GSI</a><a href="../ncn-gsi/koordinat.html">Koordinat</a><a href="../ncn-gsi/alan.html">Alan</a><a href="../ncn-gsi/donum.html">Dönüm</a><a href="../ncn-gsi/temel-odev.html">Kestirme</a><a href="../ncn-gsi/kml.html">KML</a><a href="../ncn-gsi/pafta-bulucu.html">Pafta bulucu</a><a href="../ncn-gsi/excel-ncn.html">Excel → NCN</a><a href="../ncn-gsi/poligon.html">Poligon</a><a href="../ncn-gsi/kubaj.html">Kübaj</a><a href="../ncn-gsi/harita-alan.html">Haritada alan</a>
-  </nav>
-</header><!--/ust-->
-
-<main class="wrap">
-  <h1>Online NCZ Görüntüleyici</h1>
-  <p class="lead">Netcad NCZ çizimlerini Netcad kurmadan tarayıcıda açın. Dosya cihazınızda işlenir, hiçbir yere yüklenmez.</p>
-
-  <iframe class="viewer" src="goruntuleyici.html" title="Pafta NCZ görüntüleyici" allow="clipboard-write"></iframe>
-  <div class="under"><span>NCZ, NCN, TXT ve CSV dosyalarını açar. Elinizde dosya yoksa "Örnek çizimi göster" ile deneyin.</span><a href="goruntuleyici.html">Tam ekran aç</a></div>
-
-  <!--apps--><aside class="apps-tek" aria-label="Bu işi telefonda yapmak için">
-    <p class="apps-baslik">Bu işi telefonda yapmak için</p>
-    <div class="apps tek"><div class="app"><img src="../ncn-gsi/img/pafta-ikon.png" alt="" width="48" height="48"><div><b>Pafta</b><span>Aynı görüntüleyici telefonunda: internet olmadan aç, ölç, PDF al.</span></div><div class="lnk"><a href="https://play.google.com/store/apps/details?id=com.egemen.pafta" rel="noopener">Google Play</a><a href="https://apps.apple.com/app/id6821247449" rel="noopener">App Store</a></div></div></div>
-    <p class="apps-not">Diğer uygulamamız <a href="https://play.google.com/store/apps/details?id=com.egemen.jalon" rel="noopener">Jalon</a>: NCN ve GSI nokta dosyalarını telefonda dönüştürür.</p>
-  </aside>
-  <div class="reklam" id="reklam"></div><!--/apps-->
-
-  <section class="seo">
-    <h2>NCZ dosyası nedir, nasıl açılır?</h2>
-    <p>NCZ, Netcad'in çizim dosyası biçimidir; içinde çizgiler, parseller, noktalar, yazılar ve katmanlar bulunur. Normalde yalnızca Netcad ile açılır. Bu sayfadaki görüntüleyiciyle NCZ dosyasını bilgisayarınıza ya da telefonunuza program kurmadan açabilirsiniz: "Aç" düğmesine basıp dosyayı seçmeniz yeterli.</p>
-    <h2>Neler yapabilirsiniz?</h2>
-    <p>Katmanları açıp kapatabilir, bir noktaya dokunarak Y, X ve Z koordinatlarını okuyabilir, noktalar arasında mesafe ve alan ölçebilirsiniz. Çizimi PDF olarak kaydetmek ve noktaları Netcad NCN, Leica GSI-16, DXF, Excel ya da CSV olarak indirmek Pafta uygulamasında var.</p>
-    <h2>Telefonda kullanmak için</h2>
-    <p>Arazide ve şantiyede kullanmak için Pafta'yı Android'de Google Play'den, iPhone'da App Store'dan indirebilirsiniz. Uygulama internet olmadan da çalışır ve dosya yöneticisinden "Birlikte aç" ile gelen NCZ dosyalarını doğrudan açar.</p>
-  </section>
-
-  <!--alt--><nav class="araclar" aria-label="Diğer araçlar">
-    <h2>Diğer araçlar</h2>
-    <div><a href="../ncn-gsi/"><b>NCN ⇄ GSI dönüştürücü</b><span>Netcad NCN ve Leica GSI dosyalarını birleştir, dönüştür.</span></a><a href="../ncn-gsi/koordinat.html"><b>Koordinat dönüştürücü</b><span>ITRF96, ED50, UTM ve WGS84 arasında toplu dönüşüm.</span></a><a href="../ncn-gsi/alan.html"><b>Koordinattan alan hesabı</b><span>Köşe koordinatlarından alan ve çevre.</span></a><a href="../ncn-gsi/donum.html"><b>Dönüm hesaplama</b><span>m², dönüm, dekar, hektar ve evlek çevirici.</span></a><a href="../ncn-gsi/temel-odev.html"><b>Kestirme ve açı çevirici</b><span>Semtlerle kestirme, grad-derece-radyan çevirici.</span></a><a href="../ncn-gsi/kml.html"><b>KML ⇄ NCN / DXF</b><span>Google Earth dosyalarını Netcad'e, Netcad noktalarını Google Earth'e aktar.</span></a><a href="../ncn-gsi/pafta-bulucu.html"><b>Pafta bulucu</b><span>Koordinattan pafta adı, pafta adından köşe koordinatları.</span></a><a href="../ncn-gsi/excel-ncn.html"><b>Excel → NCN</b><span>Excel ya da CSV nokta listesini Netcad NCN dosyasına çevir.</span></a><a href="../ncn-gsi/poligon.html"><b>Poligon hesabı</b><span>Kapalı ve dayalı poligon: açı ve koordinat kapanması, dengeleme.</span></a><a href="../ncn-gsi/kubaj.html"><b>Kübaj / hacim hesabı</b><span>Enkesit ve kare ağ yöntemiyle kazı ve dolgu hacmi.</span></a><a href="../ncn-gsi/harita-alan.html"><b>Haritada alan ölçme</b><span>Uydu görüntüsünde çizerek arsa ve tarla alanı, mesafe ölç.</span></a></div>
-  </nav>
-  <footer class="foot">© 2026 Egemen Çalıkoğlu · <a href="/sss.html">Sık sorulan sorular</a> · <a href="/gizlilik.html">Gizlilik</a> · <a href="/destek.html">Destek</a></footer>
-  <script src="/geribildirim.js" defer></script><!--/alt-->
-</main>
-</body>
-</html>
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg,#f6f7f5);color:var(--ink,#16201a);box-sizing:border-box}
+.k{max-width:440px;width:calc(100% - 32px);margin:0 16px;box-sizing:border-box;text-align:center;background:var(--card,#fff);border:1px solid var(--line,#dde3de);border-radius:20px;padding:28px 22px}
+.k img{width:72px;height:72px;border-radius:16px}
+h1{font-size:22px;line-height:1.25;margin:14px 0 6px;text-wrap:balance}
+p{color:var(--muted,#5b675f);margin:0 0 20px;line-height:1.5}
+.b{display:block;padding:13px;border-radius:12px;font-weight:700;text-decoration:none;margin-top:10px;background:#1e6b47;color:#fff}
+.b.i{background:transparent;color:inherit;border:1.5px solid var(--line,#dde3de)}
+small{display:block;margin-top:18px}small a{color:var(--muted,#5b675f)}
+</style></head><body>
+<main class="k"><img src="/ncn-gsi/img/pafta-ikon.png" alt="Pafta"><h1>NCZ görüntüleyici artık Pafta uygulamasında</h1><p>Pafta, Netcad NCZ çizimlerini telefonunda açar; koordinat oku, mesafe ve alan ölç, kübaj hesapla.</p>
+<a class="b" href="https://play.google.com/store/apps/details?id=com.egemen.pafta">Google Play'den indir</a><a class="b i" href="https://apps.apple.com/app/id6821247449">App Store'dan indir</a>
+<small><a href="/pafta/gizlilik.html">Gizlilik politikası</a> · <a href="/">Ana sayfa</a></small></main>
+</body></html>
