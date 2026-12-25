@@ -9,6 +9,8 @@ package com.egemen.pafta;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -44,6 +46,11 @@ class Plus implements PurchasesUpdatedListener {
     private volatile boolean plus;
     private boolean baglaniyor = false;
     private Runnable bekleyen;
+    /** Fiyatlar gelmediyse nedeni: "" (bekleniyor), "baglanti:KOD", "urun:KOD", "urun_yok", "plan_yok" */
+    private volatile String hata = "";
+    private boolean getiriliyor = false;
+    private int deneme = 0;
+    private final Handler h = new Handler(Looper.getMainLooper());
 
     Plus(Activity a, Dinleyici d) {
         this.a = a;
@@ -60,10 +67,13 @@ class Plus implements PurchasesUpdatedListener {
 
     boolean plusMu() { return plus; }
 
-    /** Abonelik fiyatları, telefonun para birimiyle: {"ay":"99,99 ₺","yil":"799,99 ₺"} */
+    /** Abonelik fiyatları, telefonun para birimiyle: {"ay":"99,99 ₺","yil":"799,99 ₺"}.
+     *  Fiyatlar henüz yoksa yeniden istenir ve gelmeme nedeni "hata" alanında döner. */
     String fiyatlar() {
         JSONObject o = new JSONObject();
+        if (urun == null) h.post(() -> { if (bc.isReady()) urunuGetir(); else baglan(null); });
         try {
+            if (!hata.isEmpty()) o.put("hata", hata);
             if (urun != null && urun.getSubscriptionOfferDetails() != null) {
                 for (ProductDetails.SubscriptionOfferDetails of : urun.getSubscriptionOfferDetails()) {
                     if (of.getOfferId() != null) continue; // indirim teklifleri değil, temel plan fiyatı
@@ -92,6 +102,8 @@ class Plus implements PurchasesUpdatedListener {
                     urunuGetir();
                     kontrol(false);
                     calistir();
+                } else {
+                    hata = "baglanti:" + r.getResponseCode();
                 }
             }
 
@@ -109,15 +121,26 @@ class Plus implements PurchasesUpdatedListener {
     }
 
     private void urunuGetir() {
+        if (getiriliyor || urun != null) return;
+        getiriliyor = true;
         QueryProductDetailsParams p = QueryProductDetailsParams.newBuilder()
                 .setProductList(Collections.singletonList(QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(URUN).setProductType(BillingClient.ProductType.SUBS).build()))
                 .build();
         bc.queryProductDetailsAsync(p, (r, sonuc) -> {
+            getiriliyor = false;
             List<ProductDetails> list = sonuc == null ? null : sonuc.getProductDetailsList();
             if (r.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null && !list.isEmpty()) {
                 urun = list.get(0);
+                hata = urun.getSubscriptionOfferDetails() == null || urun.getSubscriptionOfferDetails().isEmpty() ? "plan_yok" : "";
+                return;
             }
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) hata = "urun:" + r.getResponseCode();
+            else if (sonuc != null && sonuc.getUnfetchedProductList() != null && !sonuc.getUnfetchedProductList().isEmpty())
+                hata = "urun_yok:" + sonuc.getUnfetchedProductList().get(0).getStatusCode();
+            else hata = "urun_yok";
+            // geçici sorunlarda birkaç kez daha denenir (3, 6, 12 sn sonra)
+            if (deneme < 3) { long ms = 3000L << deneme++; h.postDelayed(() -> { if (bc.isReady()) urunuGetir(); else baglan(null); }, ms); }
         });
     }
 

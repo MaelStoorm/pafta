@@ -2291,15 +2291,18 @@ function plusFiyat(pr){if(!pr){pr={}; try{if(AB&&AB.plusPrices)pr=JSON.parse(AB.
   const ay=isFinite(+pr.ayS)&&+pr.ayS>0?+pr.ayS:fiyatSayi(pr.ay), yil=isFinite(+pr.yilS)&&+pr.yilS>0?+pr.yilS:fiyatSayi(pr.yil);
   let ind=''; if(pr.ay&&pr.yil&&ay>0&&yil>0&&yil<12*ay){const bedava=12-yil/ay, yuz=Math.round((1-yil/(12*ay))*100);
     const ayB=Math.floor(bedava+0.01); ind=ayB>=1?`${ayB} ay bedava`:`%${yuz} indirimli`;} // ay sayısı yukarı yuvarlanmaz
-  return {ay:pr.ay||'',yil:pr.yil||'',ind};}
-function openPlus(why){
-  const on=isPlus(), pr=plusFiyat(), yok=!pr.ay||!pr.yil;
+  return {ay:pr.ay||'',yil:pr.yil||'',ind,hata:pr.hata||''};}
+function openPlus(why,ic){if(!ic)openPlus.bitti=false;
+  const on=isPlus(), pr=plusFiyat(), yok=!pr.ay&&!pr.yil;
+  if(!pr.yil&&pr.ay&&plusPlan==='yil')plusPlan='ay'; if(!pr.ay&&pr.yil&&plusPlan==='ay')plusPlan='yil';
+  const bekle=openPlus.bitti?'Fiyat alınamadı':'Fiyat yükleniyor…';
   const head=on?'':why==='cikti'?`<p class="plusw">Bu ayki ${PLUS_FREE} ücretsiz çıktın bitti. Ayın başında yenilenir.</p>`:why?`<p class="plusw">Bu araç Pafta Plus'ta.</p>`:'';
   sheet(on?'Pafta Plus ✦ etkin':'Pafta Plus ✦',`${head}
     <div class="plusg">${PLUS_LIST.map(([k,a])=>`<div>${ico(k)}<span>${a}</span>${on?'<i>✓</i>':''}</div>`).join('')}</div>
     ${on?`<p class="note" style="text-align:center">Aboneliğini ${IOS?'App Store':'Google Play'} hesabındaki abonelik ayarlarından yönetebilirsin.</p>`:`
-    <div class="plusp"><button data-plan="yil" aria-pressed="${plusPlan==='yil'}"><b>Yıllık</b><span>${pr.yil?esc(pr.yil):'Fiyat yükleniyor…'}</span><small>${pr.ind?esc(pr.ind):'12 ay'}</small></button>
-      <button data-plan="ay" aria-pressed="${plusPlan==='ay'}"><b>Aylık</b><span>${pr.ay?esc(pr.ay):'Fiyat yükleniyor…'}</span><small>İstediğin an iptal</small></button></div>
+    <div class="plusp"><button data-plan="yil" aria-pressed="${plusPlan==='yil'}"><b>Yıllık</b><span>${pr.yil?esc(pr.yil):pr.ay?'Şu an yok':bekle}</span><small>${pr.ind?esc(pr.ind):'12 ay'}</small></button>
+      <button data-plan="ay" aria-pressed="${plusPlan==='ay'}"><b>Aylık</b><span>${pr.ay?esc(pr.ay):pr.yil?'Şu an yok':bekle}</span><small>İstediğin an iptal</small></button></div>
+    ${yok&&openPlus.bitti?`<p class="plusw">Mağaza fiyatlarına ulaşılamadı${pr.hata?` (${esc(pr.hata)})`:''}. Google Play'in güncel olduğundan ve bir Google hesabıyla giriş yapıldığından emin ol. <button class="linkb" id="plusTekrar">Tekrar dene</button></p>`:''}
     <button class="bigbtn" id="plusGo" style="width:100%">Plus'a geç</button>
     <p class="plusf">Temel özellikler her zaman ücretsiz · <button class="linkb" id="plusRestore">Geri yükle</button></p>
     <p class="plusl">Yıllık plan 12 ay, aylık plan 1 ay sürer. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı ücretle otomatik yenilenir; ödeme ${IOS?'Apple Kimliği':'Google Play'} hesabından alınır. İptal için mağaza hesabındaki abonelik ayarlarını kullanabilirsin.<br>
@@ -2307,7 +2310,10 @@ function openPlus(why){
   openPlus.on=true; openPlus.why=why;
   if(on)return;
   // mağaza fiyatları gelmediyse kısa aralıklarla yeniden bakılır; gelince panel yenilenir
-  clearTimeout(openPlus.t); if(yok){let k=0; const bak=()=>{if(!openPlus.on||$('sheet').hidden)return; const p=plusFiyat(); if(p.ay&&p.yil){openPlus(openPlus.why);return;} if(++k<15)openPlus.t=setTimeout(bak,800);}; openPlus.t=setTimeout(bak,800);}
+  clearTimeout(openPlus.t); if((!pr.ay||!pr.yil)&&!openPlus.bitti){let k=0; const bak=()=>{if(!openPlus.on||$('sheet').hidden)return; const p=plusFiyat();
+      if((p.ay&&p.yil)||((p.ay||p.yil)&&k>=6)){openPlus.bitti=false; if(p.ay!==pr.ay||p.yil!==pr.yil)openPlus(openPlus.why,true); return;}
+      if(++k<25)openPlus.t=setTimeout(bak,800); else if(!p.ay&&!p.yil){openPlus.bitti=true; openPlus(openPlus.why,true);}}; openPlus.t=setTimeout(bak,800);}
+  if($('plusTekrar'))$('plusTekrar').onclick=()=>openPlus(openPlus.why);
   $('shBody').querySelector('.plusp').onclick=e=>{const b=e.target.closest('button[data-plan]'); if(!b)return; plusPlan=b.dataset.plan; $('shBody').querySelectorAll('.plusp button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
   $('plusGo').onclick=()=>{if(yok&&AB&&AB.buyPlus){toast('Mağaza fiyatları henüz gelmedi; birazdan tekrar dene');return;} if(AB&&AB.buyPlus)AB.buyPlus(plusPlan); else toast('Pafta Plus çok yakında mağazada');};
   $('plusRestore').onclick=()=>{if(AB&&AB.restorePlus)AB.restorePlus(); else toast('Geri yüklenecek satın alım bulunamadı');};
