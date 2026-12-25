@@ -52,6 +52,11 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         // Sayfalar güvenli alan boşluklarını kendileri veriyor (viewport-fit=cover + env(safe-area-inset-*))
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        // Sayfanın kendisi yakınlaşmaz; çizimdeki iki parmak hareketini sayfa yakalar
+        web.scrollView.minimumZoomScale = 1
+        web.scrollView.maximumZoomScale = 1
+        web.scrollView.bouncesZoom = false
+        web.scrollView.pinchGestureRecognizer?.isEnabled = false
         web.allowsLinkPreview = false
         if #available(iOS 16.4, *) { web.isInspectable = false }
 
@@ -168,6 +173,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageReady = true
+        web.scrollView.pinchGestureRecognizer?.isEnabled = false
         flushPendingFiles()
         plusGonder(false)
         reklamiBaslat()

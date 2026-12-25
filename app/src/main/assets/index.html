@@ -1216,15 +1216,21 @@ function zoomAt(f,cx,cy){const s=Math.min(5e4,Math.max(1e-4,view.s*f)); f=s/view
   const ptrs=new Map(); let moved=false, pinch=null, downAt=0, lastTap=0;
   const rel=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   cv.addEventListener('pointerdown',e=>{if(!M)return; cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,rel(e)); moved=false; downAt=Date.now();
-    if(ptrs.size===2){const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])};}});
+    if(ptrs.size===2){const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}; moved=true;}});
   cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return; const prev=ptrs.get(e.pointerId),cur=rel(e); ptrs.set(e.pointerId,cur);
-    if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch.d>0)zoomAt(d/pinch.d,(a[0]+b[0])/2,(a[1]+b[1])/2); pinch.d=d; moved=true; return;}
+    if(ptrs.size>=2){if(!pinch)return; const [a,b]=[...ptrs.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]), m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      // iki parmak: uzaklık oranı kadar yakınlaş, orta noktanın kayması kadar kaydır
+      view.tx+=m[0]-pinch.m[0]; view.ty+=m[1]-pinch.m[1]; if(pinch.d>8&&d>8)zoomAt(d/pinch.d,m[0],m[1]); else draw(); pinch.d=d; pinch.m=m; moved=true; return;}
     const dx=cur[0]-prev[0],dy=cur[1]-prev[1]; if(Math.abs(dx)+Math.abs(dy)>1.5||moved){moved=true; view.tx+=dx; view.ty+=dy; draw();}});
   const up=e=>{const was=ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if(ptrs.size<2)pinch=null;
     if(was&&!moved&&e.type==='pointerup'&&Date.now()-downAt<500){const [x,y]=rel(e); const now=Date.now();
       if(!mode&&now-lastTap<300){zoomAt(2,x,y); lastTap=0; return;} lastTap=now; tap(x,y);}};
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault(); const [x,y]=rel(e); zoomAt(Math.exp(-e.deltaY*0.0015),x,y);},{passive:false});
+  // telefonun kendi sayfa yakınlaştırması ve çift dokunma büyütmesi çizimle yarışmasın (iPhone'da iki parmak hareketini bozuyordu)
+  const dur=e=>{if(e.cancelable)e.preventDefault();};
+  cv.addEventListener('touchstart',dur,{passive:false}); cv.addEventListener('touchmove',dur,{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,dur,{passive:false}));
 })();
 /* nesne yakalama: köşe, orta nokta, kesişim, çizgi üstü (Ayarlar: Yakala düğmesi) */
 const SNAP_KINDS=[['end','Köşe noktası','Çizgilerin uçları ve noktalar'],['mid','Orta nokta','Bir çizginin tam ortası'],['int','Kesişim','İki çizginin kesiştiği yer'],['near','Çizgi üstü','Çizginin üzerinde dokunduğun yere en yakın yer']];
