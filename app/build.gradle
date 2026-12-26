@@ -18,7 +18,7 @@ android {
         minSdk 24
         targetSdk 36
         versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
-        versionName "1.6.0"
+        versionName "1.6.1"
     }
 
     buildTypes {
@@ -28,7 +28,9 @@ android {
             resValue "string", "app_name", "Pafta"
         }
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             manifestPlaceholders = [admobAppId: releaseAppId]
             resValue "string", "admob_banner_id", releaseBannerId
             resValue "string", "app_name", "Pafta"
@@ -44,6 +46,7 @@ android {
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.fragment:fragment:1.8.6'
     implementation 'com.google.android.gms:play-services-ads:24.4.0'
     implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
     implementation 'com.google.android.play:review:2.0.2'
