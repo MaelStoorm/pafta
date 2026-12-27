@@ -42,12 +42,20 @@
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/x-ncz" />
                 <data android:mimeType="application/vnd.netcad" />
+                <data android:mimeType="application/dxf" />
+                <data android:mimeType="application/x-dxf" />
+                <data android:mimeType="image/vnd.dxf" />
+                <data android:mimeType="image/x-dxf" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/x-ncz" />
+                <data android:mimeType="application/dxf" />
+                <data android:mimeType="application/x-dxf" />
+                <data android:mimeType="image/vnd.dxf" />
+                <data android:mimeType="image/x-dxf" />
             </intent-filter>
         </activity>
         <!-- Dışa aktarılan dosyayı paylaşmak için -->

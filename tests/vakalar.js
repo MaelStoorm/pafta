@@ -298,9 +298,55 @@ vaka('Telefon yan çevrilince sağdaki düğmelerin hepsi çizim alanında kalı
   return { boy: c.height, n: B.length, disarida: B.filter(b => b.top < c.top || b.bottom > c.bottom || b.left < c.left || b.right > c.right).length, sag: toS(M.box[2], 0)[0], sol: Math.min(...B.map(b => b.left)) - c.left };
 }, r => { yakin(r.boy, 200, 1); assert.equal(r.n, 7); assert.equal(r.disarida, 0); assert.ok(r.sag < r.sol, `çizim ${r.sag}, düğmeler ${r.sol}`); });
 
-vaka('DWG ve DXF açılmak istenince ne yapılacağı yazar', async () => {
-  const o = []; for (const ad of ['a.dwg', 'b.DXF']) { loadBytes(new Uint8Array([65, 67, 49, 48]), ad); await new Promise(r => setTimeout(r, 150)); o.push($('toast').textContent); } return o;
-}, r => { assert.match(r[0], /DWG dosyasını açamıyor.*NCZ/); assert.match(r[1], /DXF dosyasını açamıyor.*NCZ/); });
+vaka('DWG açılmak istenince ne yapılacağı yazar', async () => {
+  loadBytes(new Uint8Array([65, 67, 49, 48]), 'a.dwg'); await new Promise(r => setTimeout(r, 150)); return $('toast').textContent;
+}, t => assert.match(t, /DWG dosyasını açamıyor.*DXF ya da NCZ/));
+
+// DXF metni: [kod, değer] çiftlerinden
+const DXF = `window.DX = (bol) => { const S = (ad, ...n) => [0, 'SECTION', 2, ad, ...n.flat(), 0, 'ENDSEC'];
+  return Object.entries(bol).flatMap(([k, v]) => S(k, v)).concat([0, 'EOF']).join('\\r\\n') + '\\r\\n'; };
+  window.DB = t => new TextEncoder().encode(t);
+  window.KAT = (ad, renk, bayrak) => [0, 'LAYER', 2, ad, 70, bayrak || 0, 62, renk];
+  window.AC = async (icerik, ad) => { M = null; loadBytes(typeof icerik === 'string' ? DB(icerik) : icerik, ad || 'a.dxf'); await new Promise(r => setTimeout(r, 200)); return M; };`;
+const dxfVaka = (ad, fn, dogrula) => vaka(ad, new Function('arg', `${DXF}; return (${fn.toString()})(arg);`), dogrula);
+
+dxfVaka('DXF açılır: çizgi, yaylı köşe, daire, yay, katman rengi ve kapalı katman', async () => {
+  const m = await AC(DX({ TABLES: [KAT('YOL', 1), KAT('GİZLİ', -3), KAT('DONUK', 2, 1)].flat(), ENTITIES: [0, 'LINE', 8, 'YOL', 10, 500000, 20, 4500000, 30, 5, 11, 500030, 21, 4500040, 31, 6,
+    0, 'LWPOLYLINE', 8, 'YOL', 90, 2, 70, 0, 10, 500000, 20, 4500000, 42, 1, 10, 500010, 20, 4500000, 0, 'CIRCLE', 8, 'GİZLİ', 10, 500005, 20, 4500005, 40, 3,
+    0, 'ARC', 8, 'DONUK', 10, 500000, 20, 4500000, 40, 10, 50, 350, 51, 5, 0, 'LINE', 67, 1, 8, 'KAGIT', 10, 0, 20, 0, 11, 9, 21, 9] }));
+  const y = m.items.find(i => i.kind === 'Polyline'), a = m.items.find(i => i.kind === 'Arc');
+  return { n: m.items.length, kat: m.layers.map(l => [l.name, l.color, l.visible]), zs: m.items[0].zs, yayAlt: Math.min(...y.xy.map(p => p[1])), a0: a.egri.a0, a1: a.egri.a1, kart: $('toast').textContent };
+}, r => {
+  assert.equal(r.n, 4); assert.deepEqual(Object.fromEntries(r.kat.map(k => [k[0], k[2]])), { YOL: true, 'GİZLİ': false, DONUK: false }); assert.equal(r.kat.find(k => k[0] === 'YOL')[1], 'rgb(255,0,0)');
+  assert.deepEqual(r.zs, [5, 6]); yakin(r.yayAlt, 4499995, 0.02); yakin(r.a0, 350, 1e-6); yakin(r.a1, 365, 1e-6);
+});
+
+dxfVaka('DXF blokları: iç içe, döndürülmüş, ölçekli ve aynalı yerleşir; 0 katmanı bloğunkini alır', async () => {
+  const m = await AC(DX({ BLOCKS: [0, 'BLOCK', 2, 'ic', 10, 1, 20, 0, 0, 'LINE', 8, '0', 62, 0, 10, 1, 20, 0, 11, 3, 21, 0, 0, 'ENDBLK', 0, 'BLOCK', 2, 'DIS', 10, 0, 20, 0, 0, 'INSERT', 8, '0', 62, 0, 2, 'IC', 10, 5, 20, 0, 50, 90, 0, 'ENDBLK'],
+    ENTITIES: [0, 'INSERT', 8, 'DEMIR', 62, 3, 2, 'dis', 10, 500000, 20, 4500000, 41, 2, 42, 2, 0, 'INSERT', 8, 'AYNA', 2, 'DIS', 10, 500000, 20, 4500000, 41, -1] }));
+  return m.items.map(i => [i.L.name, i.color, i.xy.map(p => [+(p[0] - 500000).toFixed(6), +(p[1] - 4500000).toFixed(6)])]);
+}, r => assert.deepEqual(r, [['DEMIR', 'rgb(0,255,0)', [[10, 0], [10, 4]]], ['AYNA', '#e8e8e8', [[-5, 0], [-5, 2]]]].map((x, i) => i ? [x[0], r[1][1], x[2]] : x)));
+
+dxfVaka('DXF Netcad nokta adları bağlanır; belirsiz ve elle taşınmış adlar bağlanmaz', async () => {
+  const N = (x, y, z) => [0, 'POINT', 8, 'NOKTA', 10, 500000 + x, 20, 4500000 + y, 30, z], A = (t, x, y) => [0, 'TEXT', 8, 'NADI', 10, 500000 + x, 20, 4500000 + y, 40, 1, 1, t], dx = t => -(0.4 * t.length + 0.06);
+  const ad = m => m.items.filter(i => i.kind === 'Point').map(i => i.name), P = [['P1', 0, 0], ['P2', 20, 3], ['P10', 40, 9], ['P11', 60, 1], ['P100', 80, 5]];
+  const a = ad(await AC(DX({ ENTITIES: P.flatMap(([t, x, y], i) => [...N(x, y, 10 + i), ...A(t, x + dx(t), y + 0.1)]) })));
+  const b = ad(await AC(DX({ ENTITIES: P.flatMap(([t, x, y], i) => [...N(x, y, 10 + i), ...A(t, x + dx(t), y + 0.1)]).concat(N(0.1, 0, 5)) })));
+  const c = ad(await AC(DX({ ENTITIES: P.flatMap(([t, x, y], i) => [...N(x, y, 10 + i), ...A(t, x + dx(t) + i * 0.7, y + 0.1 + i * 0.3)]) })));
+  return { a, b, c };
+}, r => { assert.deepEqual(r.a, ['P1', 'P2', 'P10', 'P11', 'P100']); assert.deepEqual(r.b, ['', 'P2', 'P10', 'P11', 'P100', '']); assert.deepEqual(r.c, ['', '', '', '', '']); });
+
+dxfVaka("Pafta'nın yazdığı DXF geri açılınca nokta adları, kotlar ve çizgiler aynı kalır", async () => {
+  T.model([T.nokta('KOT', 'K1', 500000, 4500000, 12.5), T.nokta('KOT', 'ŞEV 2', 500040, 4500010, 13.25), T.cizgi('DUVAR', [[500000, 4500000, 1], [500040, 4500010, 2], [500020, 4500030, 3]], true), T.yazi('YAZI', 'ÖRNEK', 500010, 4500010, 2)]);
+  const m = await AC(T.dxf(false)); return m.items.filter(i => i.L.name !== 'PAFTA_DAMGA').map(i => [i.kind, i.L.name, i.name || i.text, i.kind === 'Point' ? i.z : null, i.zs || null, i.closed]);
+}, r => assert.deepEqual(r.sort(), [['Point', 'KOT', 'K1', 12.5, null, false], ['Point', 'KOT', 'ŞEV 2', 13.25, null, false], ['Polygon', 'DUVAR', '', null, [1, 2, 3], true], ['Text', 'YAZI', 'ÖRNEK', null, null, false]].sort()));
+
+dxfVaka('DXF: Windows-1254 yazı, çok satırlı MTEXT, adsız uzantı, milimetre uyarısı ve ikili dosya mesajı', async () => {
+  const latin = t => Uint8Array.from(t, c => ({ 'Ş': 0xDE, 'İ': 0xDD, 'Ğ': 0xD0 }[c] || c.charCodeAt(0)));
+  const a = (await AC(latin(DX({ ENTITIES: [0, 'TEXT', 8, 'YAZI', 10, 500000, 20, 4500000, 40, 2, 1, 'İŞLİ %%d', 0, 'MTEXT', 8, 'YAZI', 10, 500000, 20, 4500020, 40, 2, 71, 1, 1, '{\\fArial|b0;Bir}\\PIki'] })), 'paylasilan')).items.map(i => i.text);
+  await AC(DX({ HEADER: [9, '$INSUNITS', 70, 4], ENTITIES: [0, 'LINE', 8, '0', 10, 0, 20, 0, 11, 9000, 21, 4000] })); const b = $('toast').textContent;
+  await AC('AutoCAD Binary DXF\r\n\x1a\0xxxx'); const c = $('toast').textContent; await AC(DX({ ENTITIES: [] })); return { a, b, c, d: $('toast').textContent, m: M };
+}, r => { assert.deepEqual(r.a, ['İŞLİ °', 'Bir', 'Iki']); assert.match(r.b, /milimetre/); assert.match(r.c, /ASCII DXF/); assert.match(r.d, /çizim bulunamadı/); assert.equal(r.m, null); });
 
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];

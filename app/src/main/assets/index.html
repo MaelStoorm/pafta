@@ -213,8 +213,8 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
   <canvas id="cv"></canvas>
   <div class="empty" id="empty">
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="6"/><path d="M18 44 L26 20 L44 26 L38 46 Z"/><circle cx="18" cy="44" r="3" fill="currentColor"/><circle cx="26" cy="20" r="3" fill="currentColor"/><circle cx="44" cy="26" r="3" fill="currentColor"/><circle cx="38" cy="46" r="3" fill="currentColor"/></svg>
-    <h1>NCZ ya da NCN aç</h1>
-    <p>Netcad .NCZ çizimlerini ve .NCN nokta dosyalarını telefonunda aç; koordinat oku, ölç, alan ve kübaj (hacim) hesapla.</p>
+    <h1>NCZ, DXF ya da NCN aç</h1>
+    <p>Netcad .NCZ ve AutoCAD .DXF çizimlerini, .NCN nokta dosyalarını telefonunda aç; koordinat oku, ölç, alan ve kübaj (hacim) hesapla.</p>
     <button class="bigbtn" id="emptyOpen">Dosya aç</button>
     <button class="ghost" id="newBtn">Nokta gir, çiz, hesapla</button>
     <button class="ghost" id="demoBtn">Örnek çizimi göster</button>
@@ -256,7 +256,7 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
   <div class="sh-body" id="shBody"></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<input type="file" id="fileIn" accept=".ncz,.NCZ,.ncn,.NCN,.txt,.csv" hidden>
+<input type="file" id="fileIn" accept=".ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv" hidden>
 
 <script src="ncz.js"></script>
 <script>
@@ -1048,6 +1048,130 @@ function argbToCss(a){
   return 'rgb('+r+','+g+','+b+')';
 }
 
+/* ---------- DXF okuyucu ----------
+   Metin DXF'i parseNCZ ile aynı biçimde döndürür: çizgi, çoklu çizgi (yaylı köşe dahil), daire, yay, elips, spline, yazı,
+   nokta, katı dolgu, 3B yüz, blok (iç içe, öznitelikli) ve ölçüler. Kâğıt alanı (layout) ve tarama desenleri okunmaz. */
+const DXF_SINIR=500000;
+const dxfMi=(bytes,name)=>{if(/\.dxf$/i.test(name||''))return true; let t=''; for(let i=0;i<Math.min(bytes.length,400);i++)t+=String.fromCharCode(bytes[i]);
+  return /^AutoCAD Binary DXF/.test(t)||/^(?:\u00ef\u00bb\u00bf)?(?:\s*999\r?\n[^\n]*\n)*\s*0\r?\n\s*SECTION\s*\r?\n/.test(t);};
+const aciRenk=(()=>{const T=[0,0xff0000,0xffff00,0x00ff00,0x00ffff,0x0000ff,0xff00ff,0xffffff,0x808080,0xc0c0c0], P=[1,.8,.6,.5,.3];
+  for(let i=10;i<250;i++){const h=(Math.floor(i/10)-1)*15/60, v=P[Math.floor(i%10/2)]*255, alt=i%2?v/2:0, f=h%1, k=Math.floor(h), y=alt+(v-alt)*f, a=alt+(v-alt)*(1-f);
+    const [r,g,b]=[[v,y,alt],[a,v,alt],[alt,v,y],[alt,a,v],[y,alt,v],[v,alt,a]][k]; T[i]=(Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(b);}
+  [0x333333,0x505050,0x696969,0x828282,0xbebebe,0xffffff].forEach((c,i)=>T[250+i]=c); return i=>(0xff000000|(T[i]||0xffffff))>>>0;})();
+const dxfYazi=s=>s.replace(/\\U\+([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').replace(/%%[cC]/g,'Ø').replace(/%%[uUoOkK]/g,'').replace(/%%(\d{3})/g,(m,h)=>String.fromCharCode(+h)).replace(/%%%/g,'%');
+const mtextSatir=s=>dxfYazi(s.replace(/\\\\/g,'\u0001').replace(/\\~/g,' ').replace(/\\S([^;]*);/g,(m,a)=>a.replace(/[\^#]/g,'/')).replace(/\\[ACFfHhQTWp][^;\\{}]*;/g,'').replace(/\\[LlOoKkNX]/g,'').replace(/\^[IJM]/g,' ').replace(/[{}]/g,'').replace(/\\P/g,'\n')).replace(/\u0001/g,'\\').split('\n');
+// Netcad (NADI katmanı) ve Pafta (…_AD katmanı) DXF'e nokta adını, noktaya hep aynı uzaklıkta duran ayrı bir yazı olarak yazar.
+// Ad yalnızca bu uzaklık dosya boyunca sabitse noktaya bağlanır; elle taşınmış yazılarda bağlanmaz (yanlış ad, adsızdan kötüdür).
+function dxfAdlar(E){
+  const kat=new Map(); E.forEach(e=>{if(e.geometry_kind==='Text'&&/^(N_?ADI|NOKTA_?ADI)$|_AD$/i.test(e.layer_name)){const a=kat.get(e.layer_name)||[]; a.push(e); kat.set(e.layer_name,a);}});
+  const sil=new Set();
+  kat.forEach((Y,ad)=>{
+    const sahip=/^(N_?ADI|NOKTA_?ADI)$/i.test(ad)?null:ad.replace(/_AD$/i,''), P=E.filter(e=>e.geometry_kind==='Point'&&!e.name&&(sahip==null||e.layer_name===sahip)); if(!P.length)return;
+    const R=4*Math.max(...Y.slice(0,200).map(t=>t.text_height||0),.05), iz=new Map(), an=(x,y)=>Math.floor(x/R)+','+Math.floor(y/R);
+    Y.forEach(t=>{const c=t.coordinates[0], k=an(c.x,c.y), a=iz.get(k); if(a)a.push(t); else iz.set(k,[t]);});
+    const yakin=p=>{const c=p.coordinates[0], kx=Math.floor(c.x/R), ky=Math.floor(c.y/R), o=[]; for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)(iz.get((kx+i)+','+(ky+j))||[]).forEach(t=>o.push([t,t.coordinates[0].x-c.x,t.coordinates[0].y-c.y])); return o;};
+    // yazı noktanın soluna, ad uzunluğu kadar kaydırılır (Netcad: karakter başına 0,4 yazı boyu); Pafta'da kayma hep aynıdır
+    const netcad=(t,x)=>{const h=t.text_height||1; return Math.abs(x/h+.4*t.label_text.length+.06)<.18;};
+    const Q=P.slice(0,500), hedef=Math.min(Q.length,new Set(Y.map(t=>t.coordinates[0].x+','+t.coordinates[0].y)).size);
+    const bagla=(uygun,anahtar,fark)=>{ // en sık görülen kaymayı bul; yeterince yaygınsa ve eşleşme tekse adı bağla
+      const say=new Map(); let en=null;
+      Q.forEach(p=>{const g=new Set(); yakin(p).forEach(([t,x,y])=>{if(!uygun(t,x))return; const k=anahtar(x,y); if(g.has(k))return; g.add(k); const v=say.get(k)||{n:0,x:0,y:0}; v.n++; v.x+=x; v.y+=y; say.set(k,v); if(!en||v.n>en.n)en=v;});});
+      if(!en||en.n<.6*hedef)return false; const ox=en.x/en.n, oy=en.y/en.n, sahibi=new Map(), es=[];
+      P.forEach(p=>{const u=yakin(p).filter(([t,x,y])=>uygun(t,x)&&fark(x-ox,y-oy)<.006).map(a=>a[0]); if(!u.length)return; es.push([p,u]); u.forEach(t=>sahibi.set(t,(sahibi.get(t)||0)+1));});
+      es.forEach(([p,u])=>{if(u.some(t=>t.label_text!==u[0].label_text||sahibi.get(t)>1))return; p.name=u[0].label_text; u.forEach(t=>sil.add(t));});
+      return true;};
+    if(sahip==null&&bagla(netcad,(x,y)=>Math.round(y*100),(x,y)=>Math.abs(y)))return;
+    bagla(()=>true,(x,y)=>Math.round(x*100)+','+Math.round(y*100),Math.hypot);
+  });
+  if(sil.size){let k=0; E.forEach(e=>{if(!sil.has(e))E[k++]=e;}); E.length=k;}
+}
+function parseDXF(bytes){
+  let bas=''; for(let i=0;i<Math.min(22,bytes.length);i++)bas+=String.fromCharCode(bytes[i]);
+  if(bas.startsWith('AutoCAD Binary DXF'))throw new Error('bu DXF ikili (binary) kaydedilmiş. Programında "ASCII DXF" olarak kaydedip yeniden dene.');
+  const S=decodeText(bytes).replace(/^\ufeff/,'').split(/\r\n|\n|\r/), N=S.length-1;
+  let i=0; const ileri=()=>{while(i<N){const k=parseInt(S[i],10), v=S[i+1]; i+=2; if(k===k&&k!==999)return [k,v];} return null;};
+  // nesne: {t:tür, g:[[kod,değer],...]}
+  const oku=dur=>{const o=[]; let e=null, p; while((p=ileri())){if(p[0]===0){const t=p[1].trim(); if(dur.includes(t)||t==='EOF'){return o;} e={t,g:[]}; o.push(e);} else if(e)e.g.push(p);} return o;};
+  const al=(e,k)=>{for(const p of e.g)if(p[0]===k)return p[1]; return undefined;};
+  const say=(e,k,v)=>{const x=parseFloat(al(e,k)); return isFinite(x)?x:v;};
+  const kat=new Map(), blok=new Map(); let ana=[], birim=0, p;
+  while((p=ileri())){
+    if(p[0]!==0||p[1].trim()!=='SECTION')continue; const ad=((ileri()||[])[1]||'').trim();
+    if(ad==='HEADER'){let d=''; while((p=ileri())&&!(p[0]===0&&p[1].trim()==='ENDSEC')){if(p[0]===9)d=p[1].trim(); else if(d==='$INSUNITS'&&p[0]===70)birim=parseInt(p[1],10)||0;}}
+    else if(ad==='TABLES'||ad==='BLOCKS'||ad==='ENTITIES'){const o=oku(['ENDSEC']);
+      if(ad==='TABLES')o.forEach(e=>{if(e.t!=='LAYER')return; const n=dxfYazi((al(e,2)||'0').trim()), c=say(e,62,7), g=al(e,420); kat.set(n,{renk:g!=null&&isFinite(+g)?(0xff000000|+g)>>>0:aciRenk(Math.abs(c)),gizli:c<0||!!(say(e,70,0)&1)});});
+      else if(ad==='BLOCKS'){let b=null; o.forEach(e=>{if(e.t==='BLOCK'){b={x:say(e,10,0),y:say(e,20,0),z:say(e,30,0),o:[]}; blok.set((al(e,2)||'').trim().toUpperCase(),b);} else if(e.t==='ENDBLK')b=null; else if(b)b.o.push(e);});}
+      else ana=ana.concat(o);}
+  }
+  const E=[], disi={}, atla=t=>{disi[t]=(disi[t]||0)+1;}; let dolu=false;
+  // dönüşüm: [a,b,c,d,e,f] → x'=a·x+c·y+e, y'=b·x+d·y+f; dz: kot kayması, sz: kot ölçeği
+  const BIR={m:[1,0,0,1,0,0],dz:0,sz:1};
+  const uyg=(T,x,y)=>[T.m[0]*x+T.m[2]*y+T.m[4],T.m[1]*x+T.m[3]*y+T.m[5]];
+  const carp=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+  const ciz=(liste,T,ust,derin)=>{for(let q=0;q<liste.length;q++){
+    if(E.length>=DXF_SINIR){dolu=true;return;}
+    const e=liste[q], t=e.t; if(t==='VERTEX'||t==='SEQEND'||t==='ATTDEF')continue; if(say(e,67,0)===1||say(e,60,0)===1)continue;
+    let kn=dxfYazi((al(e,8)||'0').trim())||'0'; if(kn==='0'&&ust)kn=ust.kn;
+    const c62=say(e,62,256), c420=al(e,420); let renk=c420!=null&&isFinite(+c420)?(0xff000000|+c420)>>>0:c62===256?null:c62===0?(ust?ust.renk:null):aciRenk(Math.abs(c62));
+    // ters yönlü (0,0,-1) nesneler: kendi eksenlerinde x aynalanır
+    const ayna=say(e,230,1)<0&&!['LINE','POINT','MTEXT','3DFACE','SPLINE','ELLIPSE','LEADER','DIMENSION'].includes(t); const D=ayna?{m:carp(T.m,[-1,0,0,1,0,0]),dz:T.dz,sz:-T.sz}:T, m=D.m;
+    const ol=Math.hypot(m[0],m[1]), ol2=Math.hypot(m[2],m[3]), det=m[0]*m[3]-m[1]*m[2], benzer=Math.abs(ol-ol2)<=1e-6*Math.max(ol,ol2,1e-9)&&Math.abs(m[0]*m[2]+m[1]*m[3])<=1e-6*ol*ol2;
+    const zf=z=>z*D.sz+D.dz, C=(x,y,z)=>{const r=uyg(D,x,y); return {x:r[0],y:r[1],z:zf(z||0)};};
+    const ekle=(tur,cs,ek)=>{if(cs.length&&cs.every(c=>isFinite(c.x)&&isFinite(c.y)))E.push(Object.assign({geometry_kind:tur,layer_name:kn,layer_code:0,color_argb:renk,coordinates:cs},ek));};
+    const cizgi=(cs,kapali,ek)=>{if(cs.length>1)ekle(kapali?'Polygon':cs.length>2?'Polyline':'Line',cs,Object.assign({is_closed:!!kapali},ek));};
+    const yazi=(x,y,z,s,h,aci)=>{if(!s.trim())return; const a=aci*Math.PI/180, dx=m[0]*Math.cos(a)+m[2]*Math.sin(a), dy=m[1]*Math.cos(a)+m[3]*Math.sin(a); ekle('Text',[C(x,y,z)],{label_text:s.trim(),text_height:h*(ol2||1),rotation_degrees:Math.atan2(dy,dx)*180/Math.PI});};
+    // yaylı köşe: iki köşe arasındaki şişkinlik (bulge = tan(açı/4)) çizgi parçalarına bölünür
+    const yayli=(P,kapali)=>{const o=[]; P.forEach((a,k)=>{o.push(C(a.x,a.y,a.z)); const b=P[k+1]||(kapali?P[0]:null); if(!b||!a.b||!isFinite(a.b))return; const w=4*Math.atan(a.b), dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy); if(!L)return;
+      const u=(1-a.b*a.b)/(4*a.b), mx=(a.x+b.x)/2-dy*u, my=(a.y+b.y)/2+dx*u, r=Math.hypot(a.x-mx,a.y-my), a0=Math.atan2(a.y-my,a.x-mx), n=Math.min(72,Math.max(2,Math.ceil(Math.abs(w)/(Math.PI/36))));
+      for(let j=1;j<n;j++){const g=a0+w*j/n; o.push(C(mx+r*Math.cos(g),my+r*Math.sin(g),a.z+(b.z-a.z)*j/n));}}); return o;};
+    const X=say(e,10,0), Yy=say(e,20,0), Z=say(e,30,0);
+    if(t==='LINE')cizgi([C(X,Yy,Z),C(say(e,11,0),say(e,21,0),say(e,31,0))]);
+    else if(t==='POINT')ekle('Point',[C(X,Yy,Z)],{name:''});
+    else if(t==='LWPOLYLINE'){const P=[], z=say(e,38,0); e.g.forEach(([k,v])=>{const f=parseFloat(v); if(k===10)P.push({x:f,y:0,z,b:0}); else if(P.length){if(k===20)P[P.length-1].y=f; else if(k===42)P[P.length-1].b=f;}}); const kp=!!(say(e,70,0)&1); cizgi(yayli(P,kp),kp&&P.length>1);}
+    else if(t==='POLYLINE'){const f=say(e,70,0), P=[], yuz=[]; let j=q+1; for(;j<liste.length&&liste[j].t==='VERTEX';j++){const v=liste[j], vf=say(v,70,0); if((f&64)&&!(vf&64)){yuz.push([71,72,73,74].map(k=>say(v,k,0)).filter(n=>n));continue;} if((f&4)&&(vf&16))continue; P.push({x:say(v,10,0),y:say(v,20,0),z:(f&(8|16|64))?say(v,30,0):Z||say(v,30,0),b:(f&(8|16|64))?0:say(v,42,0)});}
+      if(f&64)yuz.forEach(n=>{const o=n.map(k=>P[Math.abs(k)-1]).filter(Boolean).map(a=>C(a.x,a.y,a.z)); cizgi(o,o.length>2);});
+      else if(f&16){const M1=say(e,71,0), N1=say(e,72,0); if(M1*N1===P.length&&M1>1&&N1>1){for(let a=0;a<M1;a++)cizgi(P.slice(a*N1,a*N1+N1).map(v=>C(v.x,v.y,v.z)),!!(f&32)); for(let b=0;b<N1;b++)cizgi(Array.from({length:M1},(_,a)=>P[a*N1+b]).map(v=>C(v.x,v.y,v.z)),!!(f&1));}}
+      else cizgi(yayli(P,!!(f&1)),!!(f&1)); q=j-1;}
+    else if(t==='CIRCLE'||t==='ARC'){const r=say(e,40,0); if(!(r>0))continue; const da=t==='CIRCLE', a0=da?0:say(e,50,0)*Math.PI/180; let a1=da?2*Math.PI:say(e,51,360)*Math.PI/180; while(a1<=a0+1e-12)a1+=2*Math.PI;
+      if(benzer){const o={radius:r*ol}; if(!da){const yon=a=>{const v=Math.atan2(m[1]*Math.cos(a)+m[3]*Math.sin(a),m[0]*Math.cos(a)+m[2]*Math.sin(a)); return v<0?v+2*Math.PI:v;}; o.start_angle=yon(det<0?a1:a0); o.end_angle=yon(det<0?a0:a1); if(Math.abs(o.start_angle-o.end_angle)<1e-9)o.end_angle=o.start_angle;} ekle(da?'Circle':'Arc',[C(X,Yy,Z)],o);}
+      else{const n=Math.max(8,Math.ceil(72*(a1-a0)/(2*Math.PI))), o=[]; for(let j=0;j<=n-(da?1:0);j++){const g=a0+(a1-a0)*j/n; o.push(C(X+r*Math.cos(g),Yy+r*Math.sin(g),Z));} cizgi(o,da);}}
+    else if(t==='ELLIPSE'){const ux=say(e,11,1), uy=say(e,21,0), k=say(e,40,1)*(say(e,230,1)<0?-1:1), a0=say(e,41,0); let a1=say(e,42,2*Math.PI); while(a1<=a0)a1+=2*Math.PI; const tam=a1-a0>2*Math.PI-1e-6, n=Math.max(8,Math.ceil(72*(a1-a0)/(2*Math.PI))), o=[];
+      for(let j=0;j<=n-(tam?1:0);j++){const g=a0+(a1-a0)*j/n, c=Math.cos(g), s=Math.sin(g)*k; o.push(C(X+ux*c-uy*s,Yy+uy*c+ux*s,Z));} cizgi(o,tam);}
+    else if(t==='SPLINE')cizgi(spline(e).map(a=>C(a[0],a[1],a[2])),false);
+    else if(t==='SOLID'||t==='TRACE'||t==='3DFACE'){const P=[0,1,2,3].filter(k=>al(e,10+k)!=null).map(k=>C(say(e,10+k,0),say(e,20+k,0),say(e,30+k,0))); const ayni=(a,b)=>a.x===b.x&&a.y===b.y; let o=t==='3DFACE'?P:P.length===4?[P[0],P[1],P[3],P[2]]:P; o=o.filter((a,k)=>!k||!ayni(a,o[k-1])); if(o.length>2&&ayni(o[0],o[o.length-1]))o.pop(); cizgi(o,o.length>2,t==='3DFACE'?null:{is_filled:o.length>2});}
+    else if(t==='TEXT'||t==='ATTRIB'){if(t==='ATTRIB'&&(say(e,70,0)&1))continue; let x=X, y=Yy; if(!X&&!Yy&&(say(e,72,0)||say(e,73,0))&&al(e,11)!=null){x=say(e,11,0); y=say(e,21,0);} yazi(x,y,Z,dxfYazi(al(e,1)||''),say(e,40,1),say(e,50,0));}
+    else if(t==='MTEXT'){const s=mtextSatir(e.g.filter(g=>g[0]===3||g[0]===1).map(g=>g[1]).join('')), h=say(e,40,1), ar=h*1.667*say(e,44,1), yer=say(e,71,1), boy=(s.length-1)*ar; let a=say(e,50,0); if(al(e,11)!=null)a=Math.atan2(say(e,21,0),say(e,11,1))*180/Math.PI;
+      const r=a*Math.PI/180, ilk=yer<=3?-h:yer<=6?boy/2-h/2:boy, yan=(yer-1)%3/2; s.forEach((w,j)=>{const dy=ilk-j*ar, dx=-yan*w.length*h*.6; yazi(X+dx*Math.cos(r)-dy*Math.sin(r),Yy+dx*Math.sin(r)+dy*Math.cos(r),Z,w,h,a);});}
+    else if(t==='LEADER'){const P=[]; e.g.forEach(([k,v])=>{const f=parseFloat(v); if(k===10)P.push([f,0,0]); else if(P.length){if(k===20)P[P.length-1][1]=f; else if(k===30)P[P.length-1][2]=f;}}); cizgi(P.map(a=>C(a[0],a[1],a[2])),false);}
+    else if(t==='INSERT'||t==='DIMENSION'){
+      const b=blok.get((al(e,2)||'').trim().toUpperCase()), u={kn,renk:renk==null&&kat.get(kn)?kat.get(kn).renk:renk};
+      if(t==='DIMENSION'){if(b&&derin<12)ciz(b.o,T,u,derin+1); else atla(t); continue;}
+      const oz=[]; let j=q+1; if(say(e,66,0)===1)for(;j<liste.length&&liste[j].t==='ATTRIB';j++)oz.push(liste[j]);
+      // öznitelikli nokta blokları (No / Kot): çizimde adlı nokta olarak da işaretlenir
+      const ozAd=oz.find(a=>/^(NO|NOKTA.*|N_?ADI?|AD|ADI|NAME|NUM.*|PT.*|POINT.*|PNT.*|ID)$/i.test((al(a,2)||'').trim())), ozKot=oz.find(a=>/^(KOT.*|Z|ELEV.*)$/i.test((al(a,2)||'').trim()));
+      if(ozAd){const w=C(X,Yy,Z), zz=ozKot?parseFloat((al(ozKot,1)||'').replace(',','.')):NaN; if(!w.z&&isFinite(zz))w.z=zz; ekle('Point',[w],{name:dxfYazi(al(ozAd,1)||'').trim()});}
+      if(b&&derin<12){const sx=say(e,41,1)||1, sy=say(e,42,1)||1, sz=say(e,43,1)||1, r=say(e,50,0)*Math.PI/180, c=Math.cos(r), s=Math.sin(r), nk=Math.min(200,Math.max(1,say(e,70,1))), ns=Math.min(200,Math.max(1,say(e,71,1))), ak=say(e,44,0), as=say(e,45,0);
+        for(let y=0;y<ns;y++)for(let x=0;x<nk;x++){const ox=X+x*ak*c-y*as*s, oy=Yy+x*ak*s+y*as*c, B=[c*sx,s*sx,-s*sy,c*sy,0,0]; B[4]=ox-(B[0]*b.x+B[2]*b.y); B[5]=oy-(B[1]*b.x+B[3]*b.y); ciz(b.o,{m:carp(m,B),dz:zf(Z-b.z*sz),sz:D.sz*sz},u,derin+1);}}
+      else if(!b)atla(t);
+      if(oz.length)ciz(oz.filter(a=>a!==ozAd),T,u,derin+1); q=j-1;}
+    else if(t!=='VIEWPORT')atla(t);
+  }};
+  function spline(e){ // NURBS: De Boor; düğüm eksikse geçiş noktaları birleştirilir
+    const n=say(e,71,3), K=[], W=[], P=[], F=[]; let s=null; e.g.forEach(([k,v])=>{const f=parseFloat(v); if(k===40)K.push(f); else if(k===41)W.push(f); else if(k===10){s=[f,0,0];P.push(s);} else if(k===11){s=[f,0,0];F.push(s);} else if(s&&(k===20||k===21))s[1]=f; else if(s&&(k===30||k===31))s[2]=f;});
+    if(P.length<=n||K.length<P.length+n+1){const G=F.length>1?F:P, o=[]; if(G.length<3||G===P)return G; for(let j=0;j<G.length-1;j++){const a=G[j-1]||G[j], b=G[j], c=G[j+1], d=G[j+2]||c; for(let q=0;q<12;q++){const t=q/12; o.push([0,1,2].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)));}} o.push(G[G.length-1]); return o;}
+    const o=[], ad=Math.min(1500,Math.max(48,(P.length-n)*16)), t0=K[n], t1=K[P.length];
+    for(let j=0;j<=ad;j++){const t=t0+(t1-t0)*j/ad; let k=n; while(k<P.length-1&&t>=K[k+1])k++;
+      const d=[]; for(let a=0;a<=n;a++){const q=P[k-n+a], w=W.length===P.length?W[k-n+a]:1; d.push([q[0]*w,q[1]*w,q[2]*w,w]);}
+      for(let r=1;r<=n;r++)for(let a=n;a>=r;a--){const g=K[a+1+k-r]-K[a+k-n], u=g?(t-K[a+k-n])/g:0; for(let c=0;c<4;c++)d[a][c]=d[a-1][c]*(1-u)+d[a][c]*u;}
+      o.push([d[n][0]/d[n][3],d[n][1]/d[n][3],d[n][2]/d[n][3]]);}
+    return o;}
+  ciz(ana,BIR,null,0);
+  dxfAdlar(E);
+  if(!E.length)throw new Error('bu DXF dosyasında çizim bulunamadı.');
+  const adlar=[...kat.keys()];
+  return {entities:E,layer_names:adlar,layer_colors:adlar.map(a=>kat.get(a).renk),gizli:adlar.filter(a=>kat.get(a).gizli),unsupported_geometry_types:disi,birim,dolu,version_name:'DXF'};
+}
+
 /* ---------- çizimi modele çevir ---------- */
 // Çizimin asıl kutusu: dosyada ülke koordinatlı çizimin yanında 0,0 civarında yerel detaylar (kolon/temel çizimleri) olabilir;
 // o zaman sığdırma ve orijin ülke koordinatlı kısma göre yapılır, yerel detaylar yine çizilir.
@@ -1502,7 +1626,7 @@ function pdfFromJpeg(jpg,w,h,pw,ph){
 }
 function openAbout(){
   sheet('Pafta hakkında',`<div class="about">
-    <p><b>Pafta</b>, NCZ çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
+    <p><b>Pafta</b>, NCZ ve DXF çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
     <button class="plusban" id="abPlus"><b>${isPlus()?'Pafta Plus ✦ etkin':'Pafta Plus ✦'}</b><span>${isPlus()?'Teşekkürler!':'Azimutla çizim, yazı, kenar ölçüleri, sınırsız ve damgasız çıktı'}</span></button>
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
@@ -1873,8 +1997,8 @@ function openCalc(title,poly,zp,clip,opt){
   if(clip&&!sinirsiz&&poly.length>=3&&tris.length){const k=agKirp(Z,tris,poly); ZV=k.p; tris=k.tris; kapsam=k.kapsam;}
   const zs=Z.map(p=>p.z), zmin=zs.length?Math.min(...zs):0, zmax=zs.length?Math.max(...zs):0;
   const ref0=openCalc.ref!=null&&isFinite(openCalc.ref)?openCalc.ref:zmin;
-  const belNot=bel.length?`<p class="note">Sınırın içinde kotu 0,000 olan <b>${bel.length}</b> NCZ noktası var. Netcad kotsuz noktaya da 0 yazdığı için bunlar hesaba katılmadı. <button class="linkb" id="cBel" type="button">0,000 kotla hesaba kat</button></p>`
-    :katilan?`<p class="note">Kotu 0,000 olan ${katilan} NCZ noktası, senin isteğinle 0,000 kotla hesaba katıldı.</p>`:'';
+  const belNot=bel.length?`<p class="note">Sınırın içinde kotu 0,000 olan <b>${bel.length}</b> nokta var. Netcad kotsuz noktaya da 0 yazdığı için bunlar hesaba katılmadı. <button class="linkb" id="cBel" type="button">0,000 kotla hesaba kat</button></p>`
+    :katilan?`<p class="note">Kotu 0,000 olan ${katilan} nokta, senin isteğinle 0,000 kotla hesaba katıldı.</p>`:'';
   sheet(title,`<div class="rrow"><span class="k">Nokta sayısı</span><span class="v">${poly.length}</span></div>
     ${kx.length?`<p class="note" style="color:var(--err)">Sınır kendini kesiyor (${kx.length} yerde; haritada kırmızı). Bu şeklin alanı ve sınırla hacmi hesaplanamaz. Noktaların sırasını düzeltip yeniden çiz.</p>`
     :`<div class="rrow"><span class="k">Alan</span><span class="v">${area.toFixed(2)} m²</span></div>`}
@@ -1945,18 +2069,19 @@ function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun s
 }
 function loadBytes(bytes,name){
   if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
-  $('busy').hidden=false;
+  $('busy').hidden=false; const dxf=dxfMi(bytes,name);
   setTimeout(()=>{
     try{
-      const r=parseNCZ(bytes); M=buildModel(r,name); syncUser(); TIN=null;
+      const r=dxf?parseDXF(bytes):parseNCZ(bytes), m=buildModel(r,name); if(r.gizli){m.layers.forEach(l=>{if(r.gizli.includes(l.name))l.visible=false;}); if(!m.layers.some(l=>l.visible))m.layers.forEach(l=>{l.visible=true;});} M=m; syncUser(); TIN=null;
       $('empty').hidden=true; $('fabs').hidden=false; $('scale').hidden=false; $('fname').textContent=name;
       ['bLayers','bCoord','bMeasure','bExport','bTools'].forEach(id=>$(id).disabled=false);
       clearMode();
       resize(); fit();
       const un=Object.values(M.unsupported).reduce((a,b)=>a+b,0);
-      toast(M.items.length+' nesne · '+M.layers.length+' katman');
+      const mm={4:'milimetre',5:'santimetre'}[r.birim];
+      toast(r.dolu?'Çizim çok büyük: ilk '+M.items.length.toLocaleString('tr-TR')+' nesne gösteriliyor':mm&&!ulkeKoor([(M.box[0]+M.box[2])/2,(M.box[1]+M.box[3])/2])?'Bu çizim '+mm+' olarak kaydedilmiş: ölçülerde “m” yazan değerler '+mm+' olabilir':M.items.length+' nesne · '+M.layers.length+' katman');
       sonEkle(bytes,name);
-    }catch(e){ if(bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast(/\.(dwg|dxf|dgn)$/i.test(name||'')?'Pafta '+name.split('.').pop().toUpperCase()+' dosyasını açamıyor. Netcad\'de NCZ ya da NCN olarak kaydedip yeniden dene.':'Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
+    }catch(e){ if(!dxf&&!/\.(dwg|dgn)$/i.test(name||'')&&bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast(/\.(dwg|dgn)$/i.test(name||'')?'Pafta '+name.split('.').pop().toUpperCase()+' dosyasını açamıyor. Çizimi DXF ya da NCZ olarak kaydedip yeniden dene.':'Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
     $('busy').hidden=true;
   },30);
 }
@@ -2001,14 +2126,14 @@ function degerlendir(){
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const ios=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
-  const v=ios?'1.6.0':'1.6.2'; if(localStorage.getItem('pafta.yeni')===v)return;
+  const v=ios?'1.6.0':'1.7.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
     if(ios){sheet('Pafta 1.6.0',`<div class="plusg"><div>${ico('konum')}<span>Konumum</span></div><div>${ico('olcu')}<span>Noktaya yön ve uzaklık</span></div></div>
       <p class="note">Pafta Plus'ta artık “Konumum” iPhone'da da var: konumun açtığın paftanın üzerinde görünür, seçtiğin noktaya yön ve uzaklık hesaplanır. Konumun hiçbir yere gönderilmez. Uygulamayı ücretsiz tutmak için ekranın altında küçük bir reklam gösterilir; Plus'ta reklam yoktur.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`); $('yeniGo').onclick=closeSheet; return;}
-    sheet('Pafta 1.6.2',`<div class="plusg"><div>${ico('cikti')}<span>Fiyatlar düzgün görünüyor</span></div><div>${ico('olcu')}<span>Daha akıcı yakınlaştırma</span></div></div>
-      <p class="note">Pafta Plus fiyatları artık mağazadan düzgün geliyor; gelmezse nedeni yazıyor ve “Tekrar dene” çıkıyor. İki parmakla aynı anda kaydırıp yakınlaştırabilirsin. Sağdaki nokta adları düğmelerin altında kalmıyor; telefon yan çevrilince bütün düğmeler görünüyor.</p>
+    sheet('Pafta 1.7.0',`<div class="plusg"><div>${ico('cikti')}<span>DXF çizimleri açılıyor</span></div><div>${ico('olcu')}<span>Yan ekranda bütün düğmeler</span></div></div>
+      <p class="note">AutoCAD ve Netcad'den kaydedilen DXF çizimlerini artık doğrudan açabilirsin: katmanlar, renkler, bloklar, yazılar ve Netcad nokta adlarıyla. Telefon yan çevrilince düğmeler kaybolmuyor. Pafta Plus fiyatları da artık mağazadan düzgün geliyor.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
     $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();
 
