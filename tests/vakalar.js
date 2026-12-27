@@ -291,6 +291,17 @@ vaka('PDF küçük ve büyük çizimde hatasız üretilir (A4 ve A3)', () => {
     const b = buildPDF(false); o.push(String.fromCharCode(...b.slice(0, 5)) + ' ' + (b.length > 5000)); } return o;
 }, r => r.forEach(x => assert.equal(x, '%PDF- true')));
 
+vaka('Telefon yan çevrilince sağdaki düğmelerin hepsi çizim alanında kalır', () => {
+  T.model([T.cizgi('A', [[500000, 4500000], [500100, 4500020]]), T.nokta('A', 'P', 500100, 4500010, 1)]);
+  const k = $('fabs').parentElement; k.style.cssText += ';flex:none;height:200px;min-height:0'; resize(); fit();
+  const c = k.getBoundingClientRect(), B = [...$('fabs').children].map(e => e.getBoundingClientRect());
+  return { boy: c.height, n: B.length, disarida: B.filter(b => b.top < c.top || b.bottom > c.bottom || b.left < c.left || b.right > c.right).length, sag: toS(M.box[2], 0)[0], sol: Math.min(...B.map(b => b.left)) - c.left };
+}, r => { yakin(r.boy, 200, 1); assert.equal(r.n, 7); assert.equal(r.disarida, 0); assert.ok(r.sag < r.sol, `çizim ${r.sag}, düğmeler ${r.sol}`); });
+
+vaka('DWG ve DXF açılmak istenince ne yapılacağı yazar', async () => {
+  const o = []; for (const ad of ['a.dwg', 'b.DXF']) { loadBytes(new Uint8Array([65, 67, 49, 48]), ad); await new Promise(r => setTimeout(r, 150)); o.push($('toast').textContent); } return o;
+}, r => { assert.match(r[0], /DWG dosyasını açamıyor.*NCZ/); assert.match(r[1], /DXF dosyasını açamıyor.*NCZ/); });
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

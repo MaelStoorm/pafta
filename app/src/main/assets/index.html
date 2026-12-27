@@ -49,7 +49,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
 .fab{position:absolute;right:12px;top:10px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
 .fab svg{width:20px;height:20px}
-.fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.fabs{position:absolute;right:12px;bottom:12px;max-height:calc(100% - 24px);display:flex;flex-flow:column wrap-reverse;align-content:flex-start;gap:8px}
 .zbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:24px;font-weight:700;line-height:1}
 .zbtn.small{font-size:12px;font-weight:800;padding:0}
 .zbtn svg{width:22px;height:22px;display:block;margin:auto}
@@ -1133,7 +1133,7 @@ function resize(){
   cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); draw();
 }
 function fit(){
-  if(!M)return; const r=cv.getBoundingClientRect(), pad=28, padR=98; // sağda düğmeler (58) ve nokta adlarının payı
+  if(!M)return; const r=cv.getBoundingClientRect(), pad=28, sol=Math.min(r.right-58,...[...$('fabs').children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().left)), padR=r.right-sol+40; // sağda düğmeler (yan çevrilince birkaç sütun) ve nokta adlarının payı
   const w=Math.max(M.box[2]-M.box[0],10), h=Math.max(M.box[3]-M.box[1],10);
   const s=Math.min((r.width-pad-padR)/w,(r.height-pad*2)/h);
   const cx=(M.box[0]+M.box[2])/2-M.ox, cy=(M.box[1]+M.box[3])/2-M.oy;
@@ -1956,7 +1956,7 @@ function loadBytes(bytes,name){
       const un=Object.values(M.unsupported).reduce((a,b)=>a+b,0);
       toast(M.items.length+' nesne · '+M.layers.length+' katman');
       sonEkle(bytes,name);
-    }catch(e){ if(bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast('Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
+    }catch(e){ if(bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast(/\.(dwg|dxf|dgn)$/i.test(name||'')?'Pafta '+name.split('.').pop().toUpperCase()+' dosyasını açamıyor. Netcad\'de NCZ ya da NCN olarak kaydedip yeniden dene.':'Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
     $('busy').hidden=true;
   },30);
 }
@@ -2007,8 +2007,8 @@ function degerlendir(){
     if(ios){sheet('Pafta 1.6.0',`<div class="plusg"><div>${ico('konum')}<span>Konumum</span></div><div>${ico('olcu')}<span>Noktaya yön ve uzaklık</span></div></div>
       <p class="note">Pafta Plus'ta artık “Konumum” iPhone'da da var: konumun açtığın paftanın üzerinde görünür, seçtiğin noktaya yön ve uzaklık hesaplanır. Konumun hiçbir yere gönderilmez. Uygulamayı ücretsiz tutmak için ekranın altında küçük bir reklam gösterilir; Plus'ta reklam yoktur.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`); $('yeniGo').onclick=closeSheet; return;}
-    sheet('Pafta 1.6.2',`<div class="plusg"><div>${ico('cikti')}<span>Plus fiyatları geliyor</span></div><div>${ico('olcu')}<span>Daha akıcı yakınlaştırma</span></div></div>
-      <p class="note">Pafta Plus fiyatları artık mağazadan düzgün geliyor; gelmezse nedeni yazıyor ve “Tekrar dene” çıkıyor. İki parmakla aynı anda kaydırıp yakınlaştırabilirsin. Çizim açılınca sağdaki nokta adları düğmelerin altında kalmıyor.</p>
+    sheet('Pafta 1.6.2',`<div class="plusg"><div>${ico('cikti')}<span>Fiyatlar düzgün görünüyor</span></div><div>${ico('olcu')}<span>Daha akıcı yakınlaştırma</span></div></div>
+      <p class="note">Pafta Plus fiyatları artık mağazadan düzgün geliyor; gelmezse nedeni yazıyor ve “Tekrar dene” çıkıyor. İki parmakla aynı anda kaydırıp yakınlaştırabilirsin. Sağdaki nokta adları düğmelerin altında kalmıyor; telefon yan çevrilince bütün düğmeler görünüyor.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
     $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();
 
