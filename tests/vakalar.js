@@ -263,6 +263,10 @@ vaka('GSI uyarısında "Yine de yaz" dosyayı yazar ve tek hak düşer', () => {
   openExport(); $('shBody').querySelector('button[data-f="gsi"]').click(); $('gsiYaz').click(); return { kalan: ciktiKalan(), acik: !$('sheet').hidden };
 }, r => { assert.equal(r.kalan, 2); assert.equal(r.acik, false); });
 
+vaka('Plus fiyatı: yıllığın aya düşen tutarı mağaza biçimiyle yazılır', () => [
+  ayaBol('₺799,99', 799.99), ayaBol('799,99 TL', 799.99), ayaBol('$54.99', 54.99), ayaBol('Rp 1.299.000', 1299000), ayaBol('₺800', 800), ayaBol('', NaN)],
+r => assert.deepEqual(r, ['₺66,67', '66,67 TL', '$4.59', 'Rp 108.250', '₺67', '']));
+
 vaka('Plus fiyatı: indirim gerçek fiyatlardan hesaplanır', () => [
   plusFiyat({ ay: '99,99 ₺', yil: '799,99 ₺' }).ind, plusFiyat({ ay: '₺99,99', yil: '₺999,99', ayS: '99.99', yilS: '999.99' }).ind,
   plusFiyat({ ay: '$4.99', yil: '$54.99' }).ind, plusFiyat({ ay: '1.299,99 TL', yil: '9.999,99 TL' }).ind, plusFiyat({ ay: '99,99 ₺' }).ind, fiyatSayi('1.299,99 ₺')],

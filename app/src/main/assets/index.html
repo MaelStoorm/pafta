@@ -51,7 +51,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .fab svg{width:20px;height:20px}
 .fabs{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
 .zbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:24px;font-weight:700;line-height:1}
-.zbtn.small{font-size:12px;font-weight:800}
+.zbtn.small{font-size:12px;font-weight:800;padding:0}
 .zbtn svg{width:22px;height:22px;display:block;margin:auto}
 .card .hedef{display:flex;align-items:center;gap:14px;padding:4px 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .card .hedef .ok{width:58px;height:58px;flex:none;border-radius:50%;background:#ffd23f1f;color:#ffd23f;display:grid;place-items:center}
@@ -159,6 +159,8 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .plusban{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:12px 0 2px;border:1px solid #ffd23f55;background:#ffd23f12;border-radius:14px;padding:12px 14px;text-align:left}
 .plusban b{color:#ffd23f;font-size:15px;white-space:nowrap}.plusban span{font-size:12.5px;color:var(--muted);text-align:right}
 .plusw{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#ffd23f14;border:1px solid #ffd23f44;font-size:13.5px}
+.plusb{margin:0 0 12px;font-size:17px;font-weight:800;line-height:1.3}
+.plusp em{font-style:normal;font-size:12.5px;color:var(--muted)}
 .plusg{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:2px 0 16px}
 .plusg div{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;line-height:1.25}
 .plusg .ic{flex:none;width:20px;height:20px;color:#ffd23f}.plusg i{margin-left:auto;font-style:normal;color:var(--hl);font-weight:900}
@@ -166,8 +168,8 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .plusp button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:2px solid var(--line);background:var(--panel2);border-radius:14px;padding:11px 12px;text-align:left}
 .plusp button[aria-pressed="true"]{border-color:#ffd23f;background:#ffd23f12}
 .plusp b{font-size:13px;color:var(--muted)}.plusp span{font-size:19px;font-weight:800}.plusp small{font-size:11.5px;color:#ffd23f}
-.plusl{margin:8px 0 0;text-align:center;font-size:11px;line-height:1.45;color:var(--muted)}.plusl a{color:inherit;text-decoration:underline}
-.plusf{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}.plusf .linkb{display:inline;margin:0;padding:0;font-size:12.5px}
+.plusl{margin:0;text-align:center;font-size:11px;line-height:1.45;color:var(--muted)}.plusl a{color:inherit;text-decoration:underline}
+.plusf{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}.plusf .linkb{display:inline-block;margin:0;padding:12px 8px;min-height:44px;font-size:14px;font-weight:700;color:var(--ink)}
 .linkb{display:block;margin:4px auto 0;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline;padding:8px}
 .arow{display:flex;gap:8px;align-items:center;margin:6px 0}.arow .inp{flex:1;min-width:0}
 .arow>button{border:0;border-radius:10px;padding:10px 16px;font-weight:800;background:var(--accent);color:var(--accent-ink)}
@@ -1131,7 +1133,7 @@ function resize(){
   cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); draw();
 }
 function fit(){
-  if(!M)return; const r=cv.getBoundingClientRect(), pad=28, padR=70;
+  if(!M)return; const r=cv.getBoundingClientRect(), pad=28, padR=98; // sağda düğmeler (58) ve nokta adlarının payı
   const w=Math.max(M.box[2]-M.box[0],10), h=Math.max(M.box[3]-M.box[1],10);
   const s=Math.min((r.width-pad-padR)/w,(r.height-pad*2)/h);
   const cx=(M.box[0]+M.box[2])/2-M.ox, cy=(M.box[1]+M.box[3])/2-M.oy;
@@ -1999,15 +2001,14 @@ function degerlendir(){
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const ios=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
-  const v=ios?'1.6.0':'1.5.2'; if(localStorage.getItem('pafta.yeni')===v)return;
+  const v=ios?'1.6.0':'1.6.2'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
-    const daire='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 12h7"/></svg>';
     if(ios){sheet('Pafta 1.6.0',`<div class="plusg"><div>${ico('konum')}<span>Konumum</span></div><div>${ico('olcu')}<span>Noktaya yön ve uzaklık</span></div></div>
       <p class="note">Pafta Plus'ta artık “Konumum” iPhone'da da var: konumun açtığın paftanın üzerinde görünür, seçtiğin noktaya yön ve uzaklık hesaplanır. Konumun hiçbir yere gönderilmez. Uygulamayı ücretsiz tutmak için ekranın altında küçük bir reklam gösterilir; Plus'ta reklam yoktur.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`); $('yeniGo').onclick=closeSheet; return;}
-    sheet('Pafta 1.5.2',`<div class="plusg"><div>${daire}<span>Daire ve yaylar</span></div><div>${ico('olcu')}<span>Daha güvenli kübaj</span></div><div>${ico('cikti')}<span>DXF'te köşe kotları</span></div><div>${ico('semt')}<span>Daha düzgün çizim</span></div></div>
-      <p class="note">Netcad dosyalarındaki daire ve yaylar (kapı açılışları, yuvarlatılmış köşeler) artık çiziliyor. Dolgulu taramalar ve yerel koordinatlı detay içeren dosyalar düzgün açılıyor. Kendini kesen sınırda uyarı çıkıyor; kotsuz noktalar hacme sorulmadan katılmıyor. Nokta dosyası açarken sütun sırasını seçebilirsin.</p>
+    sheet('Pafta 1.6.2',`<div class="plusg"><div>${ico('cikti')}<span>Plus fiyatları geliyor</span></div><div>${ico('olcu')}<span>Daha akıcı yakınlaştırma</span></div></div>
+      <p class="note">Pafta Plus fiyatları artık mağazadan düzgün geliyor; gelmezse nedeni yazıyor ve “Tekrar dene” çıkıyor. İki parmakla aynı anda kaydırıp yakınlaştırabilirsin. Çizim açılınca sağdaki nokta adları düğmelerin altında kalmıyor.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
     $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();
 
@@ -2297,16 +2298,21 @@ function plusFiyat(pr){if(!pr){pr={}; try{if(AB&&AB.plusPrices)pr=JSON.parse(AB.
   const ay=isFinite(+pr.ayS)&&+pr.ayS>0?+pr.ayS:fiyatSayi(pr.ay), yil=isFinite(+pr.yilS)&&+pr.yilS>0?+pr.yilS:fiyatSayi(pr.yil);
   let ind=''; if(pr.ay&&pr.yil&&ay>0&&yil>0&&yil<12*ay){const bedava=12-yil/ay, yuz=Math.round((1-yil/(12*ay))*100);
     const ayB=Math.floor(bedava+0.01); ind=ayB>=1?`${ayB} ay bedava`:`%${yuz} indirimli`;} // ay sayısı yukarı yuvarlanmaz
-  return {ay:pr.ay||'',yil:pr.yil||'',ind,hata:pr.hata||''};}
+  return {ay:pr.ay||'',yil:pr.yil||'',ind,aylik:ayaBol(pr.yil,yil),hata:pr.hata||''};}
+// Yıllık fiyatın aya düşen tutarı, mağazanın yazım biçimiyle ("₺799,99" → "₺66,67"); aşağı yuvarlanmaz
+function ayaBol(t,yil){const m=String(t||'').match(/\d(?:[\d.,]*\d)?/); if(!m||!(yil>0))return '';
+  const k=m[0].match(/([.,])(\d{1,2})$/), on=k?k[1]:'', kes=k?2:0, us=10**kes, v=Math.ceil(yil/12*us-1e-6)/us;
+  const grup=on===','?'.':on==='.'?',':(m[0].match(/[.,]/)||['.'])[0];
+  const [a,b]=v.toFixed(kes).split('.'); return t.replace(m[0],a.replace(/\B(?=(\d{3})+$)/g,grup)+(b?on+b:''));}
 function openPlus(why,ic){if(!ic)openPlus.bitti=false;
   const on=isPlus(), pr=plusFiyat(), yok=!pr.ay&&!pr.yil;
   if(!pr.yil&&pr.ay&&plusPlan==='yil')plusPlan='ay'; if(!pr.ay&&pr.yil&&plusPlan==='ay')plusPlan='yil';
   const bekle=openPlus.bitti?'Fiyat alınamadı':'Fiyat yükleniyor…';
   const head=on?'':why==='cikti'?`<p class="plusw">Bu ayki ${PLUS_FREE} ücretsiz çıktın bitti. Ayın başında yenilenir.</p>`:why?`<p class="plusw">Bu araç Pafta Plus'ta.</p>`:'';
-  sheet(on?'Pafta Plus ✦ etkin':'Pafta Plus ✦',`${head}
+  sheet(on?'Pafta Plus ✦ etkin':'Pafta Plus ✦',`${head}${on?'':'<p class="plusb">Sahada noktanı bul, sınırsız çıktı al.</p>'}
     <div class="plusg">${PLUS_LIST.map(([k,a])=>`<div>${ico(k)}<span>${a}</span>${on?'<i>✓</i>':''}</div>`).join('')}</div>
     ${on?`<p class="note" style="text-align:center">Aboneliğini ${IOS?'App Store':'Google Play'} hesabındaki abonelik ayarlarından yönetebilirsin.</p>`:`
-    <div class="plusp"><button data-plan="yil" aria-pressed="${plusPlan==='yil'}"><b>Yıllık</b><span>${pr.yil?esc(pr.yil):pr.ay?'Şu an yok':bekle}</span><small>${pr.ind?esc(pr.ind):'12 ay'}</small></button>
+    <div class="plusp"><button data-plan="yil" aria-pressed="${plusPlan==='yil'}"><b>Yıllık</b><span>${pr.yil?esc(pr.yil):pr.ay?'Şu an yok':bekle}</span><small>${pr.ind?esc(pr.ind):'12 ay'}</small>${pr.aylik?`<em>Ayda ${esc(pr.aylik)}</em>`:''}</button>
       <button data-plan="ay" aria-pressed="${plusPlan==='ay'}"><b>Aylık</b><span>${pr.ay?esc(pr.ay):pr.yil?'Şu an yok':bekle}</span><small>İstediğin an iptal</small></button></div>
     ${yok&&openPlus.bitti?`<p class="plusw">Mağaza fiyatlarına ulaşılamadı${pr.hata?` (${esc(pr.hata)})`:''}. Google Play'in güncel olduğundan ve bir Google hesabıyla giriş yapıldığından emin ol. <button class="linkb" id="plusTekrar">Tekrar dene</button></p>`:''}
     <button class="bigbtn" id="plusGo" style="width:100%">Plus'a geç</button>
