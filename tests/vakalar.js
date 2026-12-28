@@ -423,6 +423,20 @@ vaka('Alan dönüm olarak da yazılır: ölçüm, elle çizim ve hesap penceresi
   drw = kare(100, 50); showDraw(); const d = $('card').innerText; drw = []; openCalc('t', kare(35, 100), [], true); return { o, k, d, h: T.pencere() };
 }, r => { assert.match(r.o, /2000\.00 m²\s+Dönüm \(dekar\)\s+2,000/); assert.doesNotMatch(r.k, /Dönüm/); assert.match(r.d, /5000\.00 m²\s+Dönüm \(dekar\)\s+5,000/); assert.match(r.h, /3500\.00 m²\s+Dönüm \(dekar\)\s*3,500/); });
 
+vaka('GeoJSON açma: parsel dosyası ada/parsel adıyla, delikli ve çoklu alanlar, metre koordinatlı dosya; bozuk dosyada mesaj', async () => {
+  const bekle = ms => new Promise(f => setTimeout(f, ms)), ac = async (j, n) => { M = null; $('toast').textContent = ''; loadBytes(new TextEncoder().encode(typeof j === 'string' ? j : JSON.stringify(j)), n); for (let i = 0; i < 40 && !$('toast').textContent; i++) await bekle(25);
+    return { n: M && M.items.map(i => [i.kind, i.L.name, i.name || i.text, i.xy.length]), y: M && M.items[0] && M.items[0].xy[0], p: M && kmlDosyaSis(M.proj), t: $('toast').textContent }; };
+  const h = (x, y, d) => [[x, y], [x + d, y], [x + d, y + d], [x, y + d], [x, y]], F = (g, p) => ({ type: 'Feature', geometry: g, properties: p });
+  return [await ac({ type: 'FeatureCollection', features: [F({ type: 'Polygon', coordinates: [h(29.05, 40.98, .001), h(29.0502, 40.9802, .0002)] }, { ParselNo: '7', Ada: '115', Alan: '1.234,56', Nitelik: 'Tarla' })], crs: { type: 'name', properties: { name: 'EPSG:4326' } } }, 'parsel.geojson'),
+    await ac(F({ type: 'MultiPolygon', coordinates: [[h(32.8, 39.9, .001)], [h(32.81, 39.9, .001)]] }, { ada: 0, parsel: 12 }), 'a.json'),
+    await ac({ type: 'FeatureCollection', crs: { type: 'name', properties: { name: 'urn:ogc:def:crs:EPSG::5254' } }, features: [F({ type: 'Point', coordinates: [420000, 4539000, 12.5] }, { name: 'P.1' }), F({ type: 'LineString', coordinates: [[420000, 4539000], [420010, 4539000]] }, {})] }, 'm.geojson'),
+    await ac('{"type":"FeatureCollection","features":[]}', 'b.geojson'), await ac('{bozuk', 'c.geojson')];
+}, r => {
+  assert.deepEqual(r[0].n, [['Polygon', 'PARSEL', '', 4], ['Text', 'PARSEL', '115/7', 1], ['Polygon', 'PARSEL', '', 4]]); assert.deepEqual(r[0].p, { sis: 'itrf', dom: 30 }); assert.match(r[0].t, /DOM 30/);
+  assert.deepEqual(r[1].n.map(i => i[2]), ['', '12', '']); assert.deepEqual(r[1].p, { sis: 'itrf', dom: 33 }); assert.deepEqual(r[2].y, [420000, 4539000]); assert.deepEqual(r[2].p, { sis: 'itrf', dom: 30 }); assert.equal(r[2].n[0][2], 'P.1');
+  assert.match(r[3].t, /çizim bulunamadı/); assert.match(r[4].t, /bozuk/);
+});
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır
