@@ -2237,7 +2237,7 @@ function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun s
 function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
   /*android:start*/if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
     if(bytes.length>60e6){toast('Bu DWG çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
-    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(e&&e.eski?'DWG açmak için telefonundaki Android System WebView eski kalmış. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
+    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/memory/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':e&&e.eski?'DWG açmak için telefonundaki Android System WebView eski kalmış. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
   if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
   $('busy').hidden=false; const kml=!asil&&kmlMi(bytes,name), gj=!asil&&!kml&&geojsonMi(bytes,name), dxf=!!asil||(!kml&&!gj&&dxfMi(bytes,name));
   setTimeout(()=>{
