@@ -1,6 +1,6 @@
 # Pafta
 
-NCZ çizimlerini telefonda açmak, koordinat okumak, mesafe ve alan ölçmek ve noktaları NCN, GSI, Excel ya da CSV olarak dışa aktarmak için ücretsiz bir uygulama.
+NCZ çizimlerini telefonda açmak, koordinat okumak, mesafe ve alan ölçmek ve çizimi DXF, KML ve PDF, noktaları NCN, GSI, Excel ya da CSV olarak dışa aktarmak için ücretsiz bir uygulama.
 
 NCZ okuma kısmı (`ncz.js`), Erdinç Örsan ÜNAL'ın GPL lisanslı [Jeomatik NCZ Reader](https://github.com/erdincunal/Jeomatik-NCZ-Reader) projesindeki `ncz_pure.py` dosyasından JavaScript'e aktarılarak türetilmiştir (Copyright © 2026 Erdinç Örsan ÜNAL, GPL-2.0-or-later).
 

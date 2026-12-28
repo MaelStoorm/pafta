@@ -362,6 +362,43 @@ vaka('Plus ekranı: kilitli araca basınca o aracın kutusu, doğrudan açılın
   assert.deepEqual(r.etkin, ['', '', false]); assert.equal(r.liste.length, 8); assert.ok(r.liste.includes("PDF'te adın ya da firman")); assert.deepEqual(r.etkinListe, r.liste);
 });
 
+vaka('KML: koordinat dönüşümü bağımsız hesapla (PROJ) santimetre altında aynı; ED50 dönüşümü tersiyle tutar', () => {
+  const a = [['itrf', 30, 419990, 4539030], ['itrf', 45, 372000, 4262000], ['itrf6', 27, 668000, 4543000], ['ed3', 30, 419990, 4539030], ['ed6', 33, 485000, 4420000]].map(([s, d, y, x]) => kmlCoz(s, d)(y, x));
+  const e = wgsToEd50(39.5, 32.1); return { a, g: ed50ToWgs(e[0], e[1]), il: [ilYakin(40.98, 29.05)[0], ilYakin(39.92, 32.82)[0], ilYakin(38.45, 27.2)[0]] };
+}, r => {
+  const b = [[40.982182949, 29.049292599], [38.481817305, 43.533066712], [41.020897424, 28.998159869], [40.980564576, 29.048830019], [39.928378339, 32.824050261]];
+  b.forEach((q, i) => { yakin(r.a[i][0], q[0], 5e-8, 'enlem ' + i); yakin(r.a[i][1], q[1], 5e-8, 'boylam ' + i); });
+  yakin(r.g[0], 39.5, 1e-7); yakin(r.g[1], 32.1, 1e-7); assert.deepEqual(r.il, ['İstanbul', 'Ankara', 'İzmir']);
+});
+
+vaka('KML içeriği: katman klasörleri, nokta adı ve kotu, yazı, kapalı alan; gizli katman ve ülke dışı nesne yazılmaz', () => {
+  T.model([T.cizgi('BİNA', [[420000, 4539000], [420020, 4539000], [420020, 4539018]], true), T.cizgi('BİNA', [[420100, 4539000], [420120, 4539000]], false), T.nokta('NİRENGİ', 'P<1>', 419990, 4539030, 54.321), T.yazi('YAZI', 'ADA 101 & 5', 420090, 4539028, 3), T.cizgi('GİZLİ', [[420000, 4539000], [420001, 4539001]], false), T.cizgi('BLOK', [[1, 2], [3, 4]], false)]);
+  T.katman('GİZLİ', false); UP = [{ n: 'K1', y: 420005, x: 4539005, z: 12 }]; US = [{ pts: [{ y: 420000, x: 4539000 }, { y: 420010, x: 4539010 }, { y: 420000, x: 4539010 }], closed: true }]; syncUser();
+  const r = buildKML(true, 'itrf', 30), d = new DOMParser().parseFromString(r.kml, 'text/xml'), ad = e => (e.querySelector(':scope > name') || {}).textContent || '';
+  const p = [...d.querySelectorAll('Placemark')].find(e => ad(e) === 'P<1>'), h = [...d.querySelectorAll('LineString coordinates')][0].textContent.split(' ');
+  return { hata: d.querySelectorAll('parsererror').length, klasor: [...d.querySelectorAll('Folder')].map(ad), nokta: p.querySelector('coordinates').textContent, not: p.querySelector('description').textContent, yazi: [...d.querySelectorAll('Placemark')].some(e => ad(e) === 'ADA 101 & 5'), kapali: h.length === 4 && h[0] === h[3],
+    stil: [...d.querySelectorAll('styleUrl')].every(e => d.getElementById(e.textContent.slice(1))), atla: r.atla, tum: buildKML(false, 'itrf', 30).kml.includes('GİZLİ'), renk: [kmlRenk('#123456'), kmlRenk('rgb(255,0,16)')] };
+}, r => {
+  assert.equal(r.hata, 0); assert.deepEqual(r.klasor, ['BİNA', 'NİRENGİ', 'YAZI', 'Girilen noktalar', 'Çizimlerim']); assert.match(r.nokta, /^29\.04929\d+,40\.98218\d+,54\.321$/); assert.match(r.not, /Y 419990\.000, X 4539030\.000, Z 54\.321/);
+  assert.ok(r.yazi && r.kapali && r.stil && r.tum); assert.equal(r.atla, 1); assert.deepEqual(r.renk, ['563412', '1000ff']);
+});
+
+vaka('KML penceresi: il seçilmeden çıktı yok, seçim hatırlanır, hak bir kez düşer; yerel koordinatta açıklama çıkar; dilim ön eki ve dosya projeksiyonu tanınır', async () => {
+  const r = {}, kay = []; saveBytes = (n, b, m) => { kay.push([n, m, new TextDecoder().decode(b).slice(0, 5)]); ciktiDus(); };
+  const iller = () => [...$('shBody').querySelectorAll('[data-k=dom] button')].map(b => b.innerText.replace(/\s+/g, ' ')), bekle = ms => new Promise(f => setTimeout(f, ms));
+  T.model([T.cizgi('A', [[420000, 4539000], [420020, 4539018]], false)]); openExport(); $('shBody').querySelector('[data-f="kml"]').click(); r.once = [$('kmGo').disabled, iller()];
+  [...$('shBody').querySelectorAll('[data-k=dom] button')].find(b => /DOM 30/.test(b.textContent)).click(); r.sonra = [$('kmGo').disabled, $('kmNot').textContent]; $('kmGo').click(); await bekle(120); r.kay = kay.slice(); r.kalan = ciktiKalan();
+  openKML(true); r.hatirla = $('shBody').querySelector('[data-k=dom] [aria-pressed=true]').dataset.v; [...$('shBody').querySelectorAll('[data-k=sis] button')].find(b => b.dataset.v === 'itrf6').click(); r.alti = [$('kmGo').disabled, iller().length];
+  T.model([T.cizgi('A', [[100, 200], [150, 260]], false)]); openKML(true); r.yerel = T.pencere();
+  T.model([T.cizgi('A', [[10420000, 4539000], [10420020, 4539018]], false)]); kmlOpt = { sis: 'itrf', dom: null }; openKML(true); r.onek = $('kmNot').textContent;
+  r.dosya = ['ITRF / 3 / Zone 11', 'ED50 / 6 / Zone 36', 'ED50-HGK / 3 / Zone 33', 'Undefined / Undefined / Zone 39'].map(kmlDosyaSis); return r;
+}, r => {
+  assert.equal(r.once[0], true); assert.ok(r.once[1].includes('İstanbul DOM 30')); assert.equal(r.sonra[0], false); assert.match(r.sonra[1], /İstanbul yakını/);
+  assert.deepEqual(r.kay, [['test.kml', 'application/vnd.google-earth.kml+xml', '<?xml']]); assert.equal(r.kalan, 2); assert.equal(r.hatirla, '30'); assert.deepEqual(r.alti, [true, 4]);
+  assert.match(r.yerel, /yerel ya da mevzi/); assert.match(r.onek, /İstanbul yakını/);
+  assert.deepEqual(r.dosya, [{ sis: 'itrf', dom: 33 }, { sis: 'ed6', dom: 33 }, { sis: 'ed3', dom: 33 }, null]);
+});
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

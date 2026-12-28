@@ -110,6 +110,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .fmt button span{font-weight:500;font-size:12.5px;color:var(--muted)}
 .pdfo{display:grid;gap:6px;margin:6px 0 4px}.pdfo>b{font-size:14px;margin-top:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 10px;font-weight:700;font-size:14px;color:var(--ink)}
+.seg.iki{display:grid;grid-template-columns:1fr 1fr}.seg.dort{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.seg.dort button{padding:8px 4px}.fmt .tam{grid-column:1/-1}.bigbtn:disabled{opacity:.45}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .onz{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin:6px 0 8px}.onz th{color:var(--muted);font-weight:600;text-align:left;padding:3px 6px 3px 0}.onz td{padding:3px 6px 3px 0;border-top:1px solid var(--line);white-space:nowrap}
 .chk{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:15px}
@@ -1211,7 +1212,7 @@ function buildModel(r,fileName){
   // hassasiyet için orijini çizimin köşesine taşı
   const kb=asilKutu(items)||[minX,minY,maxX,maxY]; [minX,minY,maxX,maxY]=kb; const ox=minX,oy=minY;
   const layers=[...lyrMap.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
-  const m={file:fileName,items,layers,ox,oy,box:[minX,minY,maxX,maxY],version:r.version_name||'',unsupported:r.unsupported_geometry_types||{},yay:yaySay.yay,egriAtla:yaySay.atla,bayrak:r.bayrak_uyumsuz||0};
+  const m={file:fileName,items,layers,ox,oy,box:[minX,minY,maxX,maxY],version:r.version_name||'',unsupported:r.unsupported_geometry_types||{},yay:yaySay.yay,egriAtla:yaySay.atla,bayrak:r.bayrak_uyumsuz||0,proj:r.projection_text||''};
   buildPaths(m); return m;
 }
 // Daire ve yay: merkez + yarıçaptan çizgi parçalarına bölünür; aslı (merkez, yarıçap, açılar) DXF için saklanır.
@@ -1491,7 +1492,8 @@ function openExport(){
       <button data-f="dxf"><b>DXF</b><span>Çizim, noktalar, şev çizgileri</span></button>
       <button data-f="xlsx"><b>Excel</b><span>Nokta, Y, X, Z sütunları</span></button>
       <button data-f="csv"><b>CSV</b><span>Excel'de ayrı hücreler</span></button>
-      <button data-f="pdf"><b>PDF</b><span>Çizimin çıktısı (A4 / A3, ölçekli)</span></button>
+      <button data-f="kml"><b>KML</b><span>Google Earth'te uydu üstünde</span></button>
+      <button data-f="pdf" class="tam"><b>PDF</b><span>Çizimin çıktısı (A4 / A3, ölçekli)</span></button>
     </div>`);
   if($('xPlus'))$('xPlus').onclick=()=>openPlus();
   if($('xMod'))$('xMod').onclick=e=>{const b=e.target.closest('button[data-m]'); if(!b)return; paylasMod=b.dataset.m==='1'; $('xMod').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
@@ -1500,6 +1502,7 @@ function openExport(){
 function ciktiAl(f,vis,gsiOnay){
     const base=(M.file||'pafta').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
     if(f==='pdf'){openPDF(vis);return;}
+    if(f==='kml'){openKML(vis);return;}
     if(f!=='dxf'&&!exportPoints(vis).length){toast('Aktarılacak nokta yok.');return;}
     if(f==='gsi'&&!gsiOnay){const k=gsiKontrol(exportPoints(vis)); if(k.cak.length||k.kes.length){
       const li=a=>a.slice(0,8).map(t=>`<li>${t}</li>`).join('')+(a.length>8?`<li>… ${a.length-8} tane daha</li>`:'');
@@ -1516,6 +1519,93 @@ function ciktiAl(f,vis,gsiOnay){
     if(f==='csv')saveText(base+'.csv','﻿'+buildCSV(pts).join('\r\n')+'\r\n');
     if(f==='xlsx')saveBytes(base+'.xlsx',buildXLSX(pts),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
+/* ---------- KML çıktısı (Google Earth) ----------
+   Çizim, seçilen koordinat sisteminden enlem/boylama (WGS84) çevrilir. DOM dosyadan her zaman bilinemediği için
+   her dilimin çizimi hangi ilin yakınına düşürdüğü yazılır; kullanıcı ili seçer. */
+const IL='Adana,37,35.32;Adıyaman,37.76,38.28;Afyonkarahisar,38.76,30.54;Ağrı,39.72,43.05;Aksaray,38.37,34.03;Amasya,40.65,35.83;Ankara,39.93,32.86;Antalya,36.89,30.71;Ardahan,41.11,42.7;Artvin,41.18,41.82;Aydın,37.85,27.85;Balıkesir,39.65,27.89;Bartın,41.64,32.34;Batman,37.88,41.13;Bayburt,40.26,40.22;Bilecik,40.14,29.98;Bingöl,38.88,40.5;Bitlis,38.4,42.11;Bolu,40.74,31.61;Burdur,37.72,30.29;Bursa,40.18,29.06;Çanakkale,40.15,26.41;Çankırı,40.6,33.62;Çorum,40.55,34.95;Denizli,37.78,29.09;Diyarbakır,37.91,40.24;Düzce,40.84,31.16;Edirne,41.68,26.56;Elazığ,38.68,39.22;Erzincan,39.75,39.49;Erzurum,39.9,41.27;Eskişehir,39.78,30.52;Gaziantep,37.07,37.38;Giresun,40.91,38.39;Gümüşhane,40.46,39.48;Hakkari,37.58,43.74;Hatay,36.2,36.16;Iğdır,39.92,44.04;Isparta,37.76,30.56;İstanbul,41.01,28.98;İzmir,38.42,27.14;Kahramanmaraş,37.58,36.93;Karabük,41.2,32.62;Karaman,37.18,33.22;Kars,40.6,43.1;Kastamonu,41.38,33.78;Kayseri,38.73,35.48;Kırıkkale,39.85,33.51;Kırklareli,41.74,27.22;Kırşehir,39.15,34.17;Kilis,36.72,37.12;Kocaeli,40.77,29.94;Konya,37.87,32.48;Kütahya,39.42,29.98;Malatya,38.35,38.31;Manisa,38.61,27.43;Mardin,37.31,40.74;Mersin,36.8,34.63;Muğla,37.22,28.36;Muş,38.73,41.49;Nevşehir,38.62,34.71;Niğde,37.97,34.68;Ordu,40.98,37.88;Osmaniye,37.07,36.25;Rize,41.02,40.52;Sakarya,40.78,30.4;Samsun,41.29,36.33;Siirt,37.93,41.94;Sinop,42.03,35.15;Sivas,39.75,37.02;Şanlıurfa,37.16,38.79;Şırnak,37.52,42.46;Tekirdağ,40.98,27.51;Tokat,40.31,36.55;Trabzon,41,39.72;Tunceli,39.11,39.55;Uşak,38.68,29.41;Van,38.49,43.38;Yalova,40.65,29.28;Yozgat,39.82,34.81;Zonguldak,41.46,31.8'
+  .split(';').map(t=>{const [a,b,c]=t.split(','); return [a,+b,+c];});
+function ilYakin(lat,lon){let e=null,m=Infinity; for(const [a,b,c] of IL){const d=Math.hypot((lat-b)*111,(lon-c)*111*Math.cos(lat*Math.PI/180)); if(d<m){m=d;e=a;}} return [e,m];} // [il, km]
+function tmGeri(Y,X,lon0,el,k0){ // Snyder, enine Merkatör tersi: [enlem, boylam]
+  const [a,f]=ELL[el], e2=f*(2-f), ep2=e2/(1-e2), r=Math.PI/180, mu=X/k0/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)), e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  const p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+  const s2=Math.sin(p)**2, C=ep2*Math.cos(p)**2, T=Math.tan(p)**2, N=a/Math.sqrt(1-e2*s2), R=a*(1-e2)/(1-e2*s2)**1.5, D=(Y-500000)/(N*k0);
+  const la=p-(N*Math.tan(p)/R)*(D*D/2-(5+3*T+10*C-4*C*C-9*ep2)*D**4/24+(61+90*T+298*C+45*T*T-252*ep2-3*C*C)*D**6/720);
+  const lo=(D-(1+2*T+C)*D**3/6+(5-2*C+28*T-3*C*C+8*ep2+24*T*T)*D**5/120)/Math.cos(p);
+  return [la/r,lon0+lo/r];}
+function ed50ToWgs(lat,lon){ // wgsToEd50'nin tersi (aynı 3 parametre)
+  const r=Math.PI/180, [a,f]=ELL.intl, e2=f*(2-f), p=lat*r, l=lon*r, N=a/Math.sqrt(1-e2*Math.sin(p)**2);
+  const X=N*Math.cos(p)*Math.cos(l)-87, Y=N*Math.cos(p)*Math.sin(l)-98, Z=N*(1-e2)*Math.sin(p)-121;
+  const a2=6378137, f2=1/298.257223563, e22=f2*(2-f2), q=Math.hypot(X,Y); let pp=Math.atan2(Z,q*(1-e22));
+  for(let i=0;i<6;i++){const n=a2/Math.sqrt(1-e22*Math.sin(pp)**2); pp=Math.atan2(Z+e22*n*Math.sin(pp),q);}
+  return [pp/r,Math.atan2(Y,X)/r];}
+const KML_SIS={itrf:['ITRF96 3°','grs80',1,3],itrf6:['ITRF96 6° UTM','grs80',0.9996,6],ed3:['ED50 3°','intl',1,3],ed6:['ED50 6° UTM','intl',0.9996,6]};
+const KML_DOM={3:[27,30,33,36,39,42,45],6:[27,33,39,45]};
+function kmlCoz(sis,dom){const [,el,k0]=KML_SIS[sis]; return (y,x)=>{const g=tmGeri(y,x,dom,el,k0); return el==='intl'?ed50ToWgs(g[0],g[1]):g;};} // (Y,X) → [enlem, boylam]
+// Y değerinin başındaki dilim numarası (ör. 10 415 000 → DOM 30, 35 415 000 → 6° DOM 27)
+function kmlOnek(y){const d=Math.floor(y/1e6); return d>=9&&d<=15?[d*1e6,3,d*3]:d>=35&&d<=38?[d*1e6,6,d*6-183]:[0,0,null];}
+// Dosyanın kendi projeksiyon kaydı ("ITRF / 3 / Zone 10"); çoğu dosyada boştur
+function kmlDosyaSis(t){const m=/^(WGS-84|ITRF|ED50)[^/]* \/ ([36]) \/ Zone (\d+)/.exec(t||''); if(!m)return null; const g=+m[2], z=+m[3], ed=m[1]==='ED50';
+  const dom=KML_DOM[g].includes(z)?z:g===3&&z>=9&&z<=15?z*3:g===6&&z>=35&&z<=38?z*6-183:null; return {sis:g===3?(ed?'ed3':'itrf'):(ed?'ed6':'itrf6'),dom};}
+const kmlMerkez=()=>{const y=(M.box[0]+M.box[2])/2, x=(M.box[1]+M.box[3])/2, o=kmlOnek(y); return {y:y-o[0],x,onek:o[0],grup:o[1],dom:o[2]};};
+function kmlRenk(c){ // "#rrggbb" ya da "rgb(r,g,b)" → KML sırası: mavi, yeşil, kırmızı
+  const h=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c||''), r=/^rgb\((\d+),(\d+),(\d+)\)/.exec(c||'');
+  return h?(h[3]+h[2]+h[1]).toLowerCase():r?[3,2,1].map(i=>(+r[i]).toString(16).padStart(2,'0')).join(''):'ffffff';}
+function buildKML(onlyVisible,sis,dom){
+  const coz=kmlCoz(sis,dom), onek=kmlMerkez().onek, x=t=>esc(String(t).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,' ').trim()), out=[], renk=new Set(); let atla=0;
+  const k=(q,z)=>{const [la,lo]=coz(q[0]-onek,q[1]); return lo.toFixed(8)+','+la.toFixed(8)+(z?','+(+z).toFixed(3):'');};
+  const icinde=P=>P.every(q=>ulkeKoor([q[0]-onek,q[1]]));
+  const hat=(P,cl,zs,dolu)=>{const c=P.map((q,i)=>k(q,zs&&zs[i])); if(cl&&c[0]!==c[c.length-1])c.push(c[0]); const t=`<coordinates>${c.join(' ')}</coordinates>`;
+    return dolu?`<Polygon><outerBoundaryIs><LinearRing>${t}</LinearRing></outerBoundaryIs></Polygon>`:`<LineString><tessellate>1</tessellate>${t}</LineString>`;};
+  const yer=(ad,not,st,ic)=>`<Placemark>${ad?`<name>${x(ad)}</name>`:''}${not?`<description>${x(not)}</description>`:''}<styleUrl>#${st}</styleUrl>${ic}</Placemark>`;
+  const nokta=(ad,q,z,c)=>{const r=kmlRenk(c); renk.add(r); return yer(ad,`Y ${q[0].toFixed(3)}, X ${q[1].toFixed(3)}${z?`, Z ${(+z).toFixed(3)}`:''}`,'n'+r,`<Point><coordinates>${k(q,z)}</coordinates></Point>`);};
+  const yazi=(t,q,c)=>{const r=kmlRenk(c); renk.add(r); return yer(t,'','y'+r,`<Point><coordinates>${k(q)}</coordinates></Point>`);};
+  const klasor=(ad,ic)=>{if(ic.length)out.push(`<Folder><name>${x(ad)}</name>${ic.join('\n')}</Folder>`);};
+  M.layers.forEach(L=>{if(L.user||(onlyVisible&&!L.visible))return; const ic=[], hatlar=new Map();
+    M.items.forEach(it=>{if(it.L!==L||it.user)return; if(!it.xy.length||!icinde(it.xy)){atla++;return;}
+      if(it.kind==='Text'){if(it.text)ic.push(yazi(it.text,it.xy[0],it.color));return;}
+      if(it.xy.length===1){if(it.kind==='Point'||it.kind==='Symbol')ic.push(nokta(it.name||'',it.xy[0],it.z,it.color));return;}
+      const dolu=it.fill&&it.xy.length>2, r=kmlRenk(it.color), key=r+(dolu?'f':''); renk.add(r); if(!hatlar.has(key))hatlar.set(key,[]); hatlar.get(key).push(hat(it.xy,it.closed||dolu,it.zs,dolu));});
+    // aynı renkteki çizgiler tek nesnede toplanır: büyük çizimlerde Google Earth ağırlaşmaz
+    hatlar.forEach((a,key)=>{for(let i=0;i<a.length;i+=1000){const p=a.slice(i,i+1000); ic.push(yer('','','c'+key.slice(0,6),p.length>1?`<MultiGeometry>${p.join('')}</MultiGeometry>`:p[0]));}});
+    klasor(L.name,ic);});
+  if(UL.visible||!onlyVisible){
+    klasor('Girilen noktalar',UP.filter(p=>icinde([[p.y,p.x]])||(atla++,false)).map(p=>nokta(p.n,[p.y,p.x],p.z,TAGC[p.t]||UL.color)));
+    klasor('Çizimlerim',US.filter(s=>s.pts.length>1&&(icinde(s.pts.map(p=>[p.y,p.x]))||(atla++,false))).map(s=>{const r=kmlRenk(TAGC[s.sev]||UL.color); renk.add(r); return yer(s.sev?TAGN[s.sev]:'','','c'+r,hat(s.pts.map(p=>[p.y,p.x]),s.closed,s.pts.map(p=>p.z)));}));
+    klasor('Yazılarım',UT.filter(t=>icinde([[t.y,t.x]])||(atla++,false)).map(t=>yazi(t.t,[t.y,t.x],UL.color)));}
+  const st=[...renk].map(r=>`<Style id="c${r}"><LineStyle><color>ff${r}</color><width>2</width></LineStyle><PolyStyle><color>66${r}</color></PolyStyle></Style>
+<Style id="n${r}"><IconStyle><color>ff${r}</color><scale>0.5</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><color>ff${r}</color><scale>0.8</scale></LabelStyle></Style>
+<Style id="y${r}"><IconStyle><scale>0</scale></IconStyle><LabelStyle><color>ff${r}</color><scale>0.8</scale></LabelStyle></Style>`).join('\n');
+  return {bos:!out.length,atla,kml:`<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x((M.file||'Pafta').replace(/\.[^.]+$/,''))}</name><open>1</open>
+${st}
+${out.join('\n')}
+</Document></kml>
+`};
+}
+let kmlOpt={sis:'itrf',dom:null}; try{const o=JSON.parse(localStorage.getItem('pafta.kml')||'null'); if(o&&KML_SIS[o.sis])kmlOpt=o;}catch(e){}
+function openKML(vis,secim){
+  const m=kmlMerkez();
+  if(!ulkeKoor([m.y,m.x])){sheet('KML çıktısı',`<p class="note" style="margin-top:0">Bu çizim ülke koordinatlarında değil (yerel ya da mevzi koordinatla çizilmiş), bu yüzden yeryüzündeki yeri bilinmiyor ve KML'ye çevrilemiyor.</p>
+    <p class="note">Aynı çizimin ITRF96 ya da ED50 koordinatlı hâlini açarsan KML alabilirsin. DXF ve PDF bu çizimle de çalışır.</p><button class="bigbtn" id="kmGeri" style="width:100%">Tamam</button>`); $('kmGeri').onclick=()=>openExport(); return;}
+  const dos=kmlDosyaSis(M.proj);
+  if(!secim){secim={sis:dos?dos.sis:m.grup===6?(kmlOpt.sis==='ed6'?'ed6':'itrf6'):m.grup===3&&KML_SIS[kmlOpt.sis][3]!==3?'itrf':kmlOpt.sis}; secim.dom=(dos&&dos.dom)||m.dom||(KML_SIS[secim.sis][3]===KML_SIS[kmlOpt.sis][3]?kmlOpt.dom:null);}
+  const g=KML_SIS[secim.sis][3]; if(!KML_DOM[g].includes(secim.dom))secim.dom=null;
+  const yerler=KML_DOM[g].map(d=>{const [la,lo]=kmlCoz(secim.sis,d)(m.y,m.x), [il,km]=ilYakin(la,lo); return {d,la,lo,il,km};}), s=yerler.find(v=>v.d===secim.dom);
+  const gor=yerler.filter(v=>v.km<130||v.d===secim.dom);
+  sheet('KML çıktısı',`<p class="note" style="margin-top:0">Çizim, Google Earth'te uydu görüntüsünün üstünde açılır.</p>
+    <div class="pdfo"><b>Koordinat sistemi</b><div class="seg iki" data-k="sis">${Object.entries(KML_SIS).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${secim.sis===k}">${v[0]}</button>`).join('')}</div>
+    <b>Çizim hangi ilin yakınında?</b><div class="seg dort" data-k="dom">${gor.map(v=>`<button type="button" data-v="${v.d}" aria-pressed="${secim.dom===v.d}">${v.il}<small style="display:block;font-weight:500;opacity:.75">DOM ${v.d}</small></button>`).join('')}</div></div>
+    <p class="note" id="kmNot">${s?`Çizimin ortası: ${s.la.toFixed(5)}° K, ${s.lo.toFixed(5)}° D (${s.il} yakını).`:'İli seçmeden KML hazırlanmaz; yanlış dilim çizimi yüzlerce kilometre kaydırır.'}</p>
+    <p class="note">Çoğu güncel çizim ITRF96 3°'dir. ED50 dönüşümü yaklaşıktır, uydu görüntüsünün kendisi de birkaç metre kayık olabilir: KML yer göstermek içindir, ölçü için değil.</p>
+    ${isPlus()?'':`<p class="note">Bu ay kalan ücretsiz çıktı: ${ciktiKalan()}/${PLUS_FREE}</p>`}
+    <button class="bigbtn" id="kmGo" style="width:100%"${s?'':' disabled'}>KML oluştur</button>`);
+  $('shBody').querySelectorAll('.seg').forEach(q=>q.onclick=e=>{const b=e.target.closest('button'); if(!b)return; openKML(vis,q.dataset.k==='sis'?{sis:b.dataset.v,dom:secim.dom}:{sis:secim.sis,dom:+b.dataset.v});});
+  $('kmGo').onclick=()=>{if(!s||!ciktiIzin())return; $('kmGo').disabled=true; $('kmGo').textContent='Hazırlanıyor…'; kmlOpt=secim; try{localStorage.setItem('pafta.kml',JSON.stringify(secim));}catch(e){}
+    setTimeout(()=>{try{const r=buildKML(vis,secim.sis,secim.dom); if(r.bos){ciktiBekle=false; toast('Aktarılacak çizim yok.');}
+      else{saveBytes((M.file||'pafta').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')+'.kml',new TextEncoder().encode(r.kml),'application/vnd.google-earth.kml+xml'); closeSheet(); if(r.atla)toast(`Ülke koordinatı dışındaki ${r.atla} nesne KML'ye yazılmadı.`);}}
+      catch(e){ciktiBekle=false; toast('KML oluşturulamadı');} const b=$('kmGo'); if(b){b.disabled=false; b.textContent='KML oluştur';}},30);};
+}
+
 /* ---------- PDF çıktısı ---------- */
 // Çizim beyaz kâğıda göre renklerle yüksek çözünürlükte çizilir, JPEG olarak tek sayfalık PDF'e konur.
 const PAPER={A4:[297,210],A3:[420,297]};
@@ -2128,14 +2218,12 @@ function degerlendir(){
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const ios=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
-  const v='1.7.0'; if(localStorage.getItem('pafta.yeni')===v)return;
+  const v='1.8.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
-    if(ios){sheet('Pafta 1.7.0',`<div class="plusg"><div>${ico('cikti')}<span>DXF çizimleri açılıyor</span></div><div>${ico('olcu')}<span>Yan ekranda bütün düğmeler</span></div></div>
-      <p class="note">AutoCAD ve Netcad'den kaydedilen DXF çizimlerini artık doğrudan açabilirsin: katmanlar, renkler, bloklar, yazılar ve Netcad nokta adlarıyla. Telefon yan çevrilince düğmeler kaybolmuyor.</p>
-      <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`); $('yeniGo').onclick=closeSheet; return;}
-    sheet('Pafta 1.7.0',`<div class="plusg"><div>${ico('cikti')}<span>DXF çizimleri açılıyor</span></div><div>${ico('olcu')}<span>Yan ekranda bütün düğmeler</span></div></div>
-      <p class="note">AutoCAD ve Netcad'den kaydedilen DXF çizimlerini artık doğrudan açabilirsin: katmanlar, renkler, bloklar, yazılar ve Netcad nokta adlarıyla. Telefon yan çevrilince düğmeler kaybolmuyor. Pafta Plus fiyatları da artık mağazadan düzgün geliyor.</p>
+    const kml="Çizimini KML olarak kaydedip Google Earth'te uydu görüntüsünün üstünde açabilirsin: Dışa aktar, KML, sonra çizimin hangi ilin yakınında olduğunu seç.";
+    sheet('Pafta 1.8.0',`<div class="plusg"><div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ios?ico('yazi')+'<span>DXF çizimleri açılıyor</span>':ico('konum')+'<span>Çizim uydu görüntüsünde</span>'}</div>${ios?`<div>${ico('konum')}<span>Konumum ve aplikasyon</span></div><div>${ico('olcu')}<span>Yan ekranda bütün düğmeler</span></div>`:''}</div>
+      <p class="note">${kml}${ios?" AutoCAD ve Netcad'den kaydedilen DXF çizimlerini de artık doğrudan açabilirsin.":''}</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
     $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();
 

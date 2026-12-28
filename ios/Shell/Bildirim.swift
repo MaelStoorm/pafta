@@ -67,9 +67,9 @@ enum Bildirim {
         guard d.bool(forKey: kYenilik) else { return }
         d.set(false, forKey: kYenilik)
         let c = UNMutableNotificationContent()
-        c.title = tr ? "Yeni: DXF çizimleri de açılıyor!" : "New: open DXF drawings!"
-        c.body = tr ? "Aç'a dokun, DXF dosyanı seç: katmanlar, bloklar ve yazılarla açılır."
-                    : "Tap Open and pick a DXF file: layers, blocks and texts are shown."
+        c.title = tr ? "Yeni: çizimini Google Earth'te gör!" : "New: see your drawing in Google Earth!"
+        c.body = tr ? "KML çıktısı geldi. DXF çizimleri de artık açılıyor."
+                    : "KML export is here. DXF drawings open too."
         c.sound = .default
         let tetik = UNCalendarNotificationTrigger(dateMatching: gunduz(Date().addingTimeInterval(3600)), repeats: false)
         merkez.add(UNNotificationRequest(identifier: yenilikId, content: c, trigger: tetik))
