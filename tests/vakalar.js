@@ -417,6 +417,12 @@ vaka('KML açma: Pafta KML\'si geri açılınca koordinat, ad, kot, renk ve kapa
   assert.deepEqual(r.g.map(i => [i[0], i[1], i[2], i[5]]), [['Polygon', 'Arazi', '', 'rgb(255,255,0)'], ['Text', 'Arazi', 'Tarla', 'rgb(255,255,0)']]); assert.equal(r.g[0][3].length, 3); assert.match(r.bos, /çizim bulunamadı/);
 });
 
+vaka('Alan dönüm olarak da yazılır: ölçüm, elle çizim ve hesap penceresi; küçük alanda yazılmaz', async () => {
+  bosAlan(); const kare = (a, b) => [[0, 0], [a, 0], [a, b], [0, b]].map(([y, x]) => ({ n: '', y: 500000 + y, x: 4500000 + x, z: null }));
+  meas = kare(50, 40).map(p => ({ x: p.y, y: p.x })); showMeasure(); const o = $('card').innerText; meas = kare(5, 4).map(p => ({ x: p.y, y: p.x })); showMeasure(); const k = $('card').innerText; meas = [];
+  drw = kare(100, 50); showDraw(); const d = $('card').innerText; drw = []; openCalc('t', kare(35, 100), [], true); return { o, k, d, h: T.pencere() };
+}, r => { assert.match(r.o, /2000\.00 m²\s+Dönüm \(dekar\)\s+2,000/); assert.doesNotMatch(r.k, /Dönüm/); assert.match(r.d, /5000\.00 m²\s+Dönüm \(dekar\)\s+5,000/); assert.match(r.h, /3500\.00 m²\s+Dönüm \(dekar\)\s*3,500/); });
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

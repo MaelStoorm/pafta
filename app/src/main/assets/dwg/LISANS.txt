@@ -1,5 +1,7 @@
 Bu klasördeki libredwg-web.js ve libredwg-web.wasm dosyaları GNU LibreDWG kütüphanesinin tarayıcı derlemesidir
-(@mlightcad/libredwg-web 0.10.2). okuyucu.js bu kütüphaneyi çağıran küçük bir çeviricidir.
+(@mlightcad/libredwg-web 0.10.2). libredwg-web.js, eski Android sürümlerinde de çalışsın diye
+esbuild ile daha eski bir JavaScript sürümüne çevrildi (28.12.2026); wasm dosyası değiştirilmedi.
+okuyucu.js bu kütüphaneyi çağıran küçük bir çeviricidir.
 
 Lisans: GNU Genel Kamu Lisansı (GNU GPL), sürüm 3 veya sonrası.
 Lisans metni: COPYING.txt (bu klasörde)

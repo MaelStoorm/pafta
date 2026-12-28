@@ -1042,6 +1042,8 @@ let dpr=Math.max(1,window.devicePixelRatio||1);
 /* ---------- yardımcılar ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f3=v=>v.toFixed(3);
+const donum=a=>(a/1000).toFixed(3).replace('.',','); // 1 dönüm (dekar) = 1000 m²
+const dnSat=a=>a>=100?`<div class="row"><span class="k">Dönüm (dekar)</span><span class="v">${donum(a)}</span></div>`:'', dnYaz=a=>a>=100?' ('+donum(a)+' dönüm)':'';
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200);}
 function argbToCss(a){
   if(a==null)return '#e8e8e8';
@@ -1184,8 +1186,8 @@ let DWG_YAZI='', DWG_LISANS='';
 /*android:start*/const dwgMi=b=>b.length>6&&b[0]===65&&b[1]===67&&(b[2]===49||b[2]===50)&&b[3]>=48&&b[3]<=57; // "AC10.."
 const DWG_ACAR=()=>!IOS&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined';
 function dwgCevir(bytes){return new Promise((tamam,hata)=>{let w; try{w=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});}catch(e){hata(e);return;}
-  w.onmessage=e=>{w.terminate(); if(e.data&&e.data.dxf)tamam(new Uint8Array(e.data.dxf)); else hata(new Error((e.data||{}).hata||'okunamadı'));};
-  w.onerror=e=>{w.terminate(); hata(new Error(e.message||'okuyucu başlatılamadı'));};
+  w.onmessage=e=>{w.terminate(); if(e.data&&e.data.dxf)tamam(new Uint8Array(e.data.dxf)); else hata(Object.assign(new Error((e.data||{}).hata||'okunamadı'),{eski:!!(e.data||{}).eski}));};
+  w.onerror=e=>{w.terminate(); hata(Object.assign(new Error(e.message||'okuyucu başlatılamadı'),{eski:true}));};
   const k=bytes.slice().buffer; w.postMessage(k,[k]);});}/*android:end*/
 function inflate(s){ // sıkıştırılmış ZIP içeriği (RFC 1951)
   let p=0,b=0,n=0,o=new Uint8Array(Math.max(1024,s.length*5)),u=0;
@@ -1507,7 +1509,7 @@ function showMeasure(){
   c.innerHTML=`<div class="title">Ölçüm <span class="tag">${meas.length} nokta</span></div>
     ${meas.length<2?'<div class="row"><span class="k">Bir sonraki noktaya dokun</span></div>':''}
     ${meas.length>1?`<div class="row"><span class="k">Son parça</span><span class="v">${f3(last)} m</span></div><div class="row"><span class="k">Toplam uzunluk</span><span class="v">${f3(tot)} m</span></div>`:''}
-    ${meas.length>2?`<div class="row"><span class="k">Alan</span><span class="v">${mx?'kenarlar kesişiyor':area.toFixed(2)+' m²'}</span></div><div class="row"><span class="k">Çevre (kapalı)</span><span class="v">${f3(per)} m</span></div>`:''}
+    ${meas.length>2?`<div class="row"><span class="k">Alan</span><span class="v">${mx?'kenarlar kesişiyor':area.toFixed(2)+' m²'}</span></div>${mx?'':dnSat(area)}<div class="row"><span class="k">Çevre (kapalı)</span><span class="v">${f3(per)} m</span></div>`:''}
     <div class="acts"><button id="mUndo">Geri al</button><button id="mClear">Temizle</button>${meas.length>2?'<button id="mVol">Hacim</button>':''}${meas.length>1?'<button id="mCopy" class="pri">Kopyala</button>':''}</div>`;
   c.hidden=false;
   $('mUndo').onclick=()=>{meas.pop(); draw(); meas.length?showMeasure():(c.hidden=true);};
@@ -1515,7 +1517,7 @@ function showMeasure(){
   if($('mVol'))$('mVol').onclick=()=>{
     const poly=meas.map(p=>{const pt=p.snapped&&p.kind==='end'?nearestPoint(p):null; return {n:pt&&pt.name?pt.name.trim():'',y:p.x,x:p.y,z:kotOf(pt)};});
     openCalc('Ölçülen alan',poly,zpFor(poly),true);};
-  if($('mCopy'))$('mCopy').onclick=()=>copyText(`Uzunluk: ${f3(tot)} m`+(meas.length>2?`\nAlan: ${mx?'kenarlar kesişiyor':area.toFixed(2)+' m²'}\nÇevre: ${f3(per)} m`:''));
+  if($('mCopy'))$('mCopy').onclick=()=>copyText(`Uzunluk: ${f3(tot)} m`+(meas.length>2?`\nAlan: ${mx?'kenarlar kesişiyor':area.toFixed(2)+' m²'+dnYaz(area)}\nÇevre: ${f3(per)} m`:''));
 }
 function copyText(t){
   if(AB&&AB.copy){AB.copy(t);toast('Kopyalandı');return;}
@@ -1945,7 +1947,7 @@ function parseLines(t,duzen){ // her satır: ad Y X Z  (ayraç boşluk, sekme, ;
 function openPoints(){
   const sel=new Set((openPoints.sel||[]).filter(i=>Number.isInteger(i)&&i<UP.length));
   const rows=UP.map((p,i)=>`<div class="prow"><input type="checkbox" data-sel="${i}" ${sel.has(i)?'checked':''} aria-label="${esc(p.n)} seç"><div class="pc"><b>${esc(p.n)}${p.t?` <i class="tg ${p.t}">${TAGN[p.t]}</i>`:''}</b>${f3(p.y)}  ${f3(p.x)}${p.z!=null?'  '+f3(p.z):''}</div><button class="del" data-del="${i}" aria-label="${esc(p.n)} sil">×</button></div>`).join('');
-  const shp=US.map((s,i)=>`<div class="prow"><div class="pc"><b>${s.sev?TAGN[s.sev]+' çizgisi':s.closed?'Alan':'Çizgi'} ${i+1}</b>${s.pts.map(p=>esc(p.n||'•')).join('–')}${s.closed?(selfX(s.pts)?' · kenarlar kesişiyor':' · '+polyArea(s.pts).toFixed(2)+' m²'):' · '+polyLen(s.pts,false).toFixed(2)+' m'}</div>${s.closed&&!s.sev?`<button class="del" data-calc="${i}" aria-label="Hesapla" style="font-size:13px;width:auto;padding:0 10px;border-radius:10px">Hesap</button>`:''}<button class="del" data-sdel="${i}" aria-label="Sil">×</button></div>`).join('');
+  const shp=US.map((s,i)=>`<div class="prow"><div class="pc"><b>${s.sev?TAGN[s.sev]+' çizgisi':s.closed?'Alan':'Çizgi'} ${i+1}</b>${s.pts.map(p=>esc(p.n||'•')).join('–')}${s.closed?(selfX(s.pts)?' · kenarlar kesişiyor':' · '+polyArea(s.pts).toFixed(2)+' m²'+dnYaz(polyArea(s.pts))):' · '+polyLen(s.pts,false).toFixed(2)+' m'}</div>${s.closed&&!s.sev?`<button class="del" data-calc="${i}" aria-label="Hesapla" style="font-size:13px;width:auto;padding:0 10px;border-radius:10px">Hesap</button>`:''}<button class="del" data-sdel="${i}" aria-label="Sil">×</button></div>`).join('');
   sheet('Noktalar ('+UP.length+')',`
     <form class="pform" id="pForm" autocomplete="off">
       <input class="inp full" id="pN" placeholder="Nokta adı (boşsa ${nextName()})" enterkeyhint="next">
@@ -2059,7 +2061,7 @@ function showDraw(){
   c.innerHTML=`<div class="title">Elle çiz <span class="tag">${n} nokta</span></div>
     ${n<2?'<div class="row"><span class="k">'+(n?'Sıradaki noktaya dokun':'İlk noktaya dokun')+'</span></div>':''}
     ${n>1?`<div class="row"><span class="k">Uzunluk</span><span class="v">${polyLen(drw,false).toFixed(2)} m</span></div>`:''}
-    ${n>2?`<div class="row"><span class="k">Kapatınca alan</span><span class="v">${n>3&&selfX(drw)?'kenarlar kesişiyor':polyArea(drw).toFixed(2)+' m²'}</span></div>`:''}
+    ${n>2?`<div class="row"><span class="k">Kapatınca alan</span><span class="v">${n>3&&selfX(drw)?'kenarlar kesişiyor':polyArea(drw).toFixed(2)+' m²'}</span></div>${n>3&&selfX(drw)?'':dnSat(polyArea(drw))}`:''}
     <div class="acts"><button id="dUndo">Geri al</button>${n>1?'<button id="dLine">Çizgi bitir</button>':''}${n>2?'<button id="dClose" class="pri">Kapat · alan</button>':''}${n<2?'<button id="dCancel">Vazgeç</button>':''}</div>
     ${n>1?`<div class="acts"><button id="dSu" style="color:${TAGC.su};border-color:${TAGC.su}">Şev üst</button><button id="dSa" style="color:${TAGC.sa};border-color:${TAGC.sa}">Şev alt</button></div>`:''}`;
   c.hidden=false;
@@ -2149,7 +2151,7 @@ function openCalc(title,poly,zp,clip,opt){
     :katilan?`<p class="note">Kotu 0,000 olan ${katilan} nokta, senin isteğinle 0,000 kotla hesaba katıldı.</p>`:'';
   sheet(title,`<div class="rrow"><span class="k">Nokta sayısı</span><span class="v">${poly.length}</span></div>
     ${kx.length?`<p class="note" style="color:var(--err)">Sınır kendini kesiyor (${kx.length} yerde; haritada kırmızı). Bu şeklin alanı ve sınırla hacmi hesaplanamaz. Noktaların sırasını düzeltip yeniden çiz.</p>`
-    :`<div class="rrow"><span class="k">Alan</span><span class="v">${area.toFixed(2)} m²</span></div>`}
+    :`<div class="rrow"><span class="k">Alan</span><span class="v">${area.toFixed(2)} m²</span></div>${dnSat(area).replace('"row"','"rrow"')}`}
     <div class="rrow"><span class="k">Çevre</span><span class="v">${per.toFixed(3)} m</span></div>
     <div class="sec">Hacim${sinirsiz?' · tüm üçgen ağı (sınır dikkate alınmadı)':''}</div>
     ${kx.length&&!sinirsiz?`<p class="note">İstersen sınırı hiç dikkate almadan, kotlu noktaların tamamından kurulan üçgen ağının hacmini hesaplayabilirsin.</p><button id="cSinirsiz" type="button" class="btng" style="width:100%">Tüm üçgen ağıyla hesapla (sınırsız)</button>`
@@ -2172,7 +2174,7 @@ function openCalc(title,poly,zp,clip,opt){
       <div class="rrow"><span class="k">Üçgen ağı alanı</span><span class="v">${res.area.toFixed(2)} m²</span></div>`;};
   if(tris.length){$('cRef').addEventListener('input',run); run(); TIN={p:ZV,tris}; $('cTin').onchange=e=>{TIN=e.target.checked?{p:ZV,tris}:null; draw();};} else TIN=null;
   draw();
-  $('cCopy2').onclick=()=>copyText(`${title}\n${kx.length?'Alan: sınır kendini kesiyor':'Alan: '+area.toFixed(2)+' m²'}\nÇevre: ${per.toFixed(3)} m`+(sinirsiz?'\nHacim: tüm üçgen ağı (sınır dikkate alınmadı)':'')+(res?`\nReferans kot: ${f3(openCalc.ref)}\nKazı: ${res.cut.toFixed(2)} m³\nDolgu: ${res.fill.toFixed(2)} m³\nNet: ${(res.cut-res.fill).toFixed(2)} m³`:''));
+  $('cCopy2').onclick=()=>copyText(`${title}\n${kx.length?'Alan: sınır kendini kesiyor':'Alan: '+area.toFixed(2)+' m²'+dnYaz(area)}\nÇevre: ${per.toFixed(3)} m`+(sinirsiz?'\nHacim: tüm üçgen ağı (sınır dikkate alınmadı)':'')+(res?`\nReferans kot: ${f3(openCalc.ref)}\nKazı: ${res.cut.toFixed(2)} m³\nDolgu: ${res.fill.toFixed(2)} m³\nNet: ${(res.cut-res.fill).toFixed(2)} m³`:''));
   $('cBack').onclick=()=>{openPoints();};
 }
 
@@ -2218,7 +2220,7 @@ function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun s
 function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
   /*android:start*/if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
     if(bytes.length>60e6){toast('Bu DWG çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
-    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(()=>{$('busy').hidden=true; toast('Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
+    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(e&&e.eski?'DWG açmak için telefonundaki Android System WebView eski kalmış. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
   if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
   $('busy').hidden=false; const kml=!asil&&kmlMi(bytes,name), dxf=!!asil||(!kml&&dxfMi(bytes,name));
   setTimeout(()=>{
