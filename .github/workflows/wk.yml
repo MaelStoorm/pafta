@@ -4,7 +4,7 @@ on:
     branches: [deneme-webkit]
 jobs:
   wk:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
