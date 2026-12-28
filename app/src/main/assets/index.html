@@ -1042,7 +1042,7 @@ let dpr=Math.max(1,window.devicePixelRatio||1);
 /* ---------- yardımcılar ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f3=v=>v.toFixed(3);
-const donum=a=>(a/1000).toFixed(3).replace('.',','); // 1 dönüm (dekar) = 1000 m²
+const donum=a=>(a/1000).toFixed(2); // 1 dönüm (dekar) = 1000 m²
 const dnSat=a=>a>=100?`<div class="row"><span class="k">Dönüm (dekar)</span><span class="v">${donum(a)}</span></div>`:'', dnYaz=a=>a>=100?' ('+donum(a)+' dönüm)':'';
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200);}
 function argbToCss(a){
@@ -1092,7 +1092,7 @@ function dxfAdlar(E){
 }
 function parseDXF(bytes){
   let bas=''; for(let i=0;i<Math.min(22,bytes.length);i++)bas+=String.fromCharCode(bytes[i]);
-  if(bas.startsWith('AutoCAD Binary DXF'))throw new Error('bu DXF ikili (binary) kaydedilmiş. Programında "ASCII DXF" olarak kaydedip yeniden dene.');
+  if(bas.startsWith('AutoCAD Binary DXF'))throw new Error('bu DXF ikili (binary) kaydedilmiş. Çizim programında "ASCII DXF" olarak kaydedip yeniden dene.');
   const S=decodeText(bytes).replace(/^\ufeff/,'').split(/\r\n|\n|\r/), N=S.length-1;
   let i=0; const ileri=()=>{while(i<N){const k=parseInt(S[i],10), v=S[i+1]; i+=2; if(k===k&&k!==999)return [k,v];} return null;};
   // nesne: {t:tür, g:[[kod,değer],...]}
@@ -1560,7 +1560,7 @@ function openExport(){
   sheet('Dışa aktar',`<p class="note">Çizimdeki <b>${all}</b> nokta, nokta adları ve kotlarıyla birlikte dosyaya yazılır.</p>
     ${isPlus()?'':`<button class="plusban" id="xPlus"><b>Bu ay kalan ücretsiz çıktı: ${ciktiKalan()}/${PLUS_FREE}</b><span>Sınırsız ve damgasız çıktı için Pafta Plus ✦</span></button>`}
     ${AB&&AB.shareFile||navigator.canShare?`<div class="seg" id="xMod" style="margin:2px 0 10px"><button data-m="0" aria-pressed="${!paylasMod}">Telefona kaydet</button><button data-m="1" aria-pressed="${paylasMod}">Paylaş (WhatsApp…)</button></div>`:''}
-    <label class="chk"><input type="checkbox" id="xVis" checked> Sadece görünen katmanlar</label>
+    <label class="chk"><input type="checkbox" id="xVis" checked> Yalnızca görünen katmanlar</label>
     <div class="fmt">
       <button data-f="ncn"><b>NCN</b><span>Netcad nokta dosyası</span></button>
       <button data-f="gsi"><b>GSI</b><span>Leica total station (GSI-16)</span></button>
@@ -1597,7 +1597,7 @@ function ciktiAl(f,vis,gsiOnay){
 /* ---------- KML çıktısı (Google Earth) ----------
    Çizim, seçilen koordinat sisteminden enlem/boylama (WGS84) çevrilir. DOM dosyadan her zaman bilinemediği için
    her dilimin çizimi hangi ilin yakınına düşürdüğü yazılır; kullanıcı ili seçer. */
-const IL='Adana,37,35.32;Adıyaman,37.76,38.28;Afyonkarahisar,38.76,30.54;Ağrı,39.72,43.05;Aksaray,38.37,34.03;Amasya,40.65,35.83;Ankara,39.93,32.86;Antalya,36.89,30.71;Ardahan,41.11,42.7;Artvin,41.18,41.82;Aydın,37.85,27.85;Balıkesir,39.65,27.89;Bartın,41.64,32.34;Batman,37.88,41.13;Bayburt,40.26,40.22;Bilecik,40.14,29.98;Bingöl,38.88,40.5;Bitlis,38.4,42.11;Bolu,40.74,31.61;Burdur,37.72,30.29;Bursa,40.18,29.06;Çanakkale,40.15,26.41;Çankırı,40.6,33.62;Çorum,40.55,34.95;Denizli,37.78,29.09;Diyarbakır,37.91,40.24;Düzce,40.84,31.16;Edirne,41.68,26.56;Elazığ,38.68,39.22;Erzincan,39.75,39.49;Erzurum,39.9,41.27;Eskişehir,39.78,30.52;Gaziantep,37.07,37.38;Giresun,40.91,38.39;Gümüşhane,40.46,39.48;Hakkari,37.58,43.74;Hatay,36.2,36.16;Iğdır,39.92,44.04;Isparta,37.76,30.56;İstanbul,41.01,28.98;İzmir,38.42,27.14;Kahramanmaraş,37.58,36.93;Karabük,41.2,32.62;Karaman,37.18,33.22;Kars,40.6,43.1;Kastamonu,41.38,33.78;Kayseri,38.73,35.48;Kırıkkale,39.85,33.51;Kırklareli,41.74,27.22;Kırşehir,39.15,34.17;Kilis,36.72,37.12;Kocaeli,40.77,29.94;Konya,37.87,32.48;Kütahya,39.42,29.98;Malatya,38.35,38.31;Manisa,38.61,27.43;Mardin,37.31,40.74;Mersin,36.8,34.63;Muğla,37.22,28.36;Muş,38.73,41.49;Nevşehir,38.62,34.71;Niğde,37.97,34.68;Ordu,40.98,37.88;Osmaniye,37.07,36.25;Rize,41.02,40.52;Sakarya,40.78,30.4;Samsun,41.29,36.33;Siirt,37.93,41.94;Sinop,42.03,35.15;Sivas,39.75,37.02;Şanlıurfa,37.16,38.79;Şırnak,37.52,42.46;Tekirdağ,40.98,27.51;Tokat,40.31,36.55;Trabzon,41,39.72;Tunceli,39.11,39.55;Uşak,38.68,29.41;Van,38.49,43.38;Yalova,40.65,29.28;Yozgat,39.82,34.81;Zonguldak,41.46,31.8'
+const IL='Adana,37,35.32;Adıyaman,37.76,38.28;Afyonkarahisar,38.76,30.54;Ağrı,39.72,43.05;Aksaray,38.37,34.03;Amasya,40.65,35.83;Ankara,39.93,32.86;Antalya,36.89,30.71;Ardahan,41.11,42.7;Artvin,41.18,41.82;Aydın,37.85,27.85;Balıkesir,39.65,27.89;Bartın,41.64,32.34;Batman,37.88,41.13;Bayburt,40.26,40.22;Bilecik,40.14,29.98;Bingöl,38.88,40.5;Bitlis,38.4,42.11;Bolu,40.74,31.61;Burdur,37.72,30.29;Bursa,40.18,29.06;Çanakkale,40.15,26.41;Çankırı,40.6,33.62;Çorum,40.55,34.95;Denizli,37.78,29.09;Diyarbakır,37.91,40.24;Düzce,40.84,31.16;Edirne,41.68,26.56;Elazığ,38.68,39.22;Erzincan,39.75,39.49;Erzurum,39.9,41.27;Eskişehir,39.78,30.52;Gaziantep,37.07,37.38;Giresun,40.91,38.39;Gümüşhane,40.46,39.48;Hakkâri,37.58,43.74;Hatay,36.2,36.16;Iğdır,39.92,44.04;Isparta,37.76,30.56;İstanbul,41.01,28.98;İzmir,38.42,27.14;Kahramanmaraş,37.58,36.93;Karabük,41.2,32.62;Karaman,37.18,33.22;Kars,40.6,43.1;Kastamonu,41.38,33.78;Kayseri,38.73,35.48;Kırıkkale,39.85,33.51;Kırklareli,41.74,27.22;Kırşehir,39.15,34.17;Kilis,36.72,37.12;Kocaeli,40.77,29.94;Konya,37.87,32.48;Kütahya,39.42,29.98;Malatya,38.35,38.31;Manisa,38.61,27.43;Mardin,37.31,40.74;Mersin,36.8,34.63;Muğla,37.22,28.36;Muş,38.73,41.49;Nevşehir,38.62,34.71;Niğde,37.97,34.68;Ordu,40.98,37.88;Osmaniye,37.07,36.25;Rize,41.02,40.52;Sakarya,40.78,30.4;Samsun,41.29,36.33;Siirt,37.93,41.94;Sinop,42.03,35.15;Sivas,39.75,37.02;Şanlıurfa,37.16,38.79;Şırnak,37.52,42.46;Tekirdağ,40.98,27.51;Tokat,40.31,36.55;Trabzon,41,39.72;Tunceli,39.11,39.55;Uşak,38.68,29.41;Van,38.49,43.38;Yalova,40.65,29.28;Yozgat,39.82,34.81;Zonguldak,41.46,31.8'
   .split(';').map(t=>{const [a,b,c]=t.split(','); return [a,+b,+c];});
 function ilYakin(lat,lon){let e=null,m=Infinity; for(const [a,b,c] of IL){const d=Math.hypot((lat-b)*111,(lon-c)*111*Math.cos(lat*Math.PI/180)); if(d<m){m=d;e=a;}} return [e,m];} // [il, km]
 function tmGeri(Y,X,lon0,el,k0){ // Snyder, enine Merkatör tersi: [enlem, boylam]
@@ -1793,11 +1793,11 @@ function pdfFromJpeg(jpg,w,h,pw,ph){
 }
 function openAbout(){
   sheet('Pafta hakkında',`<div class="about">
-    <p><b>Pafta</b>, NCZ, ${DWG_YAZI}DXF, KML ve GeoJSON çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
+    <p><b>Pafta</b>, NCZ, ${DWG_YAZI}DXF, KML ve GeoJSON çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyaların cihazında açılır, hiçbir yere gönderilmez. Son açtığın dosyaların kopyası, tekrar açabilmen için yalnızca bu cihazda saklanır; listeden × ile silebilirsin.</p>
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
     <button class="plusban" id="abPlus"><b>${isPlus()?'Pafta Plus ✦ etkin':'Pafta Plus ✦'}</b><span>${isPlus()?'Teşekkürler!':'Azimutla çizim, yazı, kenar ölçüleri, sınırsız ve damgasız çıktı'}</span></button>
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
-    <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>${DWG_LISANS}App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmi olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
+    <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>${DWG_LISANS}App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmî olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
     <p class="note">Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.</p>
     ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne${M.yay?` · ${M.yay} yay`:''}${M.egriAtla?` · okunamayan ${M.egriAtla} daire/yay`:''}${M.bayrak?` · ${M.bayrak} çizgide kapalı bayrağı koordinatla uyuşmuyor (koordinata göre çizildi)`:''}</p>`:''}
   </div>`);  $('abPlus').onclick=()=>openPlus();
@@ -1985,7 +1985,7 @@ function openPoints(){
     ${(()=>{const y=yedekOku(); return y&&(y.UP.length||y.US.length)?`<button id="pYedek" type="button" class="btng" style="width:100%;margin:4px 0 8px">Önceki çalışmayı geri yükle (${y.UP.length} nokta${y.US.length?', '+y.US.length+' çizim':''} · ${new Date(y.t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})})</button>`:'';})()}
     ${US.length?`<div class="sec">Çizimlerim</div>${shp}`:''}
     ${UT.length?`<div class="sec">Yazılarım</div>${UT.map((t,i)=>`<div class="prow"><div class="pc"><b>${esc(t.t)}</b>${f3(t.y)}  ${f3(t.x)} · ${String(t.h).replace('.',',')} m</div><button class="del" data-tdel="${i}" aria-label="Yazıyı sil">×</button></div>`).join('')}`:''}
-    ${UP.length?`<div class="sec">Girilen noktalar</div>${rows}<div class="two" style="margin-top:12px"><button id="pFit" type="button">Haritada göster</button><button id="pClr" type="button" class="danger" style="color:var(--err)">${openPoints.arm?'Emin misin? Sil':'Tümünü sil'}</button></div>`:'<p class="note">Henüz nokta yok. Koordinatını yazıp “Ekle”ye bas, ya da Koordinat modunda çizimdeki bir yere dokunup “Nokta ekle” de.</p>'}`);
+    ${UP.length?`<div class="sec">Girilen noktalar</div>${rows}<div class="two" style="margin-top:12px"><button id="pFit" type="button">Haritada göster</button><button id="pClr" type="button" class="danger" style="color:var(--err)">${openPoints.arm?'Emin misin? Sil':'Tümünü sil'}</button></div>`:'<p class="note">Henüz nokta yok. Koordinatını yazıp “Ekle”ye bas ya da Koordinat modunda çizimdeki bir yere dokunup “Nokta ekle” de.</p>'}`);
   openPoints.arm=false;
   const keep=()=>{openPoints.sel=[...$('shBody').querySelectorAll('input[data-sel]:checked')].map(c=>+c.dataset.sel);};
   $('pForm').onsubmit=e=>{e.preventDefault(); const y=num($('pY').value),x=num($('pX').value),z=num($('pZ').value);
@@ -2006,7 +2006,7 @@ function openPoints(){
       toast(s.size+' nokta: '+(TAGN[t.dataset.tag]||'etiket kaldırıldı')); return;}
     if(t.id==='pSev'){openSev(); return;}
     if(t.id==='pYedek'){const y=yedekOku(); if(!y)return; const simdi={t:Date.now(),UP,US}; UP=y.UP||[]; US=y.US||[];
-      try{localStorage.setItem('pafta.yedek',JSON.stringify(simdi));}catch(e){} openPoints.sel=[]; saveUser(); syncUser(); TIN=null; draw(); fit(); openPoints(); toast('Önceki çalışma geri yüklendi (şimdiki hali yedekte)'); return;}
+      try{localStorage.setItem('pafta.yedek',JSON.stringify(simdi));}catch(e){} openPoints.sel=[]; saveUser(); syncUser(); TIN=null; draw(); fit(); openPoints(); toast('Önceki çalışma geri yüklendi (şimdiki hâli yedekte)'); return;}
     if(t.id==='pFit'){closeSheet(); fit(); return;}
     if(t.id==='pClr'){if(!openPoints.armed){openPoints.armed=true; t.textContent='Emin misin? Sil'; return;} openPoints.armed=false; UP=[];US=[];UT=[];saveUT(); openPoints.sel=[]; saveUser(); syncUser(); draw(); openPoints(); toast('Noktalar silindi'); return;}
     if(t.id==='pDraw'){keep(); closeSheet(); showApp(); ensureVisible(); if(mode!=='draw')setMode('draw'); return;}
@@ -2047,7 +2047,7 @@ function openSev(){
   const h=sevHazir(), SU=h.SU, SA=sevRing('sa');
   if(!h.tamam){toast(h.R.length>=3?'Şev üst çizgisinin köşelerinde kot yok: kotlu noktalara dokunarak çiz':'En az 3 kotlu şev üst noktası gerekir');return;}
   if(SU.length!==h.R.length)toast((h.R.length-SU.length)+' kotsuz köşe hesaba katılmadı');
-  const kx=kesisenler(SU); if(kx.length){KESIS=kx; draw(); toast('Şev üst çizgisi kendini kesiyor (haritada kırmızı). Çizgiyi noktaları sırayla dokunarak yeniden çiz.');return;}
+  const kx=kesisenler(SU); if(kx.length){KESIS=kx; draw(); toast('Şev üst çizgisi kendini kesiyor (haritada kırmızı). Çizgiyi, noktalara sırayla dokunarak yeniden çiz.');return;}
   const lid=delaunay(SU), seen=new Set();
   const Z=zpFor(SU).concat(UP.filter(p=>p.z!=null&&pip(p.y,p.x,SU))).filter(p=>{const k=p.y.toFixed(3)+','+p.x.toFixed(3); if(seen.has(k))return false; seen.add(k); return true;});
   const D0=Z.map(p=>({y:p.y,x:p.x,z:p.z-lidZ(SU,lid,p.y,p.x)})), kk=agKirp(D0,delaunay(Z),SU), D=kk.p, tris=kk.tris, r=volume(D,tris,0);
@@ -2164,8 +2164,8 @@ function openCalc(title,poly,zp,clip,opt){
   if(clip&&!sinirsiz&&poly.length>=3&&tris.length){const k=agKirp(Z,tris,poly); ZV=k.p; tris=k.tris; kapsam=k.kapsam;}
   const zs=Z.map(p=>p.z), zmin=zs.length?Math.min(...zs):0, zmax=zs.length?Math.max(...zs):0;
   const ref0=openCalc.ref!=null&&isFinite(openCalc.ref)?openCalc.ref:zmin;
-  const belNot=bel.length?`<p class="note">Sınırın içinde kotu 0,000 olan <b>${bel.length}</b> nokta var. Netcad kotsuz noktaya da 0 yazdığı için bunlar hesaba katılmadı. <button class="linkb" id="cBel" type="button">0,000 kotla hesaba kat</button></p>`
-    :katilan?`<p class="note">Kotu 0,000 olan ${katilan} nokta, senin isteğinle 0,000 kotla hesaba katıldı.</p>`:'';
+  const belNot=bel.length?`<p class="note">Sınırın içinde kotu 0.000 olan <b>${bel.length}</b> nokta var. Netcad kotsuz noktaya da 0 yazdığı için bunlar hesaba katılmadı. <button class="linkb" id="cBel" type="button">0.000 kotla hesaba kat</button></p>`
+    :katilan?`<p class="note">Kotu 0.000 olan ${katilan} nokta, senin isteğinle 0.000 kotla hesaba katıldı.</p>`:'';
   sheet(title,`<div class="rrow"><span class="k">Nokta sayısı</span><span class="v">${poly.length}</span></div>
     ${kx.length?`<p class="note" style="color:var(--err)">Sınır kendini kesiyor (${kx.length} yerde; haritada kırmızı). Bu şeklin alanı ve sınırla hacmi hesaplanamaz. Noktaların sırasını düzeltip yeniden çiz.</p>`
     :`<div class="rrow"><span class="k">Alan</span><span class="v">${area.toFixed(2)} m²</span></div>${dnSat(area).replace('"row"','"rrow"')}`}
@@ -2175,7 +2175,7 @@ function openCalc(title,poly,zp,clip,opt){
     :tris.length?`<div class="refrow"><label for="cRef">Referans kot (taban ya da proje kotu)</label><span class="pmw"><input class="inp" id="cRef" inputmode="decimal" value="${ref0.toFixed(3)}"><button type="button" class="pm" data-pm="cRef" aria-label="Eksi / artı">±</button></span></div>
     <div id="cVol"></div>
     <label class="chk"><input type="checkbox" id="cTin" checked> Üçgenleri haritada göster</label>
-    ${kapsam<0.995?`<p class="note" style="color:var(--err)">Dikkat: kotlu noktalardan kurulan ağ alanın yalnızca %${(kapsam*100).toFixed(1)}'ini kapsıyor. Kapsanmayan kısım hacme girmedi; sınır köşelerine kot girersen tamamı hesaplanır.</p>`:''}
+    ${kapsam<0.995?`<p class="note" style="color:var(--err)">Dikkat: kotlu noktalardan kurulan üçgen ağı, alanın yalnızca bir kısmını kapsıyor (%${(kapsam*100).toFixed(1)}). Kapsanmayan kısım hacme girmedi; sınır köşelerine kot girersen tamamı hesaplanır.</p>`:''}
     <p class="note">Hacim, kotlu ${Z.length} noktadan kurulan üçgen ağına (TIN) göre, ${sinirsiz?'sınır dikkate alınmadan (ağın tamamı)':'alanın sınırıyla kesilerek'} hesaplanır. Kazı referans kotun üstünde, dolgu altında kalan kısımdır. En düşük kot ${f3(zmin)}, en yüksek ${f3(zmax)}.</p>`
     :`<p class="note">Hacim için kotu (Z) olan en az 3 nokta gerekir. Şu an kotlu nokta sayısı: ${Z.length}. Noktalara Z değeri girersen hacim de hesaplanır.</p>`}
     ${belNot}
@@ -2223,7 +2223,7 @@ function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun s
     <div style="overflow-x:auto"><table class="onz"><tr><th>Ad</th><th>Y (sağa)</th><th>X (yukarı)</th><th>Z</th></tr>${onizle}</table></div>
     ${calisma?`<p class="note">Şu anki çalışmanda ${UP.length} nokta${US.length?' ve '+US.length+' çizim':''} var.</p>
     <div class="two"><button id="lpEkle" type="button" class="btnp">Yanına ekle</button><button id="lpDeg" type="button">Değiştir</button></div>
-    <p class="note">Değiştir'de önceki noktalar ve çizimler yedeklenir; Noktalar ekranından geri yükleyebilirsin.</p>`
+    <p class="note">Değiştir'i seçersen önceki noktalar ve çizimler yedeklenir; Noktalar ekranından geri yükleyebilirsin.</p>`
     :`<button id="lpAc" type="button" class="btnp" style="width:100%">Aç</button>`}
     <button id="lpVaz" type="button" class="btng" style="width:100%;margin-top:6px">Vazgeç</button>`);
   $('lpSira').onclick=e=>{const b=e.target.closest('button[data-v]'); if(b)loadPointFile(bytes,name,b.dataset.v);};
@@ -2237,7 +2237,7 @@ function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun s
 function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
   /*android:start*/if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
     if(bytes.length>60e6){toast('Bu DWG çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
-    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/memory/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':e&&e.eski?'DWG açmak için telefonundaki Android System WebView eski kalmış. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
+    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/memory/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':e&&e.eski?'DWG açmak için telefonundaki Android System WebView güncel olmalı. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
   if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
   $('busy').hidden=false; const kml=!asil&&kmlMi(bytes,name), gj=!asil&&!kml&&geojsonMi(bytes,name), dxf=!!asil||(!kml&&!gj&&dxfMi(bytes,name));
   setTimeout(()=>{
@@ -2633,14 +2633,14 @@ function openPlus(why,ic){if(!ic)openPlus.bitti=false;
   if($('plusTekrar'))$('plusTekrar').onclick=()=>openPlus(openPlus.why);
   $('shBody').querySelector('.plusp').onclick=e=>{const b=e.target.closest('button[data-plan]'); if(!b)return; plusPlan=b.dataset.plan; $('shBody').querySelectorAll('.plusp button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
   $('plusGo').onclick=()=>{if(yok&&AB&&AB.buyPlus){toast('Mağaza fiyatları henüz gelmedi; birazdan tekrar dene');return;} if(AB&&AB.buyPlus)AB.buyPlus(plusPlan); else toast('Pafta Plus çok yakında mağazada');};
-  $('plusRestore').onclick=()=>{if(AB&&AB.restorePlus)AB.restorePlus(); else toast('Geri yüklenecek satın alım bulunamadı');};
+  $('plusRestore').onclick=()=>{if(AB&&AB.restorePlus)AB.restorePlus(); else toast('Geri yüklenecek satın alma bulunamadı');};
 }
 
 /* ---------- Araçlar (Plus) ---------- */
 let azw=[], azSave=true, yaziAt=null, sm=[], dimsOn=false;
 let UT=[]; try{UT=JSON.parse(localStorage.getItem('pafta.yazilar')||'[]'); dimsOn=localStorage.getItem('pafta.olcu')==='1';}catch(e){UT=[];}
 function saveUT(){try{localStorage.setItem('pafta.yazilar',JSON.stringify(UT)); localStorage.setItem('pafta.olcu',dimsOn?'1':'0');}catch(e){} if(M)syncUser();}
-const GR=Math.PI/200, gfmt=v=>v.toFixed(4).replace('.',',')+'ᵍ';
+const GR=Math.PI/200, gfmt=v=>v.toFixed(4)+'ᵍ';
 function semt(a,b){let t=Math.atan2(b.y-a.y,b.x-a.x)/GR; if(t<0)t+=400; return t;} // a,b: {y: sağa, x: yukarı}; kuzeyden saat yönünde, grad
 function openTools(){
   const p=isPlus(), L=p?'':ico('kilit','lk');

@@ -150,7 +150,7 @@ vaka('E1 NCZ\'nin kotsuz (0) noktaları hacme sessizce katılmaz', () => {
   T.model([T.nokta('N', 'X', 500005, 4500005, 0)]);
   UP = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([a, b], i) => ({ n: 'K' + i, y: 500000 + a, x: 4500000 + b, z: 5 })); saveUser(); syncUser();
   openCalc.ref = 0; openPoints.sel = []; openPoints(); $('pCalc').click(); return T.pencere();
-}, t => { yakin(kazi(t), 500, 0.006, 'kotsuz NCZ noktası katılmamalı'); assert.ok(/0,000|kotsuz|Z=0/i.test(t), 'kullanıcıya bildirilmeli: ' + t); });
+}, t => { yakin(kazi(t), 500, 0.006, 'kotsuz NCZ noktası katılmamalı'); assert.ok(/0[.,]000|kotsuz|Z=0/i.test(t), 'kullanıcıya bildirilmeli: ' + t); });
 
 vaka('İ2-05 kendini kesen sınırda alan/hacim verilmez, uyarı çıkar', () => {
   bosAlan(); const P = [[0, 0], [10, 10], [0, 10], [10, 0]].map(([y, x], i) => ({ n: 'P' + i, y, x, z: 1 })); openCalc.ref = 0; openCalc('x', P, P, true); return T.pencere();
@@ -421,7 +421,7 @@ vaka('Alan dönüm olarak da yazılır: ölçüm, elle çizim ve hesap penceresi
   bosAlan(); const kare = (a, b) => [[0, 0], [a, 0], [a, b], [0, b]].map(([y, x]) => ({ n: '', y: 500000 + y, x: 4500000 + x, z: null }));
   meas = kare(50, 40).map(p => ({ x: p.y, y: p.x })); showMeasure(); const o = $('card').innerText; meas = kare(5, 4).map(p => ({ x: p.y, y: p.x })); showMeasure(); const k = $('card').innerText; meas = [];
   drw = kare(100, 50); showDraw(); const d = $('card').innerText; drw = []; openCalc('t', kare(35, 100), [], true); return { o, k, d, h: T.pencere() };
-}, r => { assert.match(r.o, /2000\.00 m²\s+Dönüm \(dekar\)\s+2,000/); assert.doesNotMatch(r.k, /Dönüm/); assert.match(r.d, /5000\.00 m²\s+Dönüm \(dekar\)\s+5,000/); assert.match(r.h, /3500\.00 m²\s+Dönüm \(dekar\)\s*3,500/); });
+}, r => { assert.match(r.o, /2000\.00 m²\s+Dönüm \(dekar\)\s+2\.00/); assert.doesNotMatch(r.k, /Dönüm/); assert.match(r.d, /5000\.00 m²\s+Dönüm \(dekar\)\s+5\.00/); assert.match(r.h, /3500\.00 m²\s+Dönüm \(dekar\)\s*3\.50/); });
 
 vaka('GeoJSON açma: parsel dosyası ada/parsel adıyla, delikli ve çoklu alanlar, metre koordinatlı dosya; bozuk dosyada mesaj', async () => {
   const bekle = ms => new Promise(f => setTimeout(f, ms)), ac = async (j, n) => { M = null; $('toast').textContent = ''; loadBytes(new TextEncoder().encode(typeof j === 'string' ? j : JSON.stringify(j)), n); for (let i = 0; i < 40 && !$('toast').textContent; i++) await bekle(25);
