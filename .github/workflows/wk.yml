@@ -1,0 +1,17 @@
+name: WebKit denemesi
+on:
+  push:
+    branches: [deneme-webkit]
+jobs:
+  wk:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '20' }
+      - run: |
+          cd tests && npm install --no-audit --no-fund && npx playwright install webkit
+          pip3 install --break-system-packages ezdxf==1.4.5 || true
+      - run: |
+          python3 ios/site.py --html app/src/main/assets/index.html --out /tmp/site --copy app/src/main/assets/ncz.js
+          PAFTA_SAYFA=/tmp/site/index.html node tests/calistir.js

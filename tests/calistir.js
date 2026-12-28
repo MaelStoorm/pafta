@@ -3,7 +3,7 @@
 // Tüm veriler sentetiktir; depoya gerçek saha dosyası konmaz.
 const path = require('path');
 const fs = require('fs');
-const { chromium } = require('playwright');
+const { webkit } = require('playwright');
 const VAKALAR = require(process.env.PAFTA_VAKALAR || './vakalar');
 
 const KOK = path.resolve(__dirname, '..');
@@ -15,7 +15,7 @@ const CIKTI = path.join(__dirname, '.cikti');
 (async () => {
   fs.mkdirSync(CIKTI, { recursive: true });
   const filtre = process.argv[2] || '';
-  const tarayici = await chromium.launch();
+  const tarayici = await webkit.launch();
   const sonuc = { gecti: 0, kaldi: 0, bilinen: 0, uyari: 0 };
   for (const v of VAKALAR) {
     if (filtre && !v.ad.includes(filtre)) continue;
