@@ -3,6 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), path = require('path'), assert = require('assert/strict');
 const KOK = path.resolve(__dirname, '../app/src/main/assets'), TUR = { '.html': 'text/html', '.js': 'text/javascript' };
+assert.deepEqual(fs.readdirSync(path.join(KOK, 'dwg')).sort(), ['COPYING.txt', 'LISANS.txt', 'libredwg-web.js', 'libredwg-web.wasm', 'okuyucu.js'], 'dwg klasöründe fazla dosya');
 const s = http.createServer((q, r) => {
   const f = path.join(KOK, decodeURI(q.url.split('?')[0]));
   if (!f.startsWith(KOK) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
