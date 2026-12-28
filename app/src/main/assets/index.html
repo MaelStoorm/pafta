@@ -2283,21 +2283,20 @@ async function tiffOku(b){
   const olc=altOlcek(w,h), im=tuval(Math.max(1,Math.round(w*olc)),Math.max(1,Math.round(h*olc))), g=im.getContext('2d'), X=v=>Math.round(Math.min(v,w)*im.width/w), Y=v=>Math.round(Math.min(v,h)*im.height/h); g.imageSmoothingQuality='high';
   const tab=S[347]?b.subarray(S[347].v,S[347].v+S[347].c-2):null, renk=ft===3?hep(S,320):null, nd=A[42113]?parseFloat(new TextDecoder().decode(b.subarray(A[42113].v,A[42113].v+A[42113].c))):NaN;
   const ham=async i=>{const o=al(S,yer,i), n=al(S,boyT,i)??b.length-o; if(!o||!n)return null; if(o+n>b.length)throw altHata('dosya eksik inmiş.'); return b.subarray(o,o+n);};
-  const arac=tuval(1,1); // bütün döşemeler için tek ara tuval (telefonda bellek şişmesin)
   for(let r=0,say=0;r<sat;r++)for(let c=0;c<sut;c++){
     const bi=r*sut+c, x0=c*bw, y0=r*bh, dw=X(x0+bw)-X(x0), dh=Y(y0+bh)-Y(y0), gw=Math.min(bw,w-x0), gh=Math.min(bh,h-y0); if(++say%16===0)await new Promise(f=>setTimeout(f)); if(!dw||!dh)continue; let kay;
     if(sk===7){const v=await ham(bi); if(!v)continue; kay=await jpegKare(new Blob(tab?[tab,v.subarray(2)]:[v],{type:'image/jpeg'}));}
     else{const bant=ayri?spp:1, ip=ayri?1:spp, sb=Math.ceil(bw*ip*bps/8), yuk=doseli?bh:gh, P=[]; for(let k=0;k<bant;k++){const v=await ham(bi+k*sut*sat); if(!v){P.length=0; break;}
         const s=sk===1?new Uint8Array(v):sk===5?lzwAc(v,sb*yuk):sk===32773?packAc(v,sb*yuk):await zlibAc(v); if(on===2&&bps===8)for(let y=0;y<yuk;y++)for(let q=y*sb+ip,z=(y+1)*sb;q<z;q++)s[q]+=s[q-ip]; P.push(s);} if(!P.length)continue;
-      kay=arac; if(kay.width!==gw||kay.height!==gh){kay.width=gw; kay.height=gh;} const kg=kay.getContext('2d'), D=kg.createImageData(gw,gh), O=D.data, ren=renk?renk.length/3:0;
-      for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const z=(y*gw+x)*4; let a,e,f,s=255;
-        if(bps===1){a=P[0][y*sb+(x>>3)]>>(7-(x&7))&1; if(renk){e=renk[a+ren]>>8; f=renk[a+2*ren]>>8; a=renk[a]>>8;} else a=e=f=(ft===0?1-a:a)*255;}
-        else{const q=ayri?y*bw+x:y*sb+x*spp, b0=P[0][q]; if(ft===2){a=b0; e=ayri?P[1][q]:P[0][q+1]; f=ayri?P[2][q]:P[0][q+2]; if(spp>3&&(ek===1||ek===2))s=ayri?P[3][q]:P[0][q+3]; if(a===nd&&e===nd&&f===nd)s=0;}
-          else{if(b0===nd)s=0; if(renk){a=renk[b0]>>8; e=renk[b0+ren]>>8; f=renk[b0+2*ren]>>8;} else a=e=f=ft===0?255-b0:b0; if(spp===2&&(ek===1||ek===2))s=ayri?P[1][q]:P[0][q+1];}}
-        O[z]=a; O[z+1]=e; O[z+2]=f; O[z+3]=s;}
-      kg.putImageData(D,0,0);}
+      // doğrudan sonuca yazılır, küçültürken kapsanan piksellerin ortalaması alınır (Safari'de ara tuval yeniden kullanılınca döşemeler kayıyor)
+      const D=g.createImageData(dw,dh), O=D.data, ren=renk?renk.length/3:0, saydam=ek===1||ek===2; let a,e,f,s;
+      const pik=(x,y)=>{s=255; if(bps===1){a=P[0][y*sb+(x>>3)]>>(7-(x&7))&1; if(renk){e=renk[a+ren]>>8; f=renk[a+2*ren]>>8; a=renk[a]>>8;} else a=e=f=(ft===0?1-a:a)*255; return;}
+        const q=ayri?y*bw+x:y*sb+x*spp, b0=P[0][q]; if(ft===2){a=b0; e=ayri?P[1][q]:P[0][q+1]; f=ayri?P[2][q]:P[0][q+2]; if(spp>3&&saydam)s=ayri?P[3][q]:P[0][q+3]; if(a===nd&&e===nd&&f===nd)s=0; return;}
+        if(b0===nd)s=0; if(renk){a=renk[b0]>>8; e=renk[b0+ren]>>8; f=renk[b0+2*ren]>>8;} else a=e=f=ft===0?255-b0:b0; if(spp===2&&saydam)s=ayri?P[1][q]:P[0][q+1];};
+      for(let y=0,z=0;y<dh;y++){const ya=Math.floor(y*gh/dh), yb=Math.max(ya+1,Math.floor((y+1)*gh/dh)); for(let x=0;x<dw;x++,z+=4){const xa=Math.floor(x*gw/dw), xb=Math.max(xa+1,Math.floor((x+1)*gw/dw)); let A=0,E=0,F=0,S=0,n=0,m=0;
+        for(let v=ya;v<yb;v++)for(let u=xa;u<xb;u++){pik(u,v); m++; if(s){A+=a; E+=e; F+=f; n++; S+=s;}} if(n){O[z]=A/n; O[z+1]=E/n; O[z+2]=F/n; O[z+3]=S/m;}}}
+      g.putImageData(D,X(x0),Y(y0)); continue;}
     g.drawImage(kay,0,0,gw,gh,X(x0),Y(y0),dw,dh); if(kay.close)kay.close();}
-  arac.width=0;
   // konum: piksel boyu + bağ noktası ya da dönüşüm matrisi; koordinat sistemi numarası (EPSG)
   const pb=hep(A,33550), bn=hep(A,33922), mt=hep(A,34264), gk=hep(A,34735); let k=null, epsg=0, nokta=false;
   if(mt&&mt.length>7)k=[mt[0],mt[1],mt[3],mt[4],mt[5],mt[7]]; else if(pb&&bn&&pb[0]&&bn.length>5)k=[pb[0],0,bn[3]-bn[0]*pb[0],0,-pb[1],bn[4]+bn[1]*pb[1]];
