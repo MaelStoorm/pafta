@@ -1185,7 +1185,7 @@ let DWG_YAZI='', DWG_LISANS='';
 /*android:start*/DWG_YAZI='DWG, '; DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/mlightcad/libredwg-web<br>';/*android:end*/
 /*android:start*/const dwgMi=b=>b.length>6&&b[0]===65&&b[1]===67&&(b[2]===49||b[2]===50)&&b[3]>=48&&b[3]<=57; // "AC10.."
 const DWG_ACAR=()=>!IOS&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined';
-function dwgCevir(bytes){return new Promise((tamam,hata)=>{const sr=/Chrome\/(\d+)/.exec(navigator.userAgent); if(sr&&+sr[1]<85){hata(Object.assign(new Error('WebView '+sr[1]),{eski:true}));return;} // daha eskisi okuyucuyu çalıştıramıyor
+function dwgCevir(bytes){return new Promise((tamam,hata)=>{const sr=/Chrome\/(\d+)/.exec(navigator.userAgent); if(sr&&+sr[1]<96){hata(Object.assign(new Error('WebView '+sr[1]),{eski:true}));return;} // daha eskisi okuyucunun tamamını baştan derliyor, telefonun belleği yetmiyor
   let w; try{w=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});}catch(e){hata(e);return;}
   w.onmessage=e=>{w.terminate(); if(e.data&&e.data.dxf)tamam(new Uint8Array(e.data.dxf)); else hata(Object.assign(new Error((e.data||{}).hata||'okunamadı'),{eski:!!(e.data||{}).eski}));};
   w.onerror=e=>{w.terminate(); hata(Object.assign(new Error(e.message||'okuyucu başlatılamadı'),{eski:true}));};
