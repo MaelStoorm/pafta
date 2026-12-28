@@ -2128,11 +2128,11 @@ function degerlendir(){
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const ios=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
-  const v=ios?'1.6.0':'1.7.0'; if(localStorage.getItem('pafta.yeni')===v)return;
+  const v='1.7.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
-    if(ios){sheet('Pafta 1.6.0',`<div class="plusg"><div>${ico('konum')}<span>Konumum</span></div><div>${ico('olcu')}<span>Noktaya yön ve uzaklık</span></div></div>
-      <p class="note">Pafta Plus'ta artık “Konumum” iPhone'da da var: konumun açtığın paftanın üzerinde görünür, seçtiğin noktaya yön ve uzaklık hesaplanır. Konumun hiçbir yere gönderilmez. Uygulamayı ücretsiz tutmak için ekranın altında küçük bir reklam gösterilir; Plus'ta reklam yoktur.</p>
+    if(ios){sheet('Pafta 1.7.0',`<div class="plusg"><div>${ico('cikti')}<span>DXF çizimleri açılıyor</span></div><div>${ico('olcu')}<span>Yan ekranda bütün düğmeler</span></div></div>
+      <p class="note">AutoCAD ve Netcad'den kaydedilen DXF çizimlerini artık doğrudan açabilirsin: katmanlar, renkler, bloklar, yazılar ve Netcad nokta adlarıyla. Telefon yan çevrilince düğmeler kaybolmuyor.</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`); $('yeniGo').onclick=closeSheet; return;}
     sheet('Pafta 1.7.0',`<div class="plusg"><div>${ico('cikti')}<span>DXF çizimleri açılıyor</span></div><div>${ico('olcu')}<span>Yan ekranda bütün düğmeler</span></div></div>
       <p class="note">AutoCAD ve Netcad'den kaydedilen DXF çizimlerini artık doğrudan açabilirsin: katmanlar, renkler, bloklar, yazılar ve Netcad nokta adlarıyla. Telefon yan çevrilince düğmeler kaybolmuyor. Pafta Plus fiyatları da artık mağazadan düzgün geliyor.</p>

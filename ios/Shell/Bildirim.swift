@@ -67,9 +67,9 @@ enum Bildirim {
         guard d.bool(forKey: kYenilik) else { return }
         d.set(false, forKey: kYenilik)
         let c = UNMutableNotificationContent()
-        c.title = tr ? "Yeni: Çizimini PDF olarak kaydet!" : "New: save your drawing as PDF!"
-        c.body = tr ? "Dışa aktar > PDF: A4 ya da A3, sayfaya sığdır ya da 1/500-1/5000 ölçek."
-                    : "Export > PDF: A4 or A3, fit to page or 1:500-1:5000 scale."
+        c.title = tr ? "Yeni: DXF çizimleri de açılıyor!" : "New: open DXF drawings!"
+        c.body = tr ? "Aç'a dokun, DXF dosyanı seç: katmanlar, bloklar ve yazılarla açılır."
+                    : "Tap Open and pick a DXF file: layers, blocks and texts are shown."
         c.sound = .default
         let tetik = UNCalendarNotificationTrigger(dateMatching: gunduz(Date().addingTimeInterval(3600)), repeats: false)
         merkez.add(UNNotificationRequest(identifier: yenilikId, content: c, trigger: tetik))
