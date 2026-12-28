@@ -14,4 +14,4 @@ jobs:
           pip3 install --break-system-packages ezdxf==1.4.5 || true
       - run: |
           python3 ios/site.py --html app/src/main/assets/index.html --out /tmp/site --copy app/src/main/assets/ncz.js
-          PAFTA_SAYFA=/tmp/site/index.html node tests/tani.js
+          PAFTA_SAYFA=/tmp/site/index.html node tests/calistir.js
