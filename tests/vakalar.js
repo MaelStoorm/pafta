@@ -300,7 +300,7 @@ vaka('Telefon yan çevrilince sağdaki düğmelerin hepsi çizim alanında kalı
 
 vaka('DWG açılmak istenince ne yapılacağı yazar', async () => {
   loadBytes(new Uint8Array([65, 67, 49, 48]), 'a.dwg'); await new Promise(r => setTimeout(r, 150)); return $('toast').textContent;
-}, t => assert.match(t, /DWG dosyasını açamıyor.*DXF ya da NCZ/));
+}, t => assert.match(t, /DWG dosyası açılamadı.*DXF ya da NCZ/));
 
 // DXF metni: [kod, değer] çiftlerinden
 const DXF = `window.DX = (bol) => { const S = (ad, ...n) => [0, 'SECTION', 2, ad, ...n.flat(), 0, 'ENDSEC'];
@@ -397,6 +397,24 @@ vaka('KML penceresi: il seçilmeden çıktı yok, seçim hatırlanır, hak bir k
   assert.deepEqual(r.kay, [['test.kml', 'application/vnd.google-earth.kml+xml', '<?xml']]); assert.equal(r.kalan, 2); assert.equal(r.hatirla, '30'); assert.deepEqual(r.alti, [true, 4]);
   assert.match(r.yerel, /yerel ya da mevzi/); assert.match(r.onek, /İstanbul yakını/);
   assert.deepEqual(r.dosya, [{ sis: 'itrf', dom: 33 }, { sis: 'ed6', dom: 33 }, { sis: 'ed3', dom: 33 }, null]);
+});
+
+vaka('KML açma: Pafta KML\'si geri açılınca koordinat, ad, kot, renk ve kapalı alan aynı; KMZ (sıkıştırılmış) ve Google Earth biçemi de okunur', async () => {
+  T.model([T.cizgi('BİNA', [[420000, 4539000], [420020, 4539000], [420020, 4539018]], true), T.nokta('NİRENGİ', 'P.1', 419990, 4539030, 54.321), T.yazi('YAZI', 'ADA 101 & 5', 420090, 4539028, 3)]);
+  const bekle = ms => new Promise(f => setTimeout(f, ms)), ac = async (b, n) => { M = null; loadBytes(b, n); for (let i = 0; i < 40 && (!M || !$('busy').hidden); i++) await bekle(25); return M && M.items.map(i => [i.kind, i.L.name, i.name || i.text, i.xy.map(q => q.map(v => Math.round(v * 100) / 100)), i.closed, i.color, i.z]); };
+  const k = new TextEncoder().encode(buildKML(true, 'itrf', 30).kml), a = await ac(k, 'x.kml'), t = $('toast').textContent, proj = kmlDosyaSis(M.proj);
+  // KMZ: tarayıcının sıkıştırmasıyla küçük bir ZIP kurulur
+  const z = new Uint8Array(await new Response(new Blob([k]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()), ad = new TextEncoder().encode('doc.kml');
+  const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(8, 8, true); h.setUint32(18, z.length, true); h.setUint32(22, k.length, true); h.setUint16(26, ad.length, true);
+  const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(10, 8, true); c.setUint32(20, z.length, true); c.setUint32(24, k.length, true); c.setUint16(28, ad.length, true);
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, 1, true); e.setUint16(10, 1, true); e.setUint32(12, 46 + ad.length, true); e.setUint32(16, 30 + ad.length + z.length, true);
+  const zip = new Uint8Array(await new Blob([h.buffer, ad, z, c.buffer, ad, e.buffer]).arrayBuffer()), b = await ac(zip, 'x.kmz');
+  const g = await ac(new TextEncoder().encode('<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Arazi</name><Style id="s1"><LineStyle><color>ff00ffff</color></LineStyle></Style><StyleMap id="m"><Pair><key>normal</key><styleUrl>#s1</styleUrl></Pair></StyleMap><Placemark><name>Tarla</name><styleUrl>#m</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>\n 32.80,39.90,0 32.81,39.90,0 32.81,39.91,0 32.80,39.90,0 </coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>'), 'e.kml');
+  await ac(new TextEncoder().encode('<kml><Document></Document></kml>'), 'bos.kml'); return { a, t, proj, ayni: JSON.stringify(a) === JSON.stringify(b), g, bos: $('toast').textContent };
+}, r => {
+  assert.deepEqual(r.a.map(i => i.slice(0, 3)), [['Polygon', 'BİNA', ''], ['Point', 'NİRENGİ', 'P.1'], ['Text', 'YAZI', 'ADA 101 & 5']]); assert.deepEqual(r.a[0][3], [[420000, 4539000], [420020, 4539000], [420020, 4539018]]); assert.equal(r.a[0][4], true);
+  assert.deepEqual(r.a[1][3], [[419990, 4539030]]); assert.equal(r.a[1][6], 54.321); assert.match(r.t, /ITRF96 3°, DOM 30/); assert.deepEqual(r.proj, { sis: 'itrf', dom: 30 }); assert.ok(r.ayni, 'KMZ');
+  assert.deepEqual(r.g.map(i => [i[0], i[1], i[2], i[5]]), [['Polygon', 'Arazi', '', 'rgb(255,255,0)'], ['Text', 'Arazi', 'Tarla', 'rgb(255,255,0)']]); assert.equal(r.g[0][3].length, 3); assert.match(r.bos, /çizim bulunamadı/);
 });
 
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)

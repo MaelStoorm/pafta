@@ -216,8 +216,8 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
   <canvas id="cv"></canvas>
   <div class="empty" id="empty">
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="6"/><path d="M18 44 L26 20 L44 26 L38 46 Z"/><circle cx="18" cy="44" r="3" fill="currentColor"/><circle cx="26" cy="20" r="3" fill="currentColor"/><circle cx="44" cy="26" r="3" fill="currentColor"/><circle cx="38" cy="46" r="3" fill="currentColor"/></svg>
-    <h1>NCZ, DXF ya da NCN aç</h1>
-    <p>Netcad .NCZ ve AutoCAD .DXF çizimlerini, .NCN nokta dosyalarını telefonunda aç; koordinat oku, ölç, alan ve kübaj (hacim) hesapla.</p>
+    <h1 id="bosBas">NCZ, DXF ya da KML aç</h1>
+    <p>Netcad .NCZ ve AutoCAD <span id="bosDwg"></span>.DXF çizimlerini, KML ve .NCN dosyalarını telefonunda aç; koordinat oku, ölç, alan ve kübaj (hacim) hesapla.</p>
     <button class="bigbtn" id="emptyOpen">Dosya aç</button>
     <button class="ghost" id="newBtn">Nokta gir, çiz, hesapla</button>
     <button class="ghost" id="demoBtn">Örnek çizimi göster</button>
@@ -259,7 +259,7 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
   <div class="sh-body" id="shBody"></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<input type="file" id="fileIn" accept=".ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv" hidden>
+<input type="file" id="fileIn" accept=".ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv,.kml,.kmz" hidden>
 
 <script src="ncz.js"></script>
 <script>
@@ -1175,6 +1175,62 @@ function parseDXF(bytes){
   return {entities:E,layer_names:adlar,layer_colors:adlar.map(a=>kat.get(a).renk),gizli:adlar.filter(a=>kat.get(a).gizli),unsupported_geometry_types:disi,birim,dolu,version_name:'DXF'};
 }
 
+/* ---------- KML / KMZ açma ---------- */
+/*android:start*/
+// DWG: telefonda, ayrı bir iş parçacığında DXF'e çevrilir (dwg/okuyucu.js), sonra DXF gibi okunur. Dosya hiçbir yere gönderilmez.
+/*android:end*/
+let DWG_YAZI='', DWG_LISANS='';
+/*android:start*/DWG_YAZI='DWG, '; DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/mlightcad/libredwg-web<br>';/*android:end*/
+/*android:start*/const dwgMi=b=>b.length>6&&b[0]===65&&b[1]===67&&(b[2]===49||b[2]===50)&&b[3]>=48&&b[3]<=57; // "AC10.."
+const DWG_ACAR=()=>!IOS&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined';
+function dwgCevir(bytes){return new Promise((tamam,hata)=>{let w; try{w=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});}catch(e){hata(e);return;}
+  w.onmessage=e=>{w.terminate(); if(e.data&&e.data.dxf)tamam(new Uint8Array(e.data.dxf)); else hata(new Error((e.data||{}).hata||'okunamadı'));};
+  w.onerror=e=>{w.terminate(); hata(new Error(e.message||'okuyucu başlatılamadı'));};
+  const k=bytes.slice().buffer; w.postMessage(k,[k]);});}/*android:end*/
+function inflate(s){ // sıkıştırılmış ZIP içeriği (RFC 1951)
+  let p=0,b=0,n=0,o=new Uint8Array(Math.max(1024,s.length*5)),u=0;
+  const yer=k=>{if(u+k>o.length){const y=new Uint8Array(Math.max(o.length*2,u+k)); y.set(o.subarray(0,u)); o=y;}};
+  const bit=k=>{while(n<k){if(p>=s.length)throw new Error('zip'); b|=s[p++]<<n; n+=8;} const v=b&((1<<k)-1); b>>>=k; n-=k; return v;};
+  const agac=L=>{const c=new Uint16Array(16),f=new Uint16Array(16),t=new Uint16Array(L.length); L.forEach(l=>c[l]++); c[0]=0; for(let i=1;i<16;i++)f[i]=f[i-1]+c[i-1]; L.forEach((l,i)=>{if(l)t[f[l]++]=i;}); return {c,t};};
+  const sem=h=>{let k=0,ilk=0,y=0; for(let i=1;i<16;i++){k|=bit(1); const c=h.c[i]; if(k-c<ilk)return h.t[y+k-ilk]; y+=c; ilk=(ilk+c)<<1; k<<=1;} throw new Error('zip');};
+  const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const UB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],UE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  let son; do{son=bit(1); const t=bit(2); if(t===3)throw new Error('zip');
+    if(t===0){b=0;n=0; const l=s[p]|(s[p+1]<<8); p+=4; yer(l); o.set(s.subarray(p,p+l),u); u+=l; p+=l; continue;}
+    let H,D; if(t===1){H=agac(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8)); D=agac(Array(30).fill(5));}
+    else{const a=bit(5)+257,d=bit(5)+1,c=bit(4)+4,S=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],C=Array(19).fill(0); for(let i=0;i<c;i++)C[S[i]]=bit(3); const h=agac(C),L=[];
+      while(L.length<a+d){const v=sem(h); if(v<16)L.push(v); else{const e=v===16?L[L.length-1]:0, k=v===16?3+bit(2):v===17?3+bit(3):11+bit(7); for(let i=0;i<k;i++)L.push(e);}} H=agac(L.slice(0,a)); D=agac(L.slice(a));}
+    for(;;){const v=sem(H); if(v===256)break; if(v<256){yer(1); o[u++]=v; continue;} const l=LB[v-257]+bit(LE[v-257]), q=sem(D), g=UB[q]+bit(UE[q]); if(g>u)throw new Error('zip'); yer(l); for(let i=0;i<l;i++){o[u]=o[u-g]; u++;}}
+  }while(!son); return o.subarray(0,u);}
+function kmzKml(z){ // KMZ (ZIP) içindeki ilk .kml dosyası
+  const d=new DataView(z.buffer,z.byteOffset,z.length); let e=z.length-22; while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--; if(e<0)throw new Error('KMZ dosyası bozuk.');
+  let k=d.getUint32(e+16,true), en=null; for(let i=0,s=d.getUint16(e+10,true);i<s;i++){if(d.getUint32(k,true)!==0x02014b50)break; const a=d.getUint16(k+28,true), ad=new TextDecoder().decode(z.subarray(k+46,k+46+a));
+    if(/\.kml$/i.test(ad)&&(!en||/^doc\.kml$/i.test(ad)))en={m:d.getUint16(k+10,true),b:d.getUint32(k+20,true),y:d.getUint32(k+42,true)}; k+=46+a+d.getUint16(k+30,true)+d.getUint16(k+32,true);}
+  if(!en)throw new Error('KMZ içinde KML bulunamadı.'); const y=en.y+30+d.getUint16(en.y+26,true)+d.getUint16(en.y+28,true), v=z.subarray(y,y+en.b); if(en.m===0)return v; if(en.m===8)return inflate(v); throw new Error('KMZ sıkıştırması desteklenmiyor.');}
+const zipMi=b=>b.length>4&&b[0]===80&&b[1]===75&&b[2]===3&&b[3]===4;
+const kmlMi=(b,ad)=>/\.km[lz]$/i.test(ad||'')||(!/\.(ncn|txt|csv|xyz|dxf)$/i.test(ad||'')&&/<kml[\s>]/i.test(new TextDecoder().decode(b.subarray(0,1200))));
+function parseKML(bytes){ // enlem/boylam (WGS84) → ITRF96 3° TM; dilim çizimin ortasına göre seçilir
+  const X=new DOMParser().parseFromString(decodeText(zipMi(bytes)?kmzKml(bytes):bytes).replace(/^\ufeff/,''),'text/xml'); if(X.getElementsByTagName('parsererror').length)throw new Error('bu KML dosyası bozuk.');
+  const alt=(e,t)=>{for(const c of e.children)if(c.localName===t)return c; return null;}, yaz=(e,t)=>{const c=e&&alt(e,t); return c?c.textContent.trim():'';}, hep=(e,t)=>[...e.getElementsByTagNameNS('*',t)];
+  const renk=h=>{const m=/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h||''); return m?(0xff000000|parseInt(m[4]+m[3]+m[2],16))>>>0:null;};
+  const stil=e=>{const o={}; for(const [t,k] of [['LineStyle','c'],['IconStyle','n'],['LabelStyle','y'],['PolyStyle','p']]){const s=hep(e,t)[0]; if(s){const r=renk(yaz(s,'color')); if(r!=null)o[k]=r; if(k==='n'&&yaz(s,'scale')!==''&&+yaz(s,'scale')===0)o.yalniz=1;}} return o;};
+  const ST=new Map(); hep(X,'Style').forEach(s=>{const i=s.getAttribute('id'); if(i)ST.set(i,stil(s));}); hep(X,'StyleMap').forEach(s=>{const i=s.getAttribute('id'), p=alt(s,'Pair'), u=p&&yaz(p,'styleUrl').replace(/^.*#/,''); if(i&&u&&ST.has(u))ST.set(i,ST.get(u));});
+  const kor=e=>{const c=e&&hep(e,'coordinates')[0]; return c?c.textContent.trim().split(/\s+/).map(t=>t.split(',').map(Number)).filter(a=>a.length>1&&isFinite(a[0])&&isFinite(a[1])&&Math.abs(a[1])<85&&Math.abs(a[0])<=180):[];};
+  const ham=[]; hep(X,'Placemark').forEach(P=>{const ad=yaz(P,'name'), u=yaz(P,'styleUrl').replace(/^.*#/,''), s=Object.assign({},ST.get(u),alt(P,'Style')?stil(alt(P,'Style')):{}); let k=P.parentElement; while(k&&!['Folder','Document'].includes(k.localName))k=k.parentElement; const kat=(k&&yaz(k,'name'))||'KML';
+    let ilk=true; for(const t of ['Point','LineString','Polygon','LinearRing'])hep(P,t).forEach(g=>{if(t==='LinearRing'&&g.parentElement&&/BoundaryIs$/.test(g.parentElement.localName))return;
+      if(t==='Polygon')hep(g,'LinearRing').forEach((h,i)=>{const c=kor(h); if(c.length>2){ham.push({t,kat,s,c,ad:ilk&&!i?ad:''}); ilk=false;}}); else{const c=kor(g); if(c.length>(t==='Point'?0:1)){ham.push({t,kat,s,c,ad:t==='Point'||ilk?ad:''}); ilk=false;}}});});
+  if(!ham.length)throw new Error('bu KML dosyasında çizim bulunamadı.');
+  let a=Infinity,b=-Infinity; ham.forEach(h=>h.c.forEach(q=>{if(q[0]<a)a=q[0]; if(q[0]>b)b=q[0];})); const dom=Math.round((a+b)/2/3)*3, E=[], katlar=[];
+  ham.forEach(h=>{if(!katlar.includes(h.kat))katlar.push(h.kat); const cs=h.c.map(q=>{const [y,x]=tmIleri(q[1],q[0],dom,'grs80',1); return {x:y,y:x,z:q[2]||0};}), r=h.t==='Point'?h.s.n??h.s.y??h.s.c:h.s.c??h.s.p;
+    if(h.t==='Point'&&h.s.yalniz&&h.ad){E.push({geometry_kind:'Text',layer_name:h.kat,layer_code:0,color_argb:h.s.y??r??null,label_text:h.ad,text_height:1,coordinates:[cs[0]]});return;}
+    if(h.t==='Point'){E.push({geometry_kind:'Point',layer_name:h.kat,layer_code:0,color_argb:r??null,name:h.ad,coordinates:[cs[0]]});return;}
+    const k=cs[0], z=cs[cs.length-1], kap=h.t!=='LineString'||(cs.length>3&&k.x===z.x&&k.y===z.y); if(kap&&cs.length>3&&Math.hypot(k.x-z.x,k.y-z.y)<1e-6)cs.pop();
+    E.push({geometry_kind:kap?'Polygon':cs.length>2?'Polyline':'Line',layer_name:h.kat,layer_code:0,color_argb:r??null,is_closed:kap,coordinates:cs});
+    if(h.ad&&kap){const X0=Math.min(...cs.map(c=>c.x)),X1=Math.max(...cs.map(c=>c.x)),Y0=Math.min(...cs.map(c=>c.y)),Y1=Math.max(...cs.map(c=>c.y)), bo=Math.min((X1-X0)/Math.max(h.ad.length,4)*1.1,(Y1-Y0)/5);
+      E.push({geometry_kind:'Text',layer_name:h.kat,layer_code:0,color_argb:r??null,label_text:h.ad,text_height:Math.max(.2,bo),coordinates:[{x:(X0+X1)/2-h.ad.length*bo*.28,y:(Y0+Y1)/2-bo/2,z:0}]});}});
+  return {entities:E,layer_names:katlar,layer_colors:katlar.map(()=>0xffe8e8e8),version_name:'KML',projection_text:`ITRF / 3 / Zone ${dom}`,kmlDom:dom};
+}
+
 /* ---------- çizimi modele çevir ---------- */
 // Çizimin asıl kutusu: dosyada ülke koordinatlı çizimin yanında 0,0 civarında yerel detaylar (kolon/temel çizimleri) olabilir;
 // o zaman sığdırma ve orijin ülke koordinatlı kısma göre yapılır, yerel detaylar yine çizilir.
@@ -1718,11 +1774,11 @@ function pdfFromJpeg(jpg,w,h,pw,ph){
 }
 function openAbout(){
   sheet('Pafta hakkında',`<div class="about">
-    <p><b>Pafta</b>, NCZ ve DXF çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
+    <p><b>Pafta</b>, NCZ, ${DWG_YAZI}DXF ve KML çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyalarınız cihazınızda açılır, hiçbir yere gönderilmez. Son açtığınız dosyaların kopyası, tekrar açabilmeniz için yalnızca bu cihazda saklanır; listeden × ile silebilirsiniz.</p>
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
     <button class="plusban" id="abPlus"><b>${isPlus()?'Pafta Plus ✦ etkin':'Pafta Plus ✦'}</b><span>${isPlus()?'Teşekkürler!':'Azimutla çizim, yazı, kenar ölçüleri, sınırsız ve damgasız çıktı'}</span></button>
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
-    <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmi olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
+    <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>${DWG_LISANS}App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmi olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
     <p class="note">Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.</p>
     ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne${M.yay?` · ${M.yay} yay`:''}${M.egriAtla?` · okunamayan ${M.egriAtla} daire/yay`:''}${M.bayrak?` · ${M.bayrak} çizgide kapalı bayrağı koordinatla uyuşmuyor (koordinata göre çizildi)`:''}</p>`:''}
   </div>`);  $('abPlus').onclick=()=>openPlus();
@@ -2159,21 +2215,24 @@ function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun s
   $('lpVaz').onclick=()=>{closeSheet(); toast('Dosya açılmadı, çalışman olduğu gibi duruyor');};
   return true;
 }
-function loadBytes(bytes,name){
+function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
+  /*android:start*/if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
+    if(bytes.length>60e6){toast('Bu DWG çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
+    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(()=>{$('busy').hidden=true; toast('Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
   if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
-  $('busy').hidden=false; const dxf=dxfMi(bytes,name);
+  $('busy').hidden=false; const kml=!asil&&kmlMi(bytes,name), dxf=!!asil||(!kml&&dxfMi(bytes,name));
   setTimeout(()=>{
     try{
-      const r=dxf?parseDXF(bytes):parseNCZ(bytes), m=buildModel(r,name); if(r.gizli){m.layers.forEach(l=>{if(r.gizli.includes(l.name))l.visible=false;}); if(!m.layers.some(l=>l.visible))m.layers.forEach(l=>{l.visible=true;});} M=m; syncUser(); TIN=null;
+      const r=kml?parseKML(bytes):dxf?parseDXF(bytes):parseNCZ(bytes), m=buildModel(r,name); if(r.gizli){m.layers.forEach(l=>{if(r.gizli.includes(l.name))l.visible=false;}); if(!m.layers.some(l=>l.visible))m.layers.forEach(l=>{l.visible=true;});} M=m; syncUser(); TIN=null;
       $('empty').hidden=true; $('fabs').hidden=false; $('scale').hidden=false; $('fname').textContent=name;
       ['bLayers','bCoord','bMeasure','bExport','bTools'].forEach(id=>$(id).disabled=false);
       clearMode();
       resize(); fit();
       const un=Object.values(M.unsupported).reduce((a,b)=>a+b,0);
       const mm={4:'milimetre',5:'santimetre'}[r.birim];
-      toast(r.dolu?'Çizim çok büyük: ilk '+M.items.length.toLocaleString('tr-TR')+' nesne gösteriliyor':mm&&!ulkeKoor([(M.box[0]+M.box[2])/2,(M.box[1]+M.box[3])/2])?'Bu çizim '+mm+' olarak kaydedilmiş: ölçülerde “m” yazan değerler '+mm+' olabilir':M.items.length+' nesne · '+M.layers.length+' katman');
-      sonEkle(bytes,name);
-    }catch(e){ if(!dxf&&!/\.(dwg|dgn)$/i.test(name||'')&&bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast(/\.(dwg|dgn)$/i.test(name||'')?'Pafta '+name.split('.').pop().toUpperCase()+' dosyasını açamıyor. Çizimi DXF ya da NCZ olarak kaydedip yeniden dene.':'Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
+      toast(r.kmlDom!=null?M.items.length+' nesne · koordinatlar ITRF96 3°, DOM '+r.kmlDom:r.dolu?'Çizim çok büyük: ilk '+M.items.length.toLocaleString('tr-TR')+' nesne gösteriliyor':mm&&!ulkeKoor([(M.box[0]+M.box[2])/2,(M.box[1]+M.box[3])/2])?'Bu çizim '+mm+' olarak kaydedilmiş: ölçülerde “m” yazan değerler '+mm+' olabilir':M.items.length+' nesne · '+M.layers.length+' katman');
+      sonEkle(asil||bytes,name);
+    }catch(e){ if(!dxf&&!kml&&!/\.(dwg|dgn)$/i.test(name||'')&&bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast(/\.(dwg|dgn)$/i.test(name||'')?'Bu '+name.split('.').pop().toUpperCase()+' dosyası açılamadı. Çizimi DXF ya da NCZ olarak kaydedip yeniden dene.':'Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
     $('busy').hidden=true;
   },30);
 }
@@ -2221,9 +2280,11 @@ function degerlendir(){
   const v='1.8.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
-    const kml="Çizimini KML olarak kaydedip Google Earth'te uydu görüntüsünün üstünde açabilirsin: Dışa aktar, KML, sonra çizimin hangi ilin yakınında olduğunu seç.";
-    sheet('Pafta 1.8.0',`<div class="plusg"><div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ios?ico('yazi')+'<span>DXF çizimleri açılıyor</span>':ico('konum')+'<span>Çizim uydu görüntüsünde</span>'}</div>${ios?`<div>${ico('konum')}<span>Konumum ve aplikasyon</span></div><div>${ico('olcu')}<span>Yan ekranda bütün düğmeler</span></div>`:''}</div>
-      <p class="note">${kml}${ios?" AutoCAD ve Netcad'den kaydedilen DXF çizimlerini de artık doğrudan açabilirsin.":''}</p>
+    let kutu=`<div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ico('konum')}<span>KML ve KMZ açma</span></div>`, not="Çizimini KML olarak kaydedip Google Earth'te uydu görüntüsünün üstünde açabilirsin: Dışa aktar, KML, sonra çizimin hangi ilin yakınında olduğunu seç. Google Earth'te çizdiğin KML ve KMZ dosyaları da Pafta'da açılıyor.";
+    if(ios){kutu+=`<div>${ico('yazi')}<span>DXF çizimleri açılıyor</span></div><div>${ico('konum')}<span>Konumum ve aplikasyon</span></div>`; not+=" AutoCAD ve Netcad'den kaydedilen DXF çizimlerini de artık doğrudan açabilirsin.";}
+    /*android:start*/if(!ios){kutu=`<div>${ico('yazi')}<span>DWG çizimleri açılıyor</span></div>`+kutu; not="AutoCAD DWG dosyalarını artık doğrudan açabilirsin; çevirme telefonunda yapılır, internet gerekmez. "+not;}/*android:end*/
+    sheet('Pafta 1.8.0',`<div class="plusg">${kutu}</div>
+      <p class="note">${not}</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
     $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();
 
@@ -2695,6 +2756,7 @@ function dxfPlus(g,n,txt,h,box,gor){ // DXF: kullanıcı yazıları, kenar ölç
     const my=(a.y+b.y)/2, mx=(a.x+b.x)/2; g(0,'TEXT');g(8,'KENAR_OLCULERI');g(10,n(my));g(20,n(mx));g(30,0);g(40,n(h*0.8));g(50,n(an));g(72,1);g(11,n(my));g(21,n(mx));g(31,0);g(1,L.toFixed(2));}));
   if(!isPlus()&&box){const [x1,y0]=[box[2],box[1]]; g(0,'TEXT');g(8,'PAFTA_DAMGA');g(10,n(x1));g(20,n(y0-h*2.2));g(30,0);g(40,n(h));g(72,2);g(11,n(x1));g(21,n(y0-h*2.2));g(31,0);g(1,txt(IOS?'Pafta ile oluşturuldu · App Store':'Pafta ile oluşturuldu · Google Play / App Store'));}
 }
+/*android:start*/if(DWG_ACAR()){$('bosBas').textContent='NCZ, DWG ya da DXF aç'; $('bosDwg').textContent='.DWG / ';}/*android:end*/
 plusGorunum();
 resize();
 </script>

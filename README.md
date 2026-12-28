@@ -4,6 +4,8 @@ NCZ çizimlerini telefonda açmak, koordinat okumak, mesafe ve alan ölçmek ve 
 
 NCZ okuma kısmı (`ncz.js`), Erdinç Örsan ÜNAL'ın GPL lisanslı [Jeomatik NCZ Reader](https://github.com/erdincunal/Jeomatik-NCZ-Reader) projesindeki `ncz_pure.py` dosyasından JavaScript'e aktarılarak türetilmiştir (Copyright © 2026 Erdinç Örsan ÜNAL, GPL-2.0-or-later).
 
+Android sürümünde DWG dosyalarını açan bölüm (`app/src/main/assets/dwg/`), GNU LibreDWG'nin tarayıcı derlemesidir ([@mlightcad/libredwg-web](https://github.com/mlightcad/libredwg-web), GNU GPL sürüm 3 veya sonrası). Deneme çizimi `tests/ornek/sample_2018.dwg` de LibreDWG'nin örnek dosyasıdır. Ayrı bir iş parçacığında çalışan bağımsız bir çeviricidir: DWG alır, DXF verir. iOS sürümünde bulunmaz.
+
 iOS sürümünün Apple App Store üzerinden dağıtılması için telif sahibinden GPL'e ek bir dağıtım izni alınmıştır (10 Ekim 2026). İznin metni: [docs/ios-ek-izin.md](docs/ios-ek-izin.md). Bu izin GPL lisansını ya da başkalarının bu lisanstaki haklarını değiştirmez. Pafta, Jeomatik tarafından yayımlanmış ya da resmi olarak desteklenen bir uygulama değildir.
 
 Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.

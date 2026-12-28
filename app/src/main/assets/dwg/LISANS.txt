@@ -1,0 +1,8 @@
+Bu klasördeki libredwg-web.js ve libredwg-web.wasm dosyaları GNU LibreDWG kütüphanesinin tarayıcı derlemesidir
+(@mlightcad/libredwg-web 0.10.2). okuyucu.js bu kütüphaneyi çağıran küçük bir çeviricidir.
+
+Lisans: GNU Genel Kamu Lisansı (GNU GPL), sürüm 3 veya sonrası.
+Lisans metni: COPYING.txt (bu klasörde)
+Kaynak kod: https://github.com/mlightcad/libredwg-web ve https://www.gnu.org/software/libredwg/
+
+This folder contains GNU LibreDWG built for the web, licensed under the GNU GPL version 3 or later.

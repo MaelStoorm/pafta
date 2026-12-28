@@ -13,6 +13,7 @@ from pathlib import Path
 YASAK = [
     r"AndroidBridge", r"android:start", r"android:end", r"rewarded", r"[Rr]ewardedAd", r"[Ii]nterstitial",
     r"purchase", r"[Bb]illing", r"workers\.dev", r"__vekil__", r"[Pp]roxy", r"ExtraCSS",
+    r"[Ll]ibre[Dd][Ww][Gg]", r"dwg/", r"okuyucu\.js",
     r"URLSession", r"registerForRemoteNotifications", r"aps-environment", r"Reminders",
 ]
 hatalar = []
