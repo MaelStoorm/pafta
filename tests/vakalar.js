@@ -348,6 +348,20 @@ dxfVaka('DXF: Windows-1254 yazı, çok satırlı MTEXT, adsız uzantı, milimetr
   await AC('AutoCAD Binary DXF\r\n\x1a\0xxxx'); const c = $('toast').textContent; await AC(DX({ ENTITIES: [] })); return { a, b, c, d: $('toast').textContent, m: M };
 }, r => { assert.deepEqual(r.a, ['İŞLİ °', 'Bir', 'Iki']); assert.match(r.b, /milimetre/); assert.match(r.c, /ASCII DXF/); assert.match(r.d, /çizim bulunamadı/); assert.equal(r.m, null); });
 
+vaka('Plus ekranı: kilitli araca basınca o aracın kutusu, doğrudan açılınca kısa açıklama çıkar; Plus etkinken ikisi de yok', () => {
+  const kutu = () => ($('shBody').querySelector('.plusw') || {}).textContent || '', not = () => ($('shBody').querySelector('.plusb + .note') || {}).textContent || '', liste = () => [...$('shBody').querySelectorAll('.plusg span')].map(e => e.textContent), r = { arac: {} };
+  for (const t of ['azim', 'yazi', 'semt', 'olcu']) { openTools(); $('shBody').querySelector(`[data-t="${t}"]`).click(); r.arac[t] = [kutu(), not()]; }
+  konumAc(); r.arac.konum = [kutu(), not()]; openPlus('antet'); r.arac.antet = [kutu(), not()];
+  localStorage.setItem('pafta.cikti', JSON.stringify({ ay: new Date().getFullYear() + '-' + (new Date().getMonth() + 1), n: PLUS_FREE })); r.izin = ciktiIzin(); r.arac.cikti = [kutu(), not()];
+  needPlus(); r.diger = [kutu(), not()]; openPlus(); r.duz = [kutu(), not()]; r.liste = liste(); r.hak = PLUS_FREE;
+  window.__plusTest = true; openPlus(); r.etkin = [kutu(), not(), !!$('shBody').querySelector('.plusb')]; r.etkinListe = liste(); return r;
+}, r => {
+  const bas = { azim: "Azimutla çizim Plus'ta.", yazi: "Yazı ekleme Plus'ta.", semt: "Semt ve mesafe Plus'ta.", olcu: "Kenar ölçüleri Plus'ta.", konum: "Konumum Plus'ta.", antet: "PDF alt bilgisi Plus'ta.", cikti: `Bu ayki ${r.hak} ücretsiz çıktın bitti` };
+  for (const k in bas) { assert.ok(r.arac[k][0].startsWith(bas[k]), k + ': ' + r.arac[k][0]); assert.equal(r.arac[k][1], '', k); }
+  assert.equal(r.izin, false); assert.deepEqual(r.diger, ["Bu araç Pafta Plus'ta.", '']); assert.equal(r.duz[0], ''); assert.ok(r.duz[1].startsWith(`Ücretsiz sürümde ayda ${r.hak} çıktı alırsın`));
+  assert.deepEqual(r.etkin, ['', '', false]); assert.equal(r.liste.length, 8); assert.ok(r.liste.includes("PDF'te adın ya da firman")); assert.deepEqual(r.etkinListe, r.liste);
+});
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

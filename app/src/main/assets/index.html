@@ -169,6 +169,8 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .plusp button[aria-pressed="true"]{border-color:#ffd23f;background:#ffd23f12}
 .plusp b{font-size:13px;color:var(--muted)}.plusp span{font-size:19px;font-weight:800}.plusp small{font-size:11.5px;color:#ffd23f}
 .plusl{margin:0;text-align:center;font-size:11px;line-height:1.45;color:var(--muted)}.plusl a{color:inherit;text-decoration:underline}
+/* Kısa ekranda "Plus'a geç" kaydırmadan görünsün */
+@media (max-height:700px){.sheet-in:has(.plusp){max-height:94vh}.plusg{gap:5px 10px;margin-bottom:10px}}
 .plusf{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}.plusf .linkb{display:inline-block;margin:0;padding:12px 8px;min-height:44px;font-size:14px;font-weight:700;color:var(--ink)}
 .linkb{display:block;margin:4px auto 0;border:0;background:transparent;color:var(--muted);font-size:13px;text-decoration:underline;padding:8px}
 .arow{display:flex;gap:8px;align-items:center;margin:6px 0}.arow .inp{flex:1;min-width:0}
@@ -2411,9 +2413,18 @@ const IC={ // küçük çizgi simgeler
   konum:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
   kilit:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 const ico=(k,c)=>`<svg class="${c||'ic'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const PLUS_LIST=[['konum','Konumum ve aplikasyon'],['azim','Azimutla çizim'],['yazi','Yazı ekleme'],['olcu','Kenar ölçüleri'],['semt','Semt ve kot farkı'],['cikti','Sınırsız çıktı'],
-  ['bant','Reklamsız'],
+const PLUS_LIST=[['konum','Konumum ve aplikasyon'],['azim','Azimutla çizim'],['yazi','Çizime yazı ekleme'],['olcu','Kenar ölçüleri'],['semt','Semt, mesafe, kot farkı'],['cikti','Sınırsız, damgasız çıktı'],
+  ['yazi',"PDF'te adın ya da firman"],['bant','Reklamsız'],
   ];
+// Kilitli bir araca basınca Plus ekranının üstünde çıkan cümle (openPlus'ın why değerine göre)
+const PLUS_NEDEN={
+  konum:"Konumum Plus'ta. Çizimin üzerinde nerede durduğunu gör, seçtiğin noktaya yön ve mesafeyle git. Telefon GPS'i genelde 3-10 m sapar.",
+  azim:"Azimutla çizim Plus'ta. Noktaya dokun, semti ve mesafeyi yaz, kenar çizilsin. Şekli kapatınca alanı da çıkar.",
+  yazi:"Yazı ekleme Plus'ta. Ada, parsel ya da notunu çizimin üzerine yaz. Yazın PDF ve DXF çıktısına da geçer.",
+  semt:"Semt ve mesafe Plus'ta. İki noktaya dokun, semti ve mesafeyi gör. Noktalar kotluysa kot farkı da çıkar.",
+  olcu:"Kenar ölçüleri Plus'ta. Çizdiğin şekillerin kenar uzunlukları üzerine yazılır, PDF ve DXF çıktısına da geçer.",
+  antet:"PDF alt bilgisi Plus'ta. Çıktının altında Pafta yerine kendi adın ya da firman yazar.",
+  cikti:`Bu ayki ${PLUS_FREE} ücretsiz çıktın bitti, yenisi ayın başında gelir. Plus'ta sınır yok, hemen devam edebilirsin.`};
 let plusPlan='yil';
 const IOS=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
 // Mağaza fiyatı metninden sayı ("₺799,99", "799,99 TL", "$7.99", "1.299,99 ₺")
@@ -2433,13 +2444,13 @@ function openPlus(why,ic){if(!ic)openPlus.bitti=false;
   const on=isPlus(), pr=plusFiyat(), yok=!pr.ay&&!pr.yil;
   if(!pr.yil&&pr.ay&&plusPlan==='yil')plusPlan='ay'; if(!pr.ay&&pr.yil&&plusPlan==='ay')plusPlan='yil';
   const bekle=openPlus.bitti?'Fiyat alınamadı':'Fiyat yükleniyor…';
-  const head=on?'':why==='cikti'?`<p class="plusw">Bu ayki ${PLUS_FREE} ücretsiz çıktın bitti. Ayın başında yenilenir.</p>`:why?`<p class="plusw">Bu araç Pafta Plus'ta.</p>`:'';
-  sheet(on?'Pafta Plus ✦ etkin':'Pafta Plus ✦',`${head}${on?'':'<p class="plusb">Sahada noktanı bul, sınırsız çıktı al.</p>'}
+  const head=on||!why?'':`<p class="plusw">${PLUS_NEDEN[why]||"Bu araç Pafta Plus'ta."}</p>`;
+  sheet(on?'Pafta Plus ✦ etkin':'Pafta Plus ✦',`${head}${on?'':'<p class="plusb">Sahada noktanı bul, çıktını damgasız teslim et.</p>'}${on||why?'':`<p class="note">Ücretsiz sürümde ayda ${PLUS_FREE} çıktı alırsın, PDF ve DXF'e Pafta damgası basılır. Plus'ta sınır, damga ve reklam yok.</p>`}
     <div class="plusg">${PLUS_LIST.map(([k,a])=>`<div>${ico(k)}<span>${a}</span>${on?'<i>✓</i>':''}</div>`).join('')}</div>
     ${on?`<p class="note" style="text-align:center">Aboneliğini ${IOS?'App Store':'Google Play'} hesabındaki abonelik ayarlarından yönetebilirsin.</p>`:`
     <div class="plusp"><button data-plan="yil" aria-pressed="${plusPlan==='yil'}"><b>Yıllık</b><span>${pr.yil?esc(pr.yil):pr.ay?'Şu an yok':bekle}</span><small>${pr.ind?esc(pr.ind):'12 ay'}</small>${pr.aylik?`<em>Ayda ${esc(pr.aylik)}</em>`:''}</button>
       <button data-plan="ay" aria-pressed="${plusPlan==='ay'}"><b>Aylık</b><span>${pr.ay?esc(pr.ay):pr.yil?'Şu an yok':bekle}</span><small>İstediğin an iptal</small></button></div>
-    ${yok&&openPlus.bitti?`<p class="plusw">Mağaza fiyatlarına ulaşılamadı${pr.hata?` (${esc(pr.hata)})`:''}. Google Play'in güncel olduğundan ve bir Google hesabıyla giriş yapıldığından emin ol. <button class="linkb" id="plusTekrar">Tekrar dene</button></p>`:''}
+    ${yok&&openPlus.bitti?`<p class="plusw">Mağaza fiyatlarına ulaşılamadı${pr.hata?` (${esc(pr.hata)})`:''}. ${IOS?'İnternet bağlantını ve App Store hesabına giriş yaptığını kontrol et.':"Google Play'in güncel olduğundan ve bir Google hesabıyla giriş yapıldığından emin ol."} <button class="linkb" id="plusTekrar">Tekrar dene</button></p>`:''}
     <button class="bigbtn" id="plusGo" style="width:100%">Plus'a geç</button>
     <p class="plusf">Temel özellikler her zaman ücretsiz · <button class="linkb" id="plusRestore">Geri yükle</button></p>
     <p class="plusl">Yıllık plan 12 ay, aylık plan 1 ay sürer. Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse aynı ücretle otomatik yenilenir; ödeme ${IOS?'Apple Kimliği':'Google Play'} hesabından alınır. İptal için mağaza hesabındaki abonelik ayarlarını kullanabilirsin.<br>
