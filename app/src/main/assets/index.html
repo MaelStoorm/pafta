@@ -259,7 +259,7 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
   <div class="sh-body" id="shBody"></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<input type="file" id="fileIn" accept=".ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv,.kml,.kmz,.geojson,.json" hidden>
+<input type="file" id="fileIn" accept=".ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv,.kml,.kmz,.geojson,.json,.tif,.tiff,.jpg,.jpeg,.png,.jgw,.pgw,.tfw,.wld" hidden>
 
 <script src="ncz.js"></script>
 <script>
@@ -1336,9 +1336,9 @@ function resize(){
 }
 function fit(){
   if(!M)return; const r=cv.getBoundingClientRect(), pad=28, sol=Math.min(r.right-58,...[...$('fabs').children].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().left)), padR=r.right-sol+40; // sağda düğmeler (yan çevrilince birkaç sütun) ve nokta adlarının payı
-  const w=Math.max(M.box[2]-M.box[0],10), h=Math.max(M.box[3]-M.box[1],10);
+  const B=ALT&&!M.items.length&&!UP.length&&!US.length&&!UT.length?ALT.box:M.box, w=Math.max(B[2]-B[0],10), h=Math.max(B[3]-B[1],10);
   const s=Math.min((r.width-pad-padR)/w,(r.height-pad*2)/h);
-  const cx=(M.box[0]+M.box[2])/2-M.ox, cy=(M.box[1]+M.box[3])/2-M.oy;
+  const cx=(B[0]+B[2])/2-M.ox, cy=(B[1]+B[3])/2-M.oy;
   view.s=s; view.tx=(pad+r.width-padR)/2-cx*s; view.ty=r.height/2+cy*s; draw();
 }
 const toS=(x,y)=>[(x-M.ox)*view.s+view.tx, -(y-M.oy)*view.s+view.ty];
@@ -1346,6 +1346,7 @@ const toW=(sx,sy)=>[(sx-view.tx)/view.s+M.ox, -(sy-view.ty)/view.s+M.oy];
 function draw(){
   const W=cv.width,H=cv.height; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   if(!M)return;
+  altCiz(ctx,dpr*view.s,y=>dpr*(view.tx+(y-M.ox)*view.s),x=>dpr*(view.ty-(x-M.oy)*view.s));
   // çizgiler
   ctx.lineJoin='round'; ctx.lineCap='round';
   M.paths.forEach(g=>{if(!g.L.visible)return;
@@ -1547,8 +1548,14 @@ function closeSheet(){$('sheet').hidden=true; openPlus.on=false;}
 $('shClose').onclick=closeSheet; $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet();});
 function openLayers(){
   const rows=M.layers.map((L,i)=>`<button class="lyr" role="switch" aria-checked="${L.visible}" data-i="${i}"><span class="dot" style="background:${L.color}"></span><span class="nm">${esc(L.name)}</span><span class="cnt">${L.count}</span><span class="sw"></span></button>`).join('');
-  sheet('Katmanlar ('+M.layers.length+')',`<button class="lyr" role="switch" id="lNames" aria-checked="${showNames}"><span class="nm">Nokta adlarını göster</span><span class="sw"></span></button><div class="two" style="margin-top:10px"><button id="lAll">Hepsini göster</button><button id="lNone">Hepsini gizle</button></div>${rows}`);
-  $('shBody').onclick=e=>{if(e.target.closest('#lNames')){showNames=!showNames;$('lNames').setAttribute('aria-checked',showNames);$('zNames').setAttribute('aria-pressed',showNames);draw();return;}
+  const alt=ALT?`<button class="lyr" role="switch" id="lAlt" aria-checked="${ALT.gor}"><span class="nm">Altlık: ${esc(ALT.ad)}</span><span class="sw"></span></button>
+    <div class="seg" id="lAltOp" style="margin:8px 0">${[25,50,75,100].map(v=>`<button type="button" data-v="${v}" aria-pressed="${ALT.op*100===v}">%${v}</button>`).join('')}</div><div class="two" style="margin-bottom:10px"><button id="lAltGit">Görüntüye git</button><button id="lAltSil">Görüntüyü kaldır</button></div>`
+    :`<button class="lyr" id="lAltEk"><span class="nm">Altlık görüntü ekle</span><span class="cnt">GeoTIFF, JPG + JGW</span></button>`;
+  sheet('Katmanlar ('+M.layers.length+')',alt+`<button class="lyr" role="switch" id="lNames" aria-checked="${showNames}"><span class="nm">Nokta adlarını göster</span><span class="sw"></span></button><div class="two" style="margin-top:10px"><button id="lAll">Hepsini göster</button><button id="lNone">Hepsini gizle</button></div>${rows}`);
+  $('shBody').onclick=e=>{const o=e.target.closest('#lAltOp button'); if(o){ALT.op=+o.dataset.v/100; openLayers(); draw(); return;}
+    if(e.target.closest('#lAltEk')){openFile();return;} if(e.target.closest('#lAlt')){ALT.gor=!ALT.gor; $('lAlt').setAttribute('aria-checked',ALT.gor); draw(); return;}
+    if(e.target.id==='lAltSil'){ALT.im.width=0; ALT=null; openLayers(); draw(); return;} if(e.target.id==='lAltGit'){closeSheet(); const b=M.box; M.box=ALT.box; fit(); M.box=b; return;}
+    if(e.target.closest('#lNames')){showNames=!showNames;$('lNames').setAttribute('aria-checked',showNames);$('zNames').setAttribute('aria-pressed',showNames);draw();return;}
     const b=e.target.closest('.lyr'); if(b){const L=M.layers[+b.dataset.i]; L.visible=!L.visible; b.setAttribute('aria-checked',L.visible); draw();}
     if(e.target.id==='lAll'||e.target.id==='lNone'){const v=e.target.id==='lAll'; M.layers.forEach(L=>L.visible=v); openLayers(); draw();}};
 }
@@ -1607,9 +1614,11 @@ function tmGeri(Y,X,lon0,el,k0){ // Snyder, enine Merkatör tersi: [enlem, boyla
   const la=p-(N*Math.tan(p)/R)*(D*D/2-(5+3*T+10*C-4*C*C-9*ep2)*D**4/24+(61+90*T+298*C+45*T*T-252*ep2-3*C*C)*D**6/720);
   const lo=(D-(1+2*T+C)*D**3/6+(5-2*C+28*T-3*C*C+8*ep2+24*T*T)*D**5/120)/Math.cos(p);
   return [la/r,lon0+lo/r];}
-function ed50ToWgs(lat,lon){ // wgsToEd50'nin tersi (aynı 3 parametre)
+// ED50 → WGS84, Türkiye için EPSG:1784 (Z ekseninde dönüklük ve ölçek dahil, yaklaşık 2 m)
+const ED7={x:-84.1,y:-101.8,z:-129.7,r:0.468/3600*Math.PI/180,m:1+1.05e-6};
+function ed50ToWgs(lat,lon){ // wgsToEd50'nin tersi
   const r=Math.PI/180, [a,f]=ELL.intl, e2=f*(2-f), p=lat*r, l=lon*r, N=a/Math.sqrt(1-e2*Math.sin(p)**2);
-  const X=N*Math.cos(p)*Math.cos(l)-87, Y=N*Math.cos(p)*Math.sin(l)-98, Z=N*(1-e2)*Math.sin(p)-121;
+  const x0=N*Math.cos(p)*Math.cos(l), y0=N*Math.cos(p)*Math.sin(l), X=ED7.x+ED7.m*(x0-ED7.r*y0), Y=ED7.y+ED7.m*(ED7.r*x0+y0), Z=ED7.z+ED7.m*N*(1-e2)*Math.sin(p);
   const a2=6378137, f2=1/298.257223563, e22=f2*(2-f2), q=Math.hypot(X,Y); let pp=Math.atan2(Z,q*(1-e22));
   for(let i=0;i<6;i++){const n=a2/Math.sqrt(1-e22*Math.sin(pp)**2); pp=Math.atan2(Z+e22*n*Math.sin(pp),q);}
   return [pp/r,Math.atan2(Y,X)/r];}
@@ -1738,6 +1747,7 @@ function buildPDF(onlyVis){
   const P=(x,y)=>[ax+aw/2+(x-F.cx)*s, ay+ah/2-(y-F.cy)*s];
   const vis=L=>!onlyVis||L.visible;
   g.save(); g.beginPath(); g.rect(ax,ay,aw,ah); g.clip();
+  altCiz(g,s,y=>ax+aw/2+(y-F.cx)*s,x=>ay+ah/2-(x-F.cy)*s);
   g.lineJoin='round'; g.lineCap='round';
   M.paths.forEach(p=>{if(!vis(p.L))return; g.setTransform(s,0,0,-s,ax+aw/2+(p.ox-F.cx)*s, ay+ah/2+(F.cy-p.oy)*s); g.lineWidth=0.25*px/s; if(p.fill){g.globalAlpha=.45; g.fillStyle=printColor(p.color); g.fill(p.p); g.globalAlpha=1; return;} g.strokeStyle=printColor(p.color); g.stroke(p.p);});
   g.setTransform(1,0,0,1,0,0);
@@ -2234,10 +2244,99 @@ function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun s
   $('lpVaz').onclick=()=>{closeSheet(); toast('Dosya açılmadı, çalışman olduğu gibi duruyor');};
   return true;
 }
+/* ---------- altlık görüntü (ortofoto) ----------
+   GeoTIFF ya da konum dosyalı (JGW, PGW, TFW) JPG, PNG ve TIFF, çizimin altına yerleştirilir. Görüntü telefona sığacak
+   boya küçültülür ve yalnızca uygulama açıkken bellekte durur; hiçbir yere gönderilmez, saklanmaz. */
+const ALT_KENAR=4096, ALT_ALAN=12e6;
+let ALT=null, altBek={}; // ALT: {ad,im,k:[a,b,c,d,e,f] → Y=a·sütun+b·satır+c, X=d·sütun+e·satır+f,box,gor,op}; altBek: eşini bekleyen görüntü ya da konum dosyası
+const wldMi=ad=>/\.(jgwx?|jpgw|pgwx?|pngw|tfwx?|tifw|wld)$/i.test(ad||''), kapaliMi=ad=>/\.(ecw|jp2|j2k|sid)$/i.test(ad||'');
+const resimTur=b=>b.length<12?'':b[0]===0xff&&b[1]===0xd8&&b[2]===0xff?'jpeg':b[0]===0x89&&b[1]===0x50&&b[2]===0x4e?'png':(b[0]===73&&b[1]===73&&(b[2]===42||b[2]===43)&&!b[3])||(b[0]===77&&b[1]===77&&!b[2]&&(b[3]===42||b[3]===43))?'tiff':'';
+const altOlcek=(w,h)=>Math.min(1,ALT_KENAR/Math.max(w,h),Math.sqrt(ALT_ALAN/(w*h)));
+const tuval=(w,h)=>{const c=document.createElement('canvas'); c.width=w; c.height=h; return c;};
+function resimOku(b,tur){return new Promise((tamam,hata)=>{const u=URL.createObjectURL(new Blob([b],{type:'image/'+tur})), i=new Image();
+  i.onload=()=>{try{const W=i.naturalWidth,H=i.naturalHeight,s=altOlcek(W,H), c=tuval(Math.max(1,Math.round(W*s)),Math.max(1,Math.round(H*s))), g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(i,0,0,c.width,c.height); tamam({im:c,W,H});}catch(e){hata(e);} URL.revokeObjectURL(u);};
+  i.onerror=()=>{URL.revokeObjectURL(u); hata(new Error('görüntü bozuk ya da bu telefon için çok büyük.'));}; i.src=u;});}
+function lzwAc(s,boy){ // TIFF LZW
+  const o=new Uint8Array(boy), on=new Uint16Array(4098), son=new Uint8Array(4098), uz=new Uint16Array(4098); for(let i=0;i<256;i++){son[i]=i; uz[i]=1;}
+  let u=0,p=0,bit=0,tut=0,n=9,sira=258,eski=-1; const ilk=k=>{while(k>255)k=on[k]; return k;}, yaz=k=>{const l=uz[k]; for(let q=u+l-1;q>=u;q--){if(q<boy)o[q]=son[k]; k=on[k];} u+=l;};
+  while(u<boy){while(bit<n){if(p>=s.length)return o; tut=tut<<8|s[p++]; bit+=8;} const k=tut>>>(bit-n)&((1<<n)-1); bit-=n; tut&=(1<<bit)-1;
+    if(k===257)break; if(k===256){n=9; sira=258; eski=-1; continue;} if(eski<0){yaz(k); eski=k; continue;} if(k>sira)throw new Error('görüntü verisi bozuk.');
+    if(sira<4097){on[sira]=eski; son[sira]=ilk(k<sira?k:eski); uz[sira]=uz[eski]+1; sira++;} yaz(k); eski=k; if(sira>=(1<<n)-1&&n<12)n++;}
+  return o;}
+function packAc(s,boy){const o=new Uint8Array(boy); let u=0,p=0; while(u<boy&&p<s.length){const k=s[p++]; if(k<128){for(let i=0;i<=k&&u<boy;i++)o[u++]=s[p++];} else if(k>128){const v=s[p++]; for(let i=0;i<257-k&&u<boy;i++)o[u++]=v;}} return o;}
+async function zlibAc(s){try{return new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());}catch(e){return inflate(s.subarray(2));}}
+async function tiffOku(b){
+  const d=new DataView(b.buffer,b.byteOffset,b.length), le=b[0]===73, u2=o=>d.getUint16(o,le), u4=o=>d.getUint32(o,le), big=u2(2)===43, u8=o=>u4(le?o:o+4)+4294967296*u4(le?o+4:o), po=big?u8:u4;
+  const BOY=[1,1,1,2,4,8,1,1,2,4,8,4,8,4,1,1,8,8,8], OKU={3:u2,4:u4,13:u4,16:u8,18:u8,11:o=>d.getFloat32(o,le),12:o=>d.getFloat64(o,le)};
+  const sayfa=o=>{const T={}, n=big?u8(o):u2(o); let q=o+(big?8:2); for(let i=0;i<n;i++,q+=big?20:12){const y=u2(q+2), c=po(q+4), v=q+(big?12:8); T[u2(q)]={y,c,v:(BOY[y]||1)*c<=(big?8:4)?v:po(v)};} T.son=po(q); return T;};
+  const al=(T,t,i=0)=>{const e=T[t]; if(!e||i>=e.c)return undefined; const p=e.v+i*(BOY[e.y]||1); return OKU[e.y]?OKU[e.y](p):b[p];}, hep=(T,t)=>T[t]?Array.from({length:T[t].c},(_,i)=>al(T,t,i)):null;
+  const L=[]; for(let o=po(big?8:4);o&&o<b.length&&L.length<40;){const T=sayfa(o); L.push(T); o=T.son;}
+  const A=L[0], W=al(A,256), H=al(A,257); if(!W||!H)throw new Error('TIFF bozuk.'); const enaz=altOlcek(W,H)*Math.max(W,H)*.99;
+  let S=A; L.slice(1).forEach(T=>{const tur=al(T,254)||0, w=al(T,256), h=al(T,257); if(tur&1&&!(tur&4)&&Math.max(w,h)>=enaz&&w<al(S,256))S=T;}); // dosyada küçültülmüş hâli varsa ondan okunur
+  const w=al(S,256), h=al(S,257), sk=al(S,259)||1, bps=al(S,258)||1, spp=al(S,277)||1, ft=al(S,262), ayri=al(S,284)===2, on=al(S,317)||1, ek=al(S,338), doseli=!!S[322];
+  if(![1,5,7,8,32773,32946].includes(sk))throw new Error('bu TIFF\'in sıkıştırması desteklenmiyor. LZW ya da JPEG sıkıştırmasıyla kaydedip yeniden dene.');
+  if(sk===7?(ayri||bps!==8||spp===4||spp===2):!(bps===8||bps===1&&spp===1)||on>2||!(ft===2&&spp>=3||(ft===0||ft===1||ft===3)))throw new Error('bu TIFF\'in renk biçimi desteklenmiyor. 8 bit RGB olarak kaydedip yeniden dene.');
+  const bw=doseli?al(S,322):w, bh=doseli?al(S,323):Math.min(al(S,278)||h,h), yer=doseli?324:273, boyT=doseli?325:279, sut=Math.ceil(w/bw), sat=Math.ceil(h/bh);
+  const olc=altOlcek(w,h), im=tuval(Math.max(1,Math.round(w*olc)),Math.max(1,Math.round(h*olc))), g=im.getContext('2d'), X=v=>Math.round(Math.min(v,w)*im.width/w), Y=v=>Math.round(Math.min(v,h)*im.height/h); g.imageSmoothingQuality='high';
+  const tab=S[347]?b.subarray(S[347].v,S[347].v+S[347].c-2):null, renk=ft===3?hep(S,320):null, nd=A[42113]?parseFloat(new TextDecoder().decode(b.subarray(A[42113].v,A[42113].v+A[42113].c))):NaN;
+  const ham=async i=>{const o=al(S,yer,i), n=al(S,boyT,i)??b.length-o; if(!o||!n)return null; if(o+n>b.length)throw new Error('dosya eksik inmiş.'); return b.subarray(o,o+n);};
+  const arac=tuval(1,1); // bütün döşemeler için tek ara tuval (telefonda bellek şişmesin)
+  for(let r=0,say=0;r<sat;r++)for(let c=0;c<sut;c++){
+    const bi=r*sut+c, x0=c*bw, y0=r*bh, dw=X(x0+bw)-X(x0), dh=Y(y0+bh)-Y(y0), gw=Math.min(bw,w-x0), gh=Math.min(bh,h-y0); if(++say%16===0)await new Promise(f=>setTimeout(f)); if(!dw||!dh)continue; let kay;
+    if(sk===7){const v=await ham(bi); if(!v)continue; kay=await createImageBitmap(new Blob(tab?[tab,v.subarray(2)]:[v],{type:'image/jpeg'}));}
+    else{const bant=ayri?spp:1, ip=ayri?1:spp, sb=Math.ceil(bw*ip*bps/8), yuk=doseli?bh:gh, P=[]; for(let k=0;k<bant;k++){const v=await ham(bi+k*sut*sat); if(!v){P.length=0; break;}
+        const s=sk===1?new Uint8Array(v):sk===5?lzwAc(v,sb*yuk):sk===32773?packAc(v,sb*yuk):await zlibAc(v); if(on===2&&bps===8)for(let y=0;y<yuk;y++)for(let q=y*sb+ip,z=(y+1)*sb;q<z;q++)s[q]+=s[q-ip]; P.push(s);} if(!P.length)continue;
+      kay=arac; if(kay.width!==gw||kay.height!==gh){kay.width=gw; kay.height=gh;} const kg=kay.getContext('2d'), D=kg.createImageData(gw,gh), O=D.data, ren=renk?renk.length/3:0;
+      for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const z=(y*gw+x)*4; let a,e,f,s=255;
+        if(bps===1){a=P[0][y*sb+(x>>3)]>>(7-(x&7))&1; if(renk){e=renk[a+ren]>>8; f=renk[a+2*ren]>>8; a=renk[a]>>8;} else a=e=f=(ft===0?1-a:a)*255;}
+        else{const q=ayri?y*bw+x:y*sb+x*spp, b0=P[0][q]; if(ft===2){a=b0; e=ayri?P[1][q]:P[0][q+1]; f=ayri?P[2][q]:P[0][q+2]; if(spp>3&&(ek===1||ek===2))s=ayri?P[3][q]:P[0][q+3]; if(a===nd&&e===nd&&f===nd)s=0;}
+          else{if(b0===nd)s=0; if(renk){a=renk[b0]>>8; e=renk[b0+ren]>>8; f=renk[b0+2*ren]>>8;} else a=e=f=ft===0?255-b0:b0; if(spp===2&&(ek===1||ek===2))s=ayri?P[1][q]:P[0][q+1];}}
+        O[z]=a; O[z+1]=e; O[z+2]=f; O[z+3]=s;}
+      kg.putImageData(D,0,0);}
+    g.drawImage(kay,0,0,gw,gh,X(x0),Y(y0),dw,dh); if(kay.close)kay.close();}
+  arac.width=0;
+  // konum: piksel boyu + bağ noktası ya da dönüşüm matrisi; koordinat sistemi numarası (EPSG)
+  const pb=hep(A,33550), bn=hep(A,33922), mt=hep(A,34264), gk=hep(A,34735); let k=null, epsg=0, nokta=false;
+  if(mt&&mt.length>7)k=[mt[0],mt[1],mt[3],mt[4],mt[5],mt[7]]; else if(pb&&bn&&pb[0]&&bn.length>5)k=[pb[0],0,bn[3]-bn[0]*pb[0],0,-pb[1],bn[4]+bn[1]*pb[1]];
+  if(k&&Math.abs(k[0])===1&&Math.abs(k[4])===1&&!k[1]&&!k[2]&&!k[3]&&!k[5])k=null; // birim matris: konum verilmemiş
+  if(gk)for(let i=4;i+3<gk.length;i+=4){const [id,, ,v]=gk.slice(i,i+4); if(id===3072&&v!==32767)epsg=v; else if(id===2048&&!epsg&&v!==32767&&k&&Math.abs(k[2])<=180)epsg=v; else if(id===1025)nokta=v===2;}
+  if(k&&nokta){k[2]-=(k[0]+k[1])/2; k[5]-=(k[3]+k[4])/2;} return {im,W,H,k,epsg};
+}
+const altSis=e=>e>=5253&&e<=5259?{sis:'itrf',dom:27+3*(e-5253)}:e>=2319&&e<=2325?{sis:'ed3',dom:27+3*(e-2319)}:e>=32635&&e<=32638?{sis:'itrf6',dom:27+6*(e-32635)}:e>=25835&&e<=25838?{sis:'itrf6',dom:27+6*(e-25835)}:e>=23035&&e<=23038?{sis:'ed6',dom:27+6*(e-23035)}:e===4326||e===4258||e===5252?{geo:1}:[3857,900913,102100,3785].includes(e)?{merk:1}:null;
+function altYerlestir(r){
+  bosAlan(); const bos=!M.items.length&&!UP.length&&!US.length&&!UT.length, s=altSis(r.epsg)||(Math.abs(r.k[2])<=180&&Math.abs(r.k[5])<=90?{geo:1}:null), kose=[[0,0],[r.W,0],[0,r.H]].map(([i,j])=>[r.k[0]*i+r.k[1]*j+r.k[2],r.k[3]*i+r.k[4]*j+r.k[5]]);
+  const R=6378137, D=180/Math.PI, wgs=q=>s.geo?[q[1],q[0]]:s.merk?[Math.atan(Math.sinh(q[1]/R))*D,q[0]/R*D]:kmlCoz(s.sis,s.dom)(q[0],q[1]);
+  const cevir=(sis,dom)=>kose.map(q=>{let [la,lo]=wgs(q); const [,el,k0]=KML_SIS[sis]; if(el==='intl')[la,lo]=wgsToEd50(la,lo); return tmIleri(la,lo,dom,el,k0);});
+  const kur=K=>{const [o,x,y]=K, k=[(x[0]-o[0])/r.im.width,(y[0]-o[0])/r.im.height,o[0],(x[1]-o[1])/r.im.width,(y[1]-o[1])/r.im.height,o[1]], z=[o,x,y,[x[0]+y[0]-o[0],x[1]+y[1]-o[1]]]; return {k,box:[Math.min(...z.map(q=>q[0])),Math.min(...z.map(q=>q[1])),Math.max(...z.map(q=>q[0])),Math.max(...z.map(q=>q[1]))]};};
+  const uzak=B=>Math.hypot(Math.max(0,B[0]-M.box[2],M.box[0]-B[2]),Math.max(0,B[1]-M.box[3],M.box[1]-B[3]));
+  const h=bos?null:kmlDosyaSis(M.proj), aday=[]; let lo=0;
+  if(!s)aday.push(['',kur(kose)]); else{lo=wgs(kose[0])[1]; const d3=Math.round(lo/3)*3, d6=Math.floor(lo/6)*6+3, ekle=(sis,dom)=>aday.push([`${sis.startsWith('ed')?'ED50':'ITRF'} / ${KML_SIS[sis][3]} / Zone ${dom}`,kur(s.sis===sis&&s.dom===dom?kose:cevir(sis,dom))]);
+    if(h&&h.dom)ekle(h.sis,h.dom); else{if(s.sis)ekle(s.sis,s.dom); if(!bos||!s.sis)for(const [q,dm] of [['itrf',d3],['itrf6',d6],['ed3',d3],['ed6',d6]])ekle(q,dm);}}
+  const sec=(bos?null:aday.find(a=>uzak(a[1].box)<1))||aday[0], km=bos?0:uzak(sec[1].box)/1000, kaba=s&&(/^ED50/.test(sec[0])!==(s.sis||'').startsWith('ed')); if(bos&&sec[0])M.proj=sec[0];
+  if(ALT)ALT.im.width=0; ALT={ad:r.ad,im:r.im,gor:true,op:1,...sec[1]}; altBek={}; fit();
+  toast(km>=1?`Görüntü çizimden ${km.toFixed(0)} km uzakta. Koordinat sistemleri farklı olabilir.`:'Altlık görüntü eklendi'+(kaba?' · ED50 dönüşümü yaklaşık, birkaç metre kayabilir':r.im.width<r.W?' · telefona sığsın diye küçültüldü':''));
+}
+function altIste(tur,ad){const g=tur==='wld', kok=(ad||'').replace(/\.[^.]+$/,'');
+  sheet('Altlık görüntü',g?`<p class="note" style="margin-top:0"><b>${esc(ad)}</b> açıldı ama içinde konum bilgisi yok. Yerine oturması için görüntünün yanındaki konum dosyasını da seç: <b>${esc(kok)}.jgw</b>, .pgw, .tfw ya da .wld.</p>
+      <p class="note">Bu dosya yoksa görüntüyü Netcad ya da QGIS'te GeoTIFF olarak kaydet; konumu içinde taşır.</p>`:`<p class="note" style="margin-top:0">Konum dosyası okundu. Şimdi yanındaki görüntüyü seç: <b>${esc(kok)}</b> (JPG, PNG ya da TIFF).</p>`);
+  $('shBody').insertAdjacentHTML('beforeend',`<button class="bigbtn" id="altSec" style="width:100%">${g?'Konum dosyasını seç':'Görüntüyü seç'}</button>`); $('altSec').onclick=openFile;}
+async function altAc(bytes,name){
+  if(kapaliMi(name)){const u=name.split('.').pop().toUpperCase(); sheet(u+' görüntüsü',`<p class="note" style="margin-top:0">${u} kapalı bir biçim olduğu için Pafta doğrudan açamıyor.</p><p class="note">Görüntüyü Netcad ya da QGIS'te <b>GeoTIFF</b> ya da <b>JPG</b> (yanında JGW ile) olarak kaydet. Pafta onu çizimin altına, tam yerine koyar.</p><button class="bigbtn" id="altTm" style="width:100%">Tamam</button>`); $('altTm').onclick=closeSheet; return;}
+  if(wldMi(name)){const v=decodeText(bytes).trim().split(/\s+/).map(t=>parseFloat(t.replace(',','.'))).slice(0,6); if(v.length<6||!v.every(isFinite)||!(v[0]*v[3]-v[1]*v[2])){toast('Konum dosyası okunamadı');return;}
+    const k=[v[0],v[2],v[4]-(v[0]+v[2])/2,v[1],v[3],v[5]-(v[1]+v[3])/2]; if(altBek.im){const r=altBek.im; closeSheet(); altYerlestir({...r,k});} else{altBek={k}; altIste('im',name);} return;}
+  $('busy').hidden=false; await new Promise(f=>setTimeout(f,30));
+  try{const t=resimTur(bytes), r=t==='tiff'?await tiffOku(bytes):await resimOku(bytes,t); r.ad=name; r.k=r.k||altBek.k; if(r.k){closeSheet(); altYerlestir(r);} else{altBek={im:r}; altIste('wld',name);}}
+  catch(e){toast('Görüntü açılamadı: '+(e&&e.message&&!/^[A-Z]\w*( |:)/.test(e.message)?e.message:'dosya bozuk ya da bu telefon için çok büyük.'));}
+  $('busy').hidden=true;
+}
+function altCiz(g,s,x0,y0){ // x0,y0: (0,0) koordinatının tuvaldeki yeri; s: metre → tuval pikseli
+  if(!ALT||!ALT.gor)return; const k=ALT.k; g.save(); g.setTransform(k[0]*s,-k[3]*s,k[1]*s,-k[4]*s,x0(k[2]),y0(k[5])); g.globalAlpha=ALT.op; g.imageSmoothingQuality='medium'; g.drawImage(ALT.im,0,0); g.restore();}
+
 function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
   /*android:start*/if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
     if(bytes.length>60e6){toast('Bu DWG çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
     $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/memory/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':e&&e.eski?'DWG açmak için telefonundaki Android System WebView güncel olmalı. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
+  if(!asil&&(wldMi(name)||kapaliMi(name)||resimTur(bytes))){altAc(bytes,name);return;}
   if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
   $('busy').hidden=false; const kml=!asil&&kmlMi(bytes,name), gj=!asil&&!kml&&geojsonMi(bytes,name), dxf=!!asil||(!kml&&!gj&&dxfMi(bytes,name));
   setTimeout(()=>{
@@ -2270,7 +2369,7 @@ $('infoBtn').onclick=openAbout;
 // alttaki düğmeler hep basılabilir: dosya açılmadıysa boş bir çalışma alanı (Noktalarım) açılır
 function bosAlan(){if(M)return true; M=emptyModel(); syncUser(); showApp(); resize(); fit(); return true;}
 const bosMu=()=>!M||(!M.items.length&&!UP.length&&!US.length&&!UT.length);
-$('bLayers').onclick=()=>{if(bosMu()){toast('Önce bir dosya aç ya da nokta ekle');return;} openLayers();};
+$('bLayers').onclick=()=>{if(bosMu()&&!ALT){toast('Önce bir dosya aç ya da nokta ekle');return;} openLayers();};
 $('bExport').onclick=()=>{if(bosMu()){toast('Dışa aktarmak için önce bir dosya aç ya da nokta ekle');return;} openExport();};
 $('bTools').onclick=()=>{if(['azim','yazi','semt'].includes(mode)){setMode(mode);return;} bosAlan(); openTools();};
 $('bPoints').onclick=()=>{if(!M){newProject();return;} openPoints();}; $('newBtn').onclick=newProject;
@@ -2299,10 +2398,10 @@ function degerlendir(){
   const v='1.8.0'; if(localStorage.getItem('pafta.yeni')===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
-    let kutu=`<div>${ico('konum')}<span>KML ve GeoJSON açma</span></div><div>${ico('cikti')}<span>Google Earth için KML</span></div>`, ne='';
-    if(ios){kutu=`<div>${ico('yazi')}<span>DXF çizimleri açılıyor</span></div>`+kutu+`<div>${ico('konum')}<span>Konumum ve aplikasyon</span></div>`; ne="AutoCAD ve Netcad'den kaydedilen DXF çizimleri artık açılıyor. ";}
+    let kutu=`<div>${ico('konum')}<span>KML ve GeoJSON açma</span></div><div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ico('olcu')}<span>Altlık görüntü</span></div>`, ne='';
+    if(ios){kutu=`<div>${ico('yazi')}<span>DXF çizimleri açılıyor</span></div>`+kutu; ne="AutoCAD ve Netcad'den kaydedilen DXF çizimleri artık açılıyor. ";}
     /*android:start*/if(!ios){kutu=`<div>${ico('yazi')}<span>DWG çizimleri açılıyor</span></div>`+kutu; ne='AutoCAD DWG dosyaları artık telefonda, internetsiz açılıyor. ';}/*android:end*/
-    const not=ne+"KML, KMZ ve GeoJSON dosyalarını da açabilirsin. Çizimini Google Earth'te görmek için Dışa aktar, KML yolunu izle. Alanlar artık dönüm olarak da yazılıyor.";
+    const not=ne+"KML, KMZ ve GeoJSON dosyalarını da açabilirsin. Ortofotoyu (GeoTIFF ya da JGW'li JPG) çizimin altına koymak için onu da Aç düğmesiyle seç. Alanlar artık dönüm olarak da yazılıyor.";
     sheet('Pafta 1.8.0',`<div class="plusg">${kutu}</div>
       <p class="note">${not}</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
@@ -2433,9 +2532,9 @@ function tmIleri(lat,lon,lon0,el,k0){ // Snyder, enine Merkatör: [Y (sağa), X 
   const Y=500000+k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120);
   const X=k0*(Mm+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));
   return [Y,X];}
-function wgsToEd50(lat,lon){ // 3 parametreli kaba datum dönüşümü (birkaç metre doğruluk)
+function wgsToEd50(lat,lon){ // EPSG:1784'ün tersi (birkaç metre doğruluk)
   const r=Math.PI/180, [a,f]=[6378137,1/298.257223563], e2=f*(2-f), p=lat*r, l=lon*r, N=a/Math.sqrt(1-e2*Math.sin(p)**2);
-  let X=N*Math.cos(p)*Math.cos(l)+87, Y=N*Math.cos(p)*Math.sin(l)+98, Z=N*(1-e2)*Math.sin(p)+121;
+  const u=(N*Math.cos(p)*Math.cos(l)-ED7.x)/ED7.m, v=(N*Math.cos(p)*Math.sin(l)-ED7.y)/ED7.m, dn=1+ED7.r**2; let X=(u+ED7.r*v)/dn, Y=(v-ED7.r*u)/dn, Z=(N*(1-e2)*Math.sin(p)-ED7.z)/ED7.m;
   const [a2,f2]=ELL.intl, e22=f2*(2-f2), q=Math.hypot(X,Y); let pp=Math.atan2(Z,q*(1-e22));
   for(let i=0;i<6;i++){const n=a2/Math.sqrt(1-e22*Math.sin(pp)**2); pp=Math.atan2(Z+e22*n*Math.sin(pp),q);}
   return [pp/r,Math.atan2(Y,X)/r];}
