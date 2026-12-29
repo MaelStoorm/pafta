@@ -217,7 +217,7 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
   <div class="empty" id="empty">
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="6"/><path d="M18 44 L26 20 L44 26 L38 46 Z"/><circle cx="18" cy="44" r="3" fill="currentColor"/><circle cx="26" cy="20" r="3" fill="currentColor"/><circle cx="44" cy="26" r="3" fill="currentColor"/><circle cx="38" cy="46" r="3" fill="currentColor"/></svg>
     <h1 id="bosBas">NCZ, DXF ya da KML aç</h1>
-    <p>Netcad .NCZ ve AutoCAD <span id="bosDwg"></span>.DXF çizimlerini, KML, GeoJSON ve .NCN dosyalarını telefonunda aç; koordinat oku, ölç, alan ve kübaj (hacim) hesapla.</p>
+    <p>Netcad .NCZ ve AutoCAD <span id="bosDwg"></span>.DXF çizimlerini, KML, GeoJSON, .NCN ve Excel dosyalarını telefonunda aç; koordinat oku, ölç, alan ve kübaj (hacim) hesapla.</p>
     <button class="bigbtn" id="emptyOpen">Dosya aç</button>
     <button class="ghost" id="newBtn">Nokta gir, çiz, hesapla</button>
     <button class="ghost" id="demoBtn">Örnek çizimi göster</button>
@@ -259,7 +259,7 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
   <div class="sh-body" id="shBody"></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
-<input type="file" id="fileIn" accept=".ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv,.kml,.kmz,.geojson,.json,.tif,.tiff,.jpg,.jpeg,.png,.jgw,.pgw,.tfw,.wld" hidden>
+<input type="file" id="fileIn" accept=".ncz,.NCZ,.dxf,.DXF,.ncn,.NCN,.txt,.csv,.kml,.kmz,.geojson,.json,.tif,.tiff,.jpg,.jpeg,.png,.jgw,.pgw,.tfw,.wld,.xlsx" hidden>
 
 <script src="ncz.js"></script>
 <script>
@@ -1205,11 +1205,30 @@ function inflate(s){ // sıkıştırılmış ZIP içeriği (RFC 1951)
       while(L.length<a+d){const v=sem(h); if(v<16)L.push(v); else{const e=v===16?L[L.length-1]:0, k=v===16?3+bit(2):v===17?3+bit(3):11+bit(7); for(let i=0;i<k;i++)L.push(e);}} H=agac(L.slice(0,a)); D=agac(L.slice(a));}
     for(;;){const v=sem(H); if(v===256)break; if(v<256){yer(1); o[u++]=v; continue;} const l=LB[v-257]+bit(LE[v-257]), q=sem(D), g=UB[q]+bit(UE[q]); if(g>u)throw new Error('zip'); yer(l); for(let i=0;i<l;i++){o[u]=o[u-g]; u++;}}
   }while(!son); return o.subarray(0,u);}
-function kmzKml(z){ // KMZ (ZIP) içindeki ilk .kml dosyası
-  const d=new DataView(z.buffer,z.byteOffset,z.length); let e=z.length-22; while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--; if(e<0)throw new Error('KMZ dosyası bozuk.');
-  let k=d.getUint32(e+16,true), en=null; for(let i=0,s=d.getUint16(e+10,true);i<s;i++){if(d.getUint32(k,true)!==0x02014b50)break; const a=d.getUint16(k+28,true), ad=new TextDecoder().decode(z.subarray(k+46,k+46+a));
-    if(/\.kml$/i.test(ad)&&(!en||/^doc\.kml$/i.test(ad)))en={m:d.getUint16(k+10,true),b:d.getUint32(k+20,true),y:d.getUint32(k+42,true)}; k+=46+a+d.getUint16(k+30,true)+d.getUint16(k+32,true);}
-  if(!en)throw new Error('KMZ içinde KML bulunamadı.'); const y=en.y+30+d.getUint16(en.y+26,true)+d.getUint16(en.y+28,true), v=z.subarray(y,y+en.b); if(en.m===0)return v; if(en.m===8)return inflate(v); throw new Error('KMZ sıkıştırması desteklenmiyor.');}
+function zipListe(z,tur){ // ZIP içindeki dosyalar: ad → içerik okuyan işlev
+  const d=new DataView(z.buffer,z.byteOffset,z.length), L=new Map(); let e=z.length-22; while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--; if(e<0)throw new Error(tur+' dosyası bozuk.');
+  let k=d.getUint32(e+16,true); for(let i=0,s=d.getUint16(e+10,true);i<s;i++){if(d.getUint32(k,true)!==0x02014b50)break; const a=d.getUint16(k+28,true), ad=new TextDecoder().decode(z.subarray(k+46,k+46+a)), m=d.getUint16(k+10,true), b=d.getUint32(k+20,true), y=d.getUint32(k+42,true);
+    L.set(ad,()=>{const o=y+30+d.getUint16(y+26,true)+d.getUint16(y+28,true), v=z.subarray(o,o+b); if(m===0)return v; if(m===8)return inflate(v); throw new Error(tur+' sıkıştırması desteklenmiyor.');}); k+=46+a+d.getUint16(k+30,true)+d.getUint16(k+32,true);}
+  return L;}
+function kmzKml(z){ // KMZ (ZIP) içindeki çizim: doc.kml, yoksa ilk .kml
+  const L=zipListe(z,'KMZ'), ad=[...L.keys()].filter(a=>/\.kml$/i.test(a)); if(!ad.length)throw new Error('KMZ içinde KML bulunamadı.'); return L.get(ad.find(a=>/^doc\.kml$/i.test(a))||ad[0])();}
+const xlsxMi=(b,ad)=>zipMi(b)&&(/\.xls[xm]$/i.test(ad||'')||(!/\.kmz$/i.test(ad||'')&&/xl\/|\[Content_Types\]/.test(new TextDecoder('latin1').decode(b.subarray(0,4000)))));
+function xlsxMetin(bytes){ // Excel sayfasındaki noktalar → "ad;Y;X;Z" satırları; sütunlar başlığından, başlık yoksa sayıların büyüklüğünden bulunur
+  const L=zipListe(bytes,'Excel'), xml=ad=>L.has(ad)?new DOMParser().parseFromString(new TextDecoder().decode(L.get(ad)()).replace(/^\ufeff/,''),'text/xml'):null, et=(e,t)=>e?[...e.getElementsByTagNameNS('*',t)]:[];
+  const metin=e=>et(e,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join(''), ortak=et(xml('xl/sharedStrings.xml'),'si').map(metin), bag={}; et(xml('xl/_rels/workbook.xml.rels'),'Relationship').forEach(r=>bag[r.getAttribute('Id')]=r.getAttribute('Target'));
+  let sayfa=et(xml('xl/workbook.xml'),'sheet').map(s=>{const id=[...s.attributes].find(a=>a.localName==='id'&&/relationships/.test(a.namespaceURI||'')), h=id&&bag[id.value]; return h?(h[0]==='/'?h.slice(1):'xl/'+h):'';}).filter(a=>L.has(a)); if(!sayfa.length)sayfa=[...L.keys()].filter(a=>/^xl\/worksheets\/.*\.xml$/i.test(a));
+  const deger=c=>{const t=c.getAttribute('t'); if(t==='inlineStr')return metin(c).trim(); const v=et(c,'v')[0]; if(!v)return ''; if(t==='s')return (ortak[+v.textContent]||'').trim(); if(t==='e')return ''; const n=+v.textContent; return t==='str'||!isFinite(n)?v.textContent.trim():String(+n.toFixed(4));};
+  const sayi=v=>num(/^-?\d{1,3}(\.\d{3})+,\d+$/.test(v)?v.replace(/\./g,''):v), BAS={y:/^(y|sağa|saga|doğu|dogu|east(ing)?|e)$/, x:/^(x|yukarı|yukari|kuzey|north(ing)?)$/, z:/^(z|kot|h|yükseklik|yukseklik|elev(ation)?|height)$/, n:/^(nokta|noktano|noktaadı|noktaadi|noktaismi|ad|adı|adi|name|no|nn|point|pointname|id)$/};
+  let ilk='';
+  for(const ad of sayfa){
+    const T=et(xml(ad),'row').map(r=>{const o=[]; et(r,'c').forEach((c,i)=>{const h=/^[A-Z]+/.exec(c.getAttribute('r')||''); let k=i; if(h){k=0; for(const q of h[0])k=k*26+q.charCodeAt(0)-64; k--;} if(k<200)o[k]=deger(c);}); return Array.from(o,v=>v||'');}).filter(r=>r.some(v=>v)); if(!T.length)continue;
+    let S=null, bas=-1; for(let i=0;i<Math.min(T.length,25)&&!S;i++){const h={}; T[i].forEach((v,k)=>{const t=v.toLocaleLowerCase('tr').replace(/\(.*?\)|koordinat[ıi]?|[\s._:]|\[.*?\]/g,''); for(const q in BAS)if(h[q]==null&&BAS[q].test(t)){h[q]=k; break;}}); if(h.y!=null&&h.x!=null){S=h; bas=i;}}
+    if(!S){const ornek=T.slice(0,200), gen=Math.max(...ornek.map(r=>r.length)), pay=(k,f)=>ornek.filter(r=>f(sayi(r[k]||''))).length; let y=-1,x=-1,ey=0,ex=0; for(let k=0;k<gen;k++){const a=pay(k,v=>v>=1e5&&v<1e6), b=pay(k,v=>v>=3.9e6&&v<4.8e6); if(a>ey){ey=a;y=k;} if(b>ex){ex=b;x=k;}}
+      if(y>=0&&x>=0){const son=Math.max(x,y)+1, bs=Math.min(x,y)-1; S={y,x,n:bs>=0?bs:null,z:pay(son,isFinite)>=ey/2?son:null};}}
+    const yaz=v=>{const n=sayi(v||''); return isFinite(n)?String(n):'';};
+    const satir=S?T.slice(bas+1).filter(r=>yaz(r[S.y])&&yaz(r[S.x])).map(r=>[(S.n!=null?r[S.n]||'':'').replace(/[;\r\n]/g,' '),yaz(r[S.y]),yaz(r[S.x]),S.z!=null?yaz(r[S.z]):''].join(';')):T.map(r=>{while(r.length&&!r[0])r=r.slice(1); return r.map(v=>v.replace(/[;\r\n]/g,' ')).join(';');});
+    if(S&&satir.length)return 'Ad;Y;X;Z\n'+satir.join('\n'); if(!ilk)ilk=satir.join('\n');}
+  return ilk;}
 const zipMi=b=>b.length>4&&b[0]===80&&b[1]===75&&b[2]===3&&b[3]===4;
 const kmlMi=(b,ad)=>/\.km[lz]$/i.test(ad||'')||(!/\.(ncn|txt|csv|xyz|dxf)$/i.test(ad||'')&&/<kml[\s>]/i.test(new TextDecoder().decode(b.subarray(0,1200))));
 function parseKML(bytes){ // enlem/boylam (WGS84) → ITRF96 3° TM; dilim çizimin ortasına göre seçilir
@@ -2214,7 +2233,7 @@ function decodeText(bytes){
 function yedekAl(){try{localStorage.setItem('pafta.yedek',JSON.stringify({t:Date.now(),UP,US}));return true;}catch(e){return false;}}
 function yedekOku(){try{return JSON.parse(localStorage.getItem('pafta.yedek')||'null');}catch(e){return null;}}
 function loadPointFile(bytes,name,duzen){ // NCN / TXT / CSV: ad Y X Z (sütun sırası önizlemede değiştirilebilir)
-  const metin=decodeText(bytes).replace(/^\uFEFF/,''); duzen=duzen||'oto';
+  let metin; try{metin=xlsxMi(bytes,name)?xlsxMetin(bytes):decodeText(bytes).replace(/^\uFEFF/,'');}catch(e){toast('Excel dosyası okunamadı. Dosyayı .xlsx ya da CSV olarak yeniden kaydedip dene.');return false;} duzen=duzen||'oto';
   const r=parseLines(metin,duzen);
   if(!r.out.length&&duzen==='oto'){toast('Dosyada okunabilen nokta yok'+(r.bad.length?' · okunamayan satır: '+r.bad.length:''));return false;}
   const uygula=degistir=>{
@@ -2339,7 +2358,8 @@ function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcın�
     if(bytes.length>60e6){toast('Bu DWG çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
     $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/out of memory|allocat/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':e&&e.eski?'DWG açmak için telefonundaki Android System WebView güncel olmalı. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
   if(!asil&&(wldMi(name)||kapaliMi(name)||resimTur(bytes))){altAc(bytes,name);return;}
-  if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
+  if(/\.xls$/i.test(name||'')&&!zipMi(bytes)){toast('Eski Excel dosyası (.xls) açılamıyor. Excel\'de .xlsx olarak kaydedip yeniden dene.');return;}
+  if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')||xlsxMi(bytes,name)){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
   $('busy').hidden=false; const kml=!asil&&kmlMi(bytes,name), gj=!asil&&!kml&&geojsonMi(bytes,name), dxf=!!asil||(!kml&&!gj&&dxfMi(bytes,name));
   setTimeout(()=>{
     try{
