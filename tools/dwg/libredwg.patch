@@ -1,0 +1,68 @@
+--- a/src/out_dxf.c
++++ b/src/out_dxf.c
+@@ -46,7 +46,7 @@
+ #include "out_dxf.h"
+ #include "geom.h"
+ 
+-#define DWG_LOGLEVEL loglevel
++#define DWG_LOGLEVEL 0
+ #include "logging.h"
+ 
+ /* the current version per spec block */
+@@ -172,7 +172,7 @@
+ /* NULL payload -> empty chunk, not `size` zeros (GHSA-fxmw-mp89-7g88) */
+ #define VALUE_BINARY(value, size, dxf)                                        \
+   {                                                                           \
+-    if (dxf)                                                                  \
++    if (dxf && pf_iste (dxf))                                                                  \
+       {                                                                       \
+         if (!(value) || !(size))                                              \
+           {                                                                   \
+@@ -381,7 +381,7 @@
+ /* avoid empty numbers, and fixup some bad %f GNU/BSD libc formatting */
+ #define VALUE(value, type, dxf)                                               \
+   {                                                                           \
+-    if (dxf)                                                                  \
++    if (dxf && pf_iste (dxf))                                                                  \
+       {                                                                       \
+         const char *_fmt = dxf_format (dxf);                                  \
+         assert (_fmt);                                                        \
+@@ -411,7 +411,7 @@
+ static void
+ dxf_print_rd (Bit_Chain *dat, BITCODE_RD value, int dxf)
+ {
+-  if (dxf)
++  if (dxf && !pf_sayi (value, dxf))
+     {
+       char _buf[128];
+       char *comma;
+@@ -5269,8 +5269,7 @@
+           && ((dat->from_version >= R_13b1 && dwg->num_classes)
+               || dat->version >= R_2000))
+         {
+-          if (dxf_classes_write (dat, dwg) >= DWG_ERR_CRITICAL)
+-            goto fail;
++          ; /* Pafta: CLASSES gerekmez */
+         }
+       SINCE (R_2_20)
+       {
+@@ -5284,7 +5283,7 @@
+   if (dxf_entities_write (dat, dwg) >= DWG_ERR_CRITICAL)
+     goto fail;
+ 
+-  if (!minimal)
++  if (0) /* Pafta: OBJECTS, ACDS ve küçük resim çizim için gerekmez */
+     {
+       SINCE (R_13b1)
+       {
+--- a/src/logging.h
++++ b/src/logging.h
+@@ -90,7 +90,7 @@
+ #define LOG_WARN(...) log_warn (__VA_ARGS__)
+ 
+ // speed up fuzzing, avoid unnecessary branches
+-#ifdef __AFL_COMPILER
++#if 1
+ #  undef DWG_LOGLEVEL
+ #  define DWG_LOGLEVEL DWG_LOGLEVEL_NONE
+ #  undef LOG

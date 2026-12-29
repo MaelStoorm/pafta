@@ -164,7 +164,15 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .refrow{display:flex;align-items:center;gap:10px;margin:8px 0}
 .refrow label{flex:1;font-size:14px;color:var(--muted)}
 .refrow .inp{width:140px;flex:none}
-.busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;font-weight:700;font-size:16px}
+.busy{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--bg);font-weight:700;font-size:16px}
+/* yükleniyor: izohipsler merkezden dışa büyür (yalnız transform ve opacity: sayfa meşgulken de akar) */
+.izo{position:relative;width:min(270px,70vw,48vh);aspect-ratio:1}
+.izo svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:transform,opacity;animation:izo 4s linear infinite}
+.izo svg:nth-child(2){animation-delay:-.8s}.izo svg:nth-child(3){animation-delay:-1.6s}.izo svg:nth-child(4){animation-delay:-2.4s}.izo svg:nth-child(5){animation-delay:-3.2s}
+.izo::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#eef4f0;box-shadow:0 0 12px #3fd08f}
+@keyframes izo{0%{transform:scale(.06) rotate(-14deg);opacity:0}12%{opacity:1}70%{opacity:.75}100%{transform:scale(1) rotate(6deg);opacity:0}}
+.busy small{max-width:86%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:600;font-size:13px;min-height:18px}
+@media (prefers-reduced-motion:reduce){.izo svg{animation:none;opacity:.7}.izo svg:nth-child(2){transform:scale(.8)}.izo svg:nth-child(3){transform:scale(.6)}.izo svg:nth-child(4){transform:scale(.4)}.izo svg:nth-child(5){transform:scale(.22)}}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0}
 .three button{border:1px solid var(--line,#2a3a31);background:transparent;color:inherit;border-radius:10px;padding:9px 4px;font-weight:700;font-size:13px}
 .three button[data-tag="su"]{border-color:#ff9f43;color:#ff9f43}.three button[data-tag="sa"]{border-color:#4fc3f7;color:#4fc3f7}
@@ -257,7 +265,7 @@ html.plus .tools .ic{color:#ffd23f;background:linear-gradient(165deg,#3a3214,#1d
   </div>
   <div class="scale" id="scale" hidden></div>
   <div class="card" id="card" hidden></div>
-  <div class="busy" id="busy" hidden>Açılıyor…</div>
+  <div class="busy" id="busy" role="status" hidden><div class="izo"><svg viewBox="0 0 100 100" fill="none" stroke="#3fd08f" stroke-width="2.6" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M88 43Q94 50 92 59Q89 67 81 72Q74 77 66 81Q59 84 50 83Q42 82 35 79Q28 75 23 70Q17 64 16 57Q14 50 13 42Q12 33 16 25Q21 17 31 16Q42 16 49 18Q57 20 63 24Q69 28 76 32Q82 36 88 43z"/></svg><svg viewBox="0 0 100 100" fill="none" stroke="#2f9d6c" stroke-width="1.8" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M89 43Q95 50 91 58Q88 67 81 72Q73 77 66 81Q59 84 50 83Q42 82 35 78Q28 75 23 70Q18 64 16 57Q14 50 12 41Q10 32 16 25Q22 17 32 17Q42 17 50 19Q57 21 63 24Q70 27 76 31Q83 35 89 43z"/></svg><svg viewBox="0 0 100 100" fill="none" stroke="#3fd08f" stroke-width="1.8" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M90 42Q95 50 91 58Q87 66 80 72Q73 77 66 81Q58 84 50 83Q42 81 35 78Q28 76 23 70Q18 64 15 57Q13 50 11 41Q9 32 16 25Q22 18 32 18Q42 18 50 20Q57 21 63 24Q70 27 77 31Q84 35 90 42z"/></svg><svg viewBox="0 0 100 100" fill="none" stroke="#2f9d6c" stroke-width="1.8" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M91 42Q95 50 90 58Q86 66 80 72Q74 77 66 81Q58 84 50 82Q42 81 35 78Q28 76 23 70Q18 64 15 57Q12 50 10 41Q8 32 16 25Q23 19 33 19Q42 19 50 20Q57 21 64 24Q70 27 78 30Q86 34 91 42z"/></svg><svg viewBox="0 0 100 100" fill="none" stroke="#8be8bd" stroke-width="1.8" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M91 42Q95 50 90 58Q85 65 79 71Q74 77 66 80Q58 84 50 82Q42 81 35 78Q28 76 23 70Q18 64 14 57Q10 50 9 41Q8 31 16 26Q24 20 33 20Q43 20 50 21Q57 21 64 24Q71 26 79 30Q87 33 91 42z"/></svg></div><span>Açılıyor…</span><small id="busyA"></small></div>
 </main>
 
 <nav class="bar" id="bar">
@@ -1115,15 +1123,15 @@ function dxfAdlar(E){
 const DXF_TUR=new Set('LAYER,BLOCK,LINE,POINT,LWPOLYLINE,POLYLINE,VERTEX,CIRCLE,ARC,ELLIPSE,SPLINE,SOLID,TRACE,3DFACE,TEXT,ATTRIB,MTEXT,LEADER,INSERT,DIMENSION'.split(','));
 const DXF_KOD=new Set([1,2,3,8,10,11,12,13,20,21,22,23,30,31,32,33,38,40,41,42,43,44,45,50,51,60,62,66,67,70,71,72,73,74,230,420]);
 function dxfSatir(B){ // DXF'in kod / değer satırlarını bayt dizisinden sırayla verir
-  const n=B.length, ON=Array.from({length:23},(_,i)=>10**i), H=new Map(); let p=B[0]===239&&B[1]===187&&B[2]===191?3:0, a=0, b=0, k=NaN, D=null;
+  const n=B.length, ON=Array.from({length:23},(_,i)=>10**i), H=new Map(); let V=new DataView(B.buffer,B.byteOffset,n); let p=B[0]===239&&B[1]===187&&B[2]===191?3:0, a=0, b=0, k=NaN, D=null, ikili=false, W=0, U=null; // ikili: DWG okuyucu ondalık sayıyı metne çevirmeden verir (0x01, kod, 8 bayt)
   const coz=()=>{let utf=true; try{const d=new TextDecoder('utf-8',{fatal:true}); for(let i=0;i<n;i+=1048576)d.decode(B.subarray(i,i+1048576),{stream:true}); d.decode();}catch(e){utf=false;} try{return new TextDecoder(utf?'utf-8':'windows-1254');}catch(e){return new TextDecoder();}};
   const satir=()=>{if(p>n)return false; a=p; let c; while(p<n&&(c=B[p])!==10&&c!==13)p++; b=p; p+=p<n&&B[p]===13&&B[p+1]===10?2:1; return true;};
   const tam=()=>{let i=a; while(i<b&&(B[i]===32||B[i]===9))i++; let e=1; if(B[i]===45){e=-1;i++;} else if(B[i]===43)i++; let v=0, s=0; for(;i<b&&B[i]>=48&&B[i]<=57;i++,s++)v=v*10+B[i]-48; return s?e*v:NaN;};
-  const metin=()=>{let u=true; for(let i=a;i<b;i++)if(B[i]>127){u=false;break;} if(!u||b-a>4096){if(!D)D=coz(); return D.decode(B.subarray(a,b));} let s=''; for(let i=a;i<b;i++)s+=String.fromCharCode(B[i]); if(b-a>40)return s; const h=H.get(s); if(h!==undefined)return h; if(H.size<20000)H.set(s,s); return s;};
+  const metin=()=>{let u=true; for(let i=a;i<b;i++)if(B[i]>127){u=false;break;} if(!u||b-a>4096){const L=B.subarray(a,b); if(!D&&W){try{U=U||new TextDecoder('utf-8',{fatal:true}); return U.decode(L);}catch(e){D=new TextDecoder('windows-1254');}} if(!D)D=coz(); return D.decode(L);} let s=''; for(let i=a;i<b;i++)s+=String.fromCharCode(B[i]); if(b-a>40)return s; const h=H.get(s); if(h!==undefined)return h; if(H.size<20000)H.set(s,s); return s;};
   const sayi=()=>{ // en çok 15 basamaklı ondalık sayı doğrudan (tam/10^n doğru yuvarlanır), ötekiler parseFloat ile
     let i=a; while(i<b&&(B[i]===32||B[i]===9))i++; let e=1, m=0, s=0, o=-1; if(B[i]===45){e=-1;i++;} for(;i<b;i++){const c=B[i]; if(c>=48&&c<=57){if(m||c>48)s++; if(s>15)break; m=m*10+c-48; if(o>=0)o++;} else if(c===46&&o<0)o=0; else break;}
     while(i<b&&(B[i]===32||B[i]===9))i++; if(i===b&&b>a&&(o<0||(o>0&&o<23)))return e*(o>0?m/ON[o]:m); let t=''; for(let j=a;j<b&&j<a+64;j++)t+=String.fromCharCode(B[j]); return parseFloat(t);};
-  return {ileri:()=>{for(;;){if(!satir())return false; k=tam(); if(!satir())return false; if(k===k&&k!==999)return true;}},kod:()=>k,metin,deger:()=>k<10?metin():sayi()};}
+  return {ileri:()=>{for(;;){if(B[p]===1&&p+11<=n){k=B[p+1]|B[p+2]<<8; W=1; p+=11; if(k===999)continue; ikili=true; return true;} ikili=false; if(!satir())return false; k=tam(); if(!satir())return false; if(k===k&&k!==999)return true;}},kod:()=>k,metin,deger:()=>ikili?V.getFloat64(p-8,true):k<10?metin():sayi()};}
 function parseDXF(bytes){
   let bas=''; for(let i=0;i<Math.min(22,bytes.length);i++)bas+=String.fromCharCode(bytes[i]);
   if(bas.startsWith('AutoCAD Binary DXF'))throw new Error('bu DXF ikili (binary) kaydedilmiş. Çizim programında "ASCII DXF" olarak kaydedip yeniden dene.');
@@ -1217,7 +1225,7 @@ function parseDXF(bytes){
 // DWG: telefonda, ayrı bir iş parçacığında DXF'e çevrilir (dwg/okuyucu.js), sonra DXF gibi okunur. Dosya hiçbir yere gönderilmez.
 /*android:end*/
 let DWG_YAZI='', DWG_LISANS='';
-/*android:start*/DWG_YAZI='DWG, '; DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/mlightcad/libredwg-web<br>';/*android:end*/
+/*android:start*/DWG_YAZI='DWG, '; DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır, Pafta için uyarlandı) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/LibreDWG/libredwg ve github.com/MaelStoorm/pafta (tools/dwg)<br>';/*android:end*/
 /*android:start*/const dwgMi=b=>b.length>6&&b[0]===65&&b[1]===67&&(b[2]===49||b[2]===50)&&b[3]>=48&&b[3]<=57; // "AC10.."
 const DWG_ACAR=()=>!IOS&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined';
 let dwgIsci=null; // hazır bekleyen okuyucu
@@ -2450,10 +2458,9 @@ async function altAc(bytes,name){
 function altCiz(g,s,x0,y0){ // x0,y0: (0,0) koordinatının tuvaldeki yeri; s: metre → tuval pikseli
   if(!ALT||!ALT.gor)return; const k=ALT.k; g.save(); g.setTransform(k[0]*s,-k[3]*s,k[1]*s,-k[4]*s,x0(k[2]),y0(k[5])); g.globalAlpha=ALT.op; g.imageSmoothingQuality='medium'; g.drawImage(ALT.im,0,0); g.restore();}
 
-function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
+function loadBytes(bytes,name,asil){ if(!asil)$('busyA').textContent=(name||'')+(bytes.length>1e6?' · '+sonBoy(bytes.length):''); // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
   /*android:start*/if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
     if(bytes.length>DWG_SINIR){toast('Bu DWG telefonun belleği için çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
-    if(bytes.length>10e6)setTimeout(()=>toast('Büyük çizim hazırlanıyor, biraz sürebilir…'),50);
     $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/out of memory|allocat/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':e&&e.eski?'DWG açmak için telefonundaki Android System WebView güncel olmalı. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
   if(!asil&&(wldMi(name)||kapaliMi(name)||resimTur(bytes))){altAc(bytes,name);return;}
   if(/\.xls$/i.test(name||'')&&!zipMi(bytes)){toast('Eski Excel dosyası (.xls) açılamıyor. Excel\'de .xlsx olarak kaydedip yeniden dene.');return;}
@@ -2585,7 +2592,7 @@ function sonTarih(ts){
   return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:d.getFullYear()===b.getFullYear()?undefined:'numeric'});
 }
 // Dosyalar türüne göre ayrı kutularda durur; en son kullanılan tür üstte, tür içinde önce yıldızlılar
-const SON_TUR=[['Netcad','NCZ, NCN',/\.(ncz|ncn)$/i],['AutoCAD','DWG, DXF',/\.(dwg|dxf)$/i],['Nokta listeleri','Excel, CSV, TXT',/\.(xls[xm]?|csv|txt|xyz)$/i],['Google Earth ve harita','KML, GeoJSON',/\.(km[lz]|geojson|json)$/i],['Diğer','',/./]], SON_KISA=3;
+const SON_TUR=[['NCZ / NCN','',/\.(ncz|ncn)$/i],['DWG / DXF','',/\.(dwg|dxf)$/i],['Excel / CSV / TXT','',/\.(xls[xm]?|csv|txt|xyz)$/i],['KML / GeoJSON','',/\.(km[lz]|geojson|json)$/i],['Diğer','',/./]], SON_KISA=3;
 let sonAcik=new Set(), sonAra='';
 const sonUz=n=>(/\.([^.]{1,8})$/.exec(n||'')||[,''])[1].toLowerCase(), sonKisalt=u=>({geojson:'GEO',xlsx:'XLS',xlsm:'XLS',json:'GEO'}[u]||u.toUpperCase().slice(0,4)||'?');
 function sonSatir(L){

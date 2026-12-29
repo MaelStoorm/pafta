@@ -1,11 +1,10 @@
-Bu klasördeki libredwg-web.js ve libredwg-web.wasm dosyaları GNU LibreDWG kütüphanesinin tarayıcı derlemesidir
-(@mlightcad/libredwg-web 0.10.2). libredwg-web.js, eski Android sürümlerinde de çalışsın diye
-esbuild ile daha eski bir JavaScript sürümüne çevrildi (28.12.2026); libredwg-web.wasm dosyasında yalnızca
-başlangıç belleği 1 GB'tan 64 MB'a indirildi (bellek bölümü: 16384 → 1024 sayfa; gerektikçe büyür).
-okuyucu.js bu kütüphaneyi çağıran küçük bir çeviricidir.
+pafta-dwg.js ve pafta-dwg.wasm, GNU LibreDWG kütüphanesinin Pafta için uyarlanmış derlemesidir (29.12.2026).
+Yapılan değişiklikler: DXF yazıcısının çıktısı belleğe verilir, ondalık sayılar metne çevrilmez, çizim için
+gerekmeyen bölümler yazılmaz, günlük kaydı kapalıdır. okuyucu.js bu kütüphaneyi çağıran küçük bir çeviricidir.
 
 Lisans: GNU Genel Kamu Lisansı (GNU GPL), sürüm 3 veya sonrası.
 Lisans metni: COPYING.txt (bu klasörde)
-Kaynak kod: https://github.com/mlightcad/libredwg-web ve https://www.gnu.org/software/libredwg/
+Kaynak kod: https://github.com/LibreDWG/libredwg (19a639134bc7cacfcf490bdba9b15ce079b96d68)
+Değişiklikler ve derleme betiği: https://github.com/MaelStoorm/pafta, tools/dwg klasörü
 
-This folder contains GNU LibreDWG built for the web, licensed under the GNU GPL version 3 or later.
+This folder contains a modified build of GNU LibreDWG, licensed under the GNU GPL version 3 or later.

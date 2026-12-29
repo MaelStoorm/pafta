@@ -489,15 +489,15 @@ vaka('Çok uzakta kalmış birkaç nesne varsa çizim işin yerine odaklanır; T
   const s1 = view.s; $('zFit').click(); const s2 = view.s; $('zFit').click(); return { yok, ayni: Math.abs(s1 / s0 - 1) < .01, hepsi: s2 < s0 / 100, geri: Math.abs(view.s / s1 - 1) < 1e-9 };
 }, r => assert.deepEqual(r, { yok: true, ayni: true, hepsi: true, geri: true }));
 
-vaka('Dosya arşivi: Netcad ile AutoCAD ayrı kutuda, yıldızlı başta ve kalıcı, uzun liste kısaltılır, arama ve silme', async () => {
+vaka('Dosya arşivi: NCZ / NCN ile DWG / DXF ayrı kutuda, yıldızlı başta ve kalıcı, uzun liste kısaltılır, arama ve silme', async () => {
   const koy = (n, sa) => sonIs(['son', 'veri'], 'readwrite', t => { const k = n + '|1'; t.objectStore('son').put({ k, name: n, size: 10, ts: Date.now() - sa * 36e5 }); t.objectStore('veri').put({ k, bytes: new Uint8Array([1]) }); });
   for (const [n, sa] of [['a.NCZ', 5], ['b.ncn', 6], ['c.ncz', 7], ['d.ncz', 8], ['e.ncz', 9], ['x.dwg', 1], ['y.dxf', 2], ['l.xlsx', 3], ['k.kml', 4]]) await koy(n, sa);
   await sonCiz(); const oku = q => { const o = []; [...$(q).children].forEach(e => { if (e.matches('.sonh')) o.push([e.firstChild.textContent]); else if (e.matches('.sonk')) o[o.length - 1].push(...[...e.querySelectorAll('.nm')].map(x => x.textContent), e.querySelector('.sontum') ? '+' : ''); }); return o; };
-  const ilk = oku('sonList'); await sonYildiz('e.ncz|1'); const yildiz = oku('sonList').find(g => g[0] === 'Netcad')[1]; $('sonList').querySelector('.sontum').click(); await new Promise(f => setTimeout(f, 150)); const hepsi = oku('sonList').find(g => g[0] === 'Netcad').length;
+  const ilk = oku('sonList'); await sonYildiz('e.ncz|1'); const yildiz = oku('sonList').find(g => g[0] === 'NCZ / NCN')[1]; $('sonList').querySelector('.sontum').click(); await new Promise(f => setTimeout(f, 150)); const hepsi = oku('sonList').find(g => g[0] === 'NCZ / NCN').length;
   await openRecent(); $('sonAraK').value = 'X.DWG'; $('sonAraK').oninput(); await new Promise(f => setTimeout(f, 150)); const ara = oku('sonIc'); $('sonIc').querySelector('.del').click(); await new Promise(f => setTimeout(f, 200)); const kalan = (await sonListe()).length;
   await sonEkle(new TextEncoder().encode('1 500000 4500000 5'), 'z.ncn'); const z = (await sonListe()).find(o => o.name === 'z.ncn'); await sonYildiz(z.k); await sonEkle(new TextEncoder().encode('1 500000 4500000 5'), 'z.ncn'); const korundu = (await sonListe()).find(o => o.name === 'z.ncn').s;
   return { ilk, yildiz, hepsi, ara, kalan, korundu };
-}, r => { assert.deepEqual(r.ilk, [['AutoCAD', 'x', 'y', ''], ['Nokta listeleri', 'l', ''], ['Google Earth ve harita', 'k', ''], ['Netcad', 'a', 'b', 'c', '+']]); assert.equal(r.yildiz, 'e'); assert.equal(r.hepsi, 7); assert.deepEqual(r.ara, [['AutoCAD', 'x', '']]); assert.equal(r.kalan, 8); assert.equal(r.korundu, true); });
+}, r => { assert.deepEqual(r.ilk, [['DWG / DXF', 'x', 'y', ''], ['Excel / CSV / TXT', 'l', ''], ['KML / GeoJSON', 'k', ''], ['NCZ / NCN', 'a', 'b', 'c', '+']]); assert.equal(r.yildiz, 'e'); assert.equal(r.hepsi, 7); assert.deepEqual(r.ara, [['DWG / DXF', 'x', '']]); assert.equal(r.kalan, 8); assert.equal(r.korundu, true); });
 
 vaka('Yenilikler penceresi: güncellemeden sonra bir kez çıkar, bütün simgeleri vardır, ilk kurulumda çıkmaz', async () => {
   await new Promise(ok => setTimeout(ok, 1900)); const r = { p: T.pencere(), ham: $('shBody').innerHTML, n: $('shBody').querySelectorAll('.plusg svg').length, bos: [...$('shBody').querySelectorAll('.plusg svg')].filter(s => !s.children.length).length };

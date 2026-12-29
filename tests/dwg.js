@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), path = require('path'), assert = require('assert/strict');
 const KOK = path.resolve(__dirname, '../app/src/main/assets'), TUR = { '.html': 'text/html', '.js': 'text/javascript' };
-assert.deepEqual(fs.readdirSync(path.join(KOK, 'dwg')).sort(), ['COPYING.txt', 'LISANS.txt', 'libredwg-web.js', 'libredwg-web.wasm', 'okuyucu.js'], 'dwg klasöründe fazla dosya');
+assert.deepEqual(fs.readdirSync(path.join(KOK, 'dwg')).sort(), ['COPYING.txt', 'LISANS.txt', 'okuyucu.js', 'pafta-dwg.js', 'pafta-dwg.wasm'], 'dwg klasöründe fazla dosya');
 const s = http.createServer((q, r) => {
   const u = decodeURI(q.url.split('?')[0]), f = u === '/dosya/1' ? path.join(__dirname, 'ornek/sample_2018.dwg') : path.join(KOK, u); // /dosya/: uygulamanın akış olarak verdiği dosya
   if ((u !== '/dosya/1' && !f.startsWith(KOK)) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
@@ -22,9 +22,12 @@ const s = http.createServer((q, r) => {
     assert.match(await ac(ornek.subarray(0, 2000)), /okunamadı/);
     const akis = await p.evaluate(async () => { M = null; await onNativeUrl('ornek.dwg', '/dosya/1'); for (let i = 0; i < 300 && !(M && $('busy').hidden); i++) await new Promise(f => setTimeout(f, 50)); const n = M && M.items.length; await onNativeUrl('yok.dwg', '/dosya/9'); return { n, t: $('toast').textContent, m: $('busy').hidden }; });
     assert.deepEqual(akis, { n: 6, t: 'Dosya okunamadı', m: true });
-    // süzgeç, sayfadaki okuyucunun kullandığı her türü ve kodu geçirmeli
-    const oku = fs.readFileSync(path.join(KOK, 'dwg/okuyucu.js'), 'utf8'), ben = await p.evaluate(() => ({ t: [...DXF_TUR].join(','), k: [...DXF_KOD].join(',') }));
-    assert.equal(/TUR = new Set\('([^']+)'/.exec(oku)[1], ben.t); assert.equal(/KOD = new Set\(\[([^\]]+)\]/.exec(oku)[1].replace(/\s/g, ''), ben.k);
+    // okuyucu, sayfanın kullandığı her türü ve kodu geçirmeli
+    const oku = fs.readFileSync(path.join(__dirname, '../tools/dwg/pafta.c'), 'utf8'), ben = await p.evaluate(() => ({ t: [...DXF_TUR].join(','), k: [...DXF_KOD].join(',') }));
+    assert.equal(/TUR\[\] = \{ ([^}]+), NULL/.exec(oku)[1].replace(/[" ]/g, ''), ben.t); assert.equal(/KODLAR\[\] = \{ ([^}]+), -1/.exec(oku)[1].replace(/\s/g, ''), ben.k);
+    // Türkçe katman ve yazı: ikili çıktıda UTF-8 olarak okunmalı
+    assert.deepEqual(await p.evaluate(() => { const y = s => [...new TextEncoder().encode(s)], sayi = (k, v) => [1, k & 255, k >> 8, ...new Uint8Array(new Float64Array([v]).buffer)];
+      const r = parseDXF(new Uint8Array([...sayi(999, 0), ...y('  0\r\nSECTION\r\n  2\r\nENTITIES\r\n  0\r\nTEXT\r\n  8\r\nÇİZGİ ŞEV\r\n'), ...sayi(10, 500000.125), ...sayi(20, 4500000.25), ...sayi(40, 2), ...y('  1\r\nGüneş ığ\r\n  0\r\nENDSEC\r\n  0\r\nEOF\r\n')])).entities[0]; return [r.layer_name, r.label_text, r.coordinates[0].x, r.coordinates[0].y, r.text_height]; }), ['ÇİZGİ ŞEV', 'Güneş ığ', 500000.125, 4500000.25, 2]);
     console.log('  ✓ DWG açılır (akışla da), bozuk DWG anlaşılır mesaj verir');
   } catch (e) { kod = 1; console.log('  ✗ DWG: ' + e.message); }
   await t.close(); s.close(); process.exit(kod);
