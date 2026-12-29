@@ -6,6 +6,7 @@
 const assert = require('assert/strict');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const fs = require('fs');
 
 const yakin = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''} beklenen ${b}, bulunan ${a}`);
 const sayi = t => Number(String(t).replace(/\s/g, '').replace(',', '.'));
@@ -465,6 +466,14 @@ vaka('Excel açma: başlıklı, başlıksız, virgüllü ve kendi çıktımız; 
   assert.deepEqual(r.sirali, P); assert.deepEqual(r.metin_sayi, P); assert.deepEqual(r.yazar, [P[0]]); assert.deepEqual(r.kendi, [['A&1', 420000.1234, 4539000.5, null], ['B', 420001, 4539001, 3]]);
   assert.match(r.pencere, /3 okunabilen nokta/); assert.equal(r.n, 3); assert.match(r.bos, /okunabilen nokta yok/); assert.match(r.eski, /xlsx/); assert.match(r.yarim, /Excel dosyası okunamadı/); assert.equal(r.kmz, false); assert.equal(r.adsiz, true);
 });
+
+vaka('Yenilikler penceresi: güncellemeden sonra bir kez çıkar, bütün simgeleri vardır, ilk kurulumda çıkmaz', async () => {
+  await new Promise(ok => setTimeout(ok, 1900)); const r = { p: T.pencere(), ham: $('shBody').innerHTML, n: $('shBody').querySelectorAll('.plusg svg').length, bos: [...$('shBody').querySelectorAll('.plusg svg')].filter(s => !s.children.length).length };
+  $('yeniGo').click(); r.kapali = $('sheet').hidden; r.surum = localStorage.getItem('pafta.yeni'); return r;
+}, r => {
+  assert.match(r.p, /^Pafta \d+\.\d+\.\d+ \|/); assert.ok(!/undefined/.test(r.ham)); assert.ok(r.n >= 3); assert.equal(r.bos, 0); assert.equal(r.kapali, true); assert.ok(r.p.startsWith('Pafta ' + r.surum));
+  assert.ok(fs.readFileSync(path.join(__dirname, '../app/build.gradle'), 'utf8').includes(`versionName "${r.surum}"`)); assert.ok(fs.readFileSync(path.join(__dirname, '../ios/project.yml'), 'utf8').includes(`MARKETING_VERSION: "${r.surum}"`));
+}, { depo: { 'pafta.yeni': '1.0.0' } });
 
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
