@@ -43,6 +43,8 @@ self.onmessage = async e => {
   catch (h) { return self.postMessage({ hata: String(h && h.message || h), eski: true }); } // telefonun WebView sürümü eski
   try {
     w.FS.writeFile('g.dwg', new Uint8Array(e.data), { canOwn: true });
+    e = null; const g = w.FS.lookupPath('g.dwg').node, kapat = g.stream_ops.close; // DWG okunup kapanınca dosyanın kopyası bırakılır
+    g.stream_ops = { ...g.stream_ops, close(a) { g.contents = new Uint8Array(0); g.usedBytes = 0; return kapat && kapat(a); } };
     const s = suzgec(), a = w.FS.open('c.dxf', 'w'), d = a.node; w.FS.close(a);
     d.stream_ops = { ...d.stream_ops, write(_, B, o, n) { s.yaz(new Uint8Array(B.buffer, B.byteOffset + o, n)); return n; } };
     const kod = w.dwg_write_dxf('g.dwg', 'c.dxf');
