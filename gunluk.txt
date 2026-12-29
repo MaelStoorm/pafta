@@ -1,0 +1,11 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-29 21:52:59.093 Df Pafta[38885:193c6] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-29 21:53:03.759 Df Pafta[38885:193c6] (Foundation) [kabuk] SÜRE deneme-1.dwg 4646 ms, nesne 6 Bu çizim milimetre olarak kaydedilmiş: ölçülerde “m” yazan değerler milimetre olabilir bellek 4
+2026-12-29 21:54:29.281 Df Pafta[41543:1afe1] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-29 21:54:45.936 Df Pafta[41543:1afe1] (Foundation) [kabuk] SÜRE deneme-2.dwg 16628 ms, nesne 33333 33333 nesne · 35 katman bellek 4
+2026-12-29 21:55:48.711 Df Pafta[44477:1cc51] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-29 21:56:00.541 Df Pafta[44477:1cc51] (Foundation) [kabuk] SÜRE deneme-3.dwg 11798 ms, nesne 100000 100000 nesne · 1 katman bellek 4
+2026-12-29 21:57:09.913 Df Pafta[47452:1e8b5] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-29 21:57:11.000 Df Pafta[47452:1e8b5] (Foundation) [kabuk] SÜRE deneme-4.dwg 1072 ms, nesne yok Bu DWG telefonun belleği için çok büyük (51 MB). Bilgisayarda gereksiz katmanları silip yeniden dene. bellek 4
+2026-12-29 21:58:13.546 Df log[50151:0] [com.apple.log:] log run noninteractively, parent: 18630 (launchd_sim), args: 'log' 'show' '--last' '6m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "[kabuk]"'
