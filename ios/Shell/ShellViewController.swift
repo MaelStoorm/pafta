@@ -41,7 +41,8 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         cfg.dataDetectorTypes = []
         cfg.websiteDataStore = .default()
         let site = Bundle.main.url(forResource: "site", withExtension: nil) ?? Bundle.main.bundleURL
-        cfg.setURLSchemeHandler(SiteScheme(root: site), forURLScheme: SiteScheme.scheme)
+        siteScheme = SiteScheme(root: site)
+        cfg.setURLSchemeHandler(siteScheme, forURLScheme: SiteScheme.scheme)
 
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self
@@ -86,6 +87,9 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         view = kok
     }
 
+    private var siteScheme: SiteScheme!
+    /// Çok büyük bir çizimde sistem sayfa motorunu kapattıysa, sayfa yeniden açılınca kullanıcıya söylenir
+    private var bellekYetmedi = false
     private var kutuAltEkran: NSLayoutConstraint!
     private var kutuAltGuvenli: NSLayoutConstraint!
 
@@ -165,8 +169,15 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
               ayarlarAc: function () { webkit.messageHandlers.shell.postMessage({ op: 'ayarlar' }); }
             };
             window.__plusDurum = \(Plus.shared.plus ? "true" : "false");
+            window.__bellek = \(Self.bellek);
             """)
         return list
+    }
+
+    /// Telefonun belleği: sayfa, açılacak dosyanın büyüklük sınırını buna göre seçer
+    private static var bellek: String {
+        let gb = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
+        return gb >= 5 ? "4" : gb >= 3.3 ? "3.5" : "2"
     }
 
     // MARK: - Sayfa ve bağlantılar
@@ -174,6 +185,10 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageReady = true
         web.scrollView.pinchGestureRecognizer?.isEnabled = false
+        if bellekYetmedi {
+            bellekYetmedi = false
+            toast("Bu dosya telefonun belleğine sığmadı. Açık uygulamaları kapatıp yeniden dene ya da çizimi küçült.")
+        }
         flushPendingFiles()
         plusGonder(false)
         reklamiBaslat()
@@ -190,6 +205,8 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         NSLog("[kabuk] sayfa motoru kapandı, yeniden açılıyor")
         // Sayfa motoru kapanırsa (bellek vb.) sayfayı yeniden aç; kayıtlar korunur
+        pageReady = false
+        bellekYetmedi = UIApplication.shared.applicationState == .active // arka planda kapatıldıysa sebep dosya değildir
         webView.reload()
     }
 
@@ -339,14 +356,14 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
         let url = pendingFiles.last!  // görüntüleyici tek dosya açar
         pendingFiles.removeAll()
         guard let data = read(url) else { return toast("Dosya okunamadı: \(url.lastPathComponent)") }
-        call("window.onNativeFile", [url.lastPathComponent, data.base64EncodedString()])
+        call("window.onNativeUrl", [url.lastPathComponent, siteScheme.dosyaVer(data)])
         Bildirim.izinIste()
     }
 
     private func read(_ url: URL) -> Data? {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        return try? Data(contentsOf: url)
+        return try? Data(contentsOf: url, options: .mappedIfSafe)
     }
 
     private func toast(_ message: String) { call("window.__toast", [message]) }

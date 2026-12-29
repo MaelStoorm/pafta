@@ -12,6 +12,15 @@ final class SiteScheme: NSObject, WKURLSchemeHandler {
     static let host = "site"
 
     private let root: URL
+    /// Kullanıcının seçtiği dosya: sayfa bir kez app://site/dosya/N adresinden okur, sonra bellekten bırakılır
+    private var secilen: (yol: String, veri: Data)?
+    private var sayac = 0
+
+    func dosyaVer(_ veri: Data) -> String {
+        sayac += 1
+        secilen = ("/dosya/\(sayac)", veri)
+        return "\(Self.scheme)://\(Self.host)/dosya/\(sayac)"
+    }
 
     init(root: URL) {
         self.root = root.standardizedFileURL
@@ -20,6 +29,11 @@ final class SiteScheme: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         var path = url.path
+        if let s = secilen, s.yol == path {
+            secilen = nil
+            reply(task, url: url, status: 200, mime: "application/octet-stream", data: s.veri)
+            return
+        }
         if path.isEmpty || path.hasSuffix("/") { path += "index.html" }
         let file = root.appendingPathComponent(String(path.drop(while: { $0 == "/" }))).standardizedFileURL
         guard file.path.hasPrefix(root.path), let data = try? Data(contentsOf: file) else {

@@ -44,8 +44,8 @@ enum Bildirim {
         izinliyse {
             let c = UNMutableNotificationContent()
             c.title = tr ? "Sahada çizime bakman gerekirse Pafta burada 📐" : "Need to check a drawing on site? Pafta is here 📐"
-            c.body = tr ? "NCZ çizimini aç, koordinat oku, ölç, PDF olarak kaydet."
-                        : "Open an NCZ drawing, read coordinates, measure, save it as PDF."
+            c.body = tr ? "NCZ, DWG ya da DXF çizimini aç, koordinat oku, ölç, PDF olarak kaydet."
+                        : "Open an NCZ, DWG or DXF drawing, read coordinates, measure, save it as PDF."
             c.sound = .default
             let tetik = UNCalendarNotificationTrigger(dateMatching: gunduz(Date().addingTimeInterval(24 * 3600)), repeats: false)
             merkez.add(UNNotificationRequest(identifier: hatirlatId, content: c, trigger: tetik))
@@ -67,9 +67,9 @@ enum Bildirim {
         guard d.bool(forKey: kYenilik) else { return }
         d.set(false, forKey: kYenilik)
         let c = UNMutableNotificationContent()
-        c.title = tr ? "Yeni: çizimini Google Earth'te gör!" : "New: see your drawing in Google Earth!"
-        c.body = tr ? "KML çıktısı geldi. DXF çizimleri de artık açılıyor."
-                    : "KML export is here. DXF drawings open too."
+        c.title = tr ? "Pafta güncellendi: DWG artık açılıyor!" : "Pafta updated: DWG files open now!"
+        c.body = tr ? "AutoCAD DWG çizimlerini telefonunda aç, internet gerekmez."
+                    : "Open AutoCAD DWG drawings on your phone, no internet needed."
         c.sound = .default
         let tetik = UNCalendarNotificationTrigger(dateMatching: gunduz(Date().addingTimeInterval(3600)), repeats: false)
         merkez.add(UNNotificationRequest(identifier: yenilikId, content: c, trigger: tetik))

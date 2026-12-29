@@ -22,7 +22,8 @@ for kok in sys.argv[1:]:
     dosyalar = [yol] if yol.is_file() else [p for p in yol.rglob("*") if p.suffix in (".html", ".js", ".swift", ".yml", ".plist")]
     for f in dosyalar:
         metin = f.read_text(encoding="utf-8", errors="ignore")
-        for y in YASAK:
+        # DWG okuyucu dışarıdan alınan MIT lisanslı bir kitaplıktır: yalnızca GPL'li okuyucunun karışmadığına bakılır
+        for y in (YASAK if f.name != "cizim-okur.js" else [r"[Ll]ibre[Dd][Ww][Gg]", r"dwg/okuyucu", r"https?://(?!www\.w3\.org)", r"XMLHttpRequest", r"WebSocket", r"\bfetch\("]):
             # Uygulama içi abonelik (Pafta Plus) yalnızca Plus.swift içinde, StoreKit ile yapılır
             if f.name == "Plus.swift" and y == r"purchase":
                 continue

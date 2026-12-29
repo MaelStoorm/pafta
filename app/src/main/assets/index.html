@@ -1086,7 +1086,8 @@ function argbToCss(a){
 /* ---------- DXF okuyucu ----------
    Metin DXF'i parseNCZ ile aynı biçimde döndürür: çizgi, çoklu çizgi (yaylı köşe dahil), daire, yay, elips, spline, yazı,
    nokta, katı dolgu, 3B yüz, blok (iç içe, öznitelikli) ve ölçüler. Kâğıt alanı (layout) ve tarama desenleri okunmaz. */
-const DXF_SINIR=navigator.deviceMemory>=8?1200000:navigator.deviceMemory>=4?800000:500000; // telefonun belleğine göre
+const BELLEK=navigator.deviceMemory||window.__bellek||3.5, dwgIOS=()=>!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell); // telefonun belleği (GB)
+const DXF_SINIR=BELLEK>=8?1200000:BELLEK>=4?800000:500000; // telefonun belleğine göre
 const dxfMi=(bytes,name)=>{if(/\.dxf$/i.test(name||''))return true; let t=''; for(let i=0;i<Math.min(bytes.length,400);i++)t+=String.fromCharCode(bytes[i]);
   return /^AutoCAD Binary DXF/.test(t)||/^(?:\u00ef\u00bb\u00bf)?(?:\s*999\r?\n[^\n]*\n)*\s*0\r?\n\s*SECTION\s*\r?\n/.test(t);};
 const aciRenk=(()=>{const T=[0,0xff0000,0xffff00,0x00ff00,0x00ffff,0x0000ff,0xff00ff,0xffffff,0x808080,0xc0c0c0], P=[1,.8,.6,.5,.3];
@@ -1094,7 +1095,7 @@ const aciRenk=(()=>{const T=[0,0xff0000,0xffff00,0x00ff00,0x00ffff,0x0000ff,0xff
     const [r,g,b]=[[v,y,alt],[a,v,alt],[alt,v,y],[alt,a,v],[y,alt,v],[v,alt,a]][k]; T[i]=(Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(b);}
   [0x333333,0x505050,0x696969,0x828282,0xbebebe,0xffffff].forEach((c,i)=>T[250+i]=c); return i=>(0xff000000|(T[i]||0xffffff))>>>0;})();
 const dxfYazi=s=>s.replace(/\\U\+([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').replace(/%%[cC]/g,'Ø').replace(/%%[uUoOkK]/g,'').replace(/%%(\d{3})/g,(m,h)=>String.fromCharCode(+h)).replace(/%%%/g,'%');
-const mtextSatir=s=>dxfYazi(s.replace(/\\\\/g,'\u0001').replace(/\\~/g,' ').replace(/\\S([^;]*);/g,(m,a)=>a.replace(/[\^#]/g,'/')).replace(/\\[ACFfHhQTWp][^;\\{}]*;/g,'').replace(/\\[LlOoKkNX]/g,'').replace(/\^[IJM]/g,' ').replace(/[{}]/g,'').replace(/\\P/g,'\n')).replace(/\u0001/g,'\\').split('\n');
+const mtextSatir=s=>dxfYazi(s.replace(/\\\\/g,'\u0001').replace(/\\U\+([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\~/g,' ').replace(/\\S([^;]*);/g,(m,a)=>a.replace(/[\^#]/g,'/')).replace(/\\[ACFfHhQTWp][^;\\{}]*;/g,'').replace(/\\[LlOoKkNX]/g,'').replace(/\^[IJM]/g,' ').replace(/[{}]/g,'').replace(/\\P/g,'\n')).replace(/\u0001/g,'\\').split('\n');
 // Netcad (NADI katmanı) ve Pafta (…_AD katmanı) DXF'e nokta adını, noktaya hep aynı uzaklıkta duran ayrı bir yazı olarak yazar.
 // Ad yalnızca bu uzaklık dosya boyunca sabitse noktaya bağlanır; elle taşınmış yazılarda bağlanmaz (yanlış ad, adsızdan kötüdür).
 function dxfAdlar(E){
@@ -1221,22 +1222,24 @@ function parseDXF(bytes){
 }
 
 /* ---------- KML / KMZ açma ---------- */
-/*android:start*/
-// DWG: telefonda, ayrı bir iş parçacığında DXF'e çevrilir (dwg/okuyucu.js), sonra DXF gibi okunur. Dosya hiçbir yere gönderilmez.
-/*android:end*/
-let DWG_YAZI='', DWG_LISANS='';
-/*android:start*/DWG_YAZI='DWG, '; DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır, Pafta için uyarlandı) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/LibreDWG/libredwg ve github.com/MaelStoorm/pafta (tools/dwg)<br>';/*android:end*/
-/*android:start*/const dwgMi=b=>b.length>6&&b[0]===65&&b[1]===67&&(b[2]===49||b[2]===50)&&b[3]>=48&&b[3]<=57; // "AC10.."
-const DWG_ACAR=()=>!IOS&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined';
+// DWG: telefonda, ayrı bir iş parçacığında DXF'e çevrilir, sonra DXF gibi okunur. Dosya hiçbir yere gönderilmez.
+let DWG_LISANS='<b>nasjidwg</b> (DWG okuyucu) · Copyright © 2026 Ahmed Elhagar · MIT lisansı<br>Kaynak: github.com/NASJI-Packages/nasjidwg<br>';
+let dwgYeni=()=>new Worker(new URL('cizim-okur.js',location.href)), dwgEski=()=>'', DWG_SINIR=BELLEK>=4?50e6:BELLEK>=3?35e6:20e6;
+/*android:start*/if(!dwgIOS()){
+  DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır, Pafta için uyarlandı) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/LibreDWG/libredwg ve github.com/MaelStoorm/pafta (tools/dwg)<br>';
+  dwgYeni=()=>new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});
+  dwgEski=()=>{const sr=/Chrome\/(\d+)/.exec(navigator.userAgent); return sr&&+sr[1]<96?'WebView '+sr[1]:'';}; // daha eskisi okuyucunun tamamını baştan derliyor, telefonun belleği yetmiyor
+  DWG_SINIR=BELLEK>=8?200e6:BELLEK>=4?120e6:60e6;}/*android:end*/
+const dwgMi=b=>b.length>6&&b[0]===65&&b[1]===67&&(b[2]===49||b[2]===50)&&b[3]>=48&&b[3]<=57; // "AC10.."
+const DWG_ACAR=()=>typeof Worker!=='undefined'&&(dwgIOS()||typeof WebAssembly!=='undefined');
 let dwgIsci=null; // hazır bekleyen okuyucu
-function dwgHazirla(){if(dwgIsci||!DWG_ACAR())return; const sr=/Chrome\/(\d+)/.exec(navigator.userAgent); if(sr&&+sr[1]<96)return; try{dwgIsci=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'}); dwgIsci.onerror=()=>{dwgIsci=null;}; clearTimeout(dwgHazirla.t); dwgHazirla.t=setTimeout(()=>{if(dwgIsci){dwgIsci.terminate(); dwgIsci=null;}},120000);}catch(e){dwgIsci=null;}} // iki dakika kullanılmazsa bırakılır
-function dwgCevir(bytes){return new Promise((tamam,hata)=>{const sr=/Chrome\/(\d+)/.exec(navigator.userAgent); if(sr&&+sr[1]<96){hata(Object.assign(new Error('WebView '+sr[1]),{eski:true}));return;} // daha eskisi okuyucunun tamamını baştan derliyor, telefonun belleği yetmiyor
-  let w=dwgIsci; dwgIsci=null; clearTimeout(dwgHazirla.t); if(!w)try{w=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});}catch(e){hata(e);return;}
+function dwgHazirla(){if(dwgIsci||!DWG_ACAR()||dwgEski())return; try{dwgIsci=dwgYeni(); dwgIsci.onerror=()=>{dwgIsci=null;}; clearTimeout(dwgHazirla.t); dwgHazirla.t=setTimeout(()=>{if(dwgIsci){dwgIsci.terminate(); dwgIsci=null;}},120000);}catch(e){dwgIsci=null;}} // iki dakika kullanılmazsa bırakılır
+function dwgCevir(bytes){return new Promise((tamam,hata)=>{const es=dwgEski(); if(es){hata(Object.assign(new Error(es),{eski:true}));return;}
+  let w=dwgIsci; dwgIsci=null; clearTimeout(dwgHazirla.t); if(!w)try{w=dwgYeni();}catch(e){hata(e);return;}
   try{localStorage.setItem('pafta.dwg','1');}catch(e){}
   w.onmessage=e=>{w.terminate(); if(e.data&&e.data.dxf)tamam(new Uint8Array(e.data.dxf)); else hata(Object.assign(new Error((e.data||{}).hata||'okunamadı'),{eski:!!(e.data||{}).eski}));};
-  w.onerror=e=>{w.terminate(); hata(Object.assign(new Error(e.message||'okuyucu başlatılamadı'),{eski:true}));};
+  w.onerror=e=>{w.terminate(); hata(Object.assign(new Error(e.message||'okuyucu başlatılamadı'),{eski:!dwgIOS()}));};
   const k=bytes.length>SON_TEK?bytes.buffer:bytes.slice().buffer; w.postMessage(k,[k]);});} // son dosyalara sığmayacak kadar büyükse kopyası tutulmaz
-const DWG_SINIR=(navigator.deviceMemory||4)>=8?200e6:(navigator.deviceMemory||4)>=4?120e6:60e6;/*android:end*/
 function inflate(s){ // sıkıştırılmış ZIP içeriği (RFC 1951)
   let p=0,b=0,n=0,o=new Uint8Array(Math.max(1024,s.length*5)),u=0;
   const yer=k=>{if(u+k>o.length){const y=new Uint8Array(Math.max(o.length*2,u+k)); y.set(o.subarray(0,u)); o=y;}};
@@ -1928,7 +1931,7 @@ function pdfFromJpeg(jpg,w,h,pw,ph){
 }
 function openAbout(){
   sheet('Pafta hakkında',`<div class="about">
-    <p><b>Pafta</b>, NCZ, ${DWG_YAZI}DXF, KML ve GeoJSON çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyaların cihazında açılır, hiçbir yere gönderilmez. Son açtığın dosyaların kopyası, tekrar açabilmen için yalnızca bu cihazda saklanır; listeden × ile silebilirsin.</p>
+    <p><b>Pafta</b>, NCZ, DWG, DXF, KML ve GeoJSON çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyaların cihazında açılır, hiçbir yere gönderilmez. Son açtığın dosyaların kopyası, tekrar açabilmen için yalnızca bu cihazda saklanır; listeden × ile silebilirsin.</p>
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
     <button class="plusban" id="abPlus"><b>${isPlus()?'Pafta Plus ✦ etkin':'Pafta Plus ✦'}</b><span>${isPlus()?'Teşekkürler!':'Azimutla çizim, yazı, kenar ölçüleri, sınırsız ve damgasız çıktı'}</span></button>
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
@@ -2459,9 +2462,9 @@ function altCiz(g,s,x0,y0){ // x0,y0: (0,0) koordinatının tuvaldeki yeri; s: m
   if(!ALT||!ALT.gor)return; const k=ALT.k; g.save(); g.setTransform(k[0]*s,-k[3]*s,k[1]*s,-k[4]*s,x0(k[2]),y0(k[5])); g.globalAlpha=ALT.op; g.imageSmoothingQuality='medium'; g.drawImage(ALT.im,0,0); g.restore();}
 
 function loadBytes(bytes,name,asil){ if(!asil)$('busyA').textContent=(name||'')+(bytes.length>1e6?' · '+sonBoy(bytes.length):''); // asil: DWG'den çevrildiyse kullanıcının açtığı dosyanın kendisi (son dosyalara o yazılır)
-  /*android:start*/if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
+  if(!asil&&dwgMi(bytes)&&DWG_ACAR()){
     if(bytes.length>DWG_SINIR){toast('Bu DWG telefonun belleği için çok büyük ('+Math.round(bytes.length/1e6)+' MB). Bilgisayarda gereksiz katmanları silip yeniden dene.');return;}
-    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/out of memory|allocat/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':e&&e.eski?'DWG açmak için telefonundaki Android System WebView güncel olmalı. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}/*android:end*/
+    $('busy').hidden=false; dwgCevir(bytes).then(d=>loadBytes(d,name,bytes)).catch(e=>{$('busy').hidden=true; console.log('DWG',e&&e.message); toast(/memory|allocat/i.test(e&&e.message)?'Bu DWG için telefonun belleği yetmedi. Açık uygulamaları kapatıp yeniden dene ya da çizimi DXF olarak kaydet.':/*android:start*/e&&e.eski?'DWG açmak için telefonundaki Android System WebView güncel olmalı. Play Store\'dan güncelleyip yeniden dene ya da çizimi DXF olarak kaydet.':/*android:end*/'Bu DWG okunamadı. AutoCAD ya da Netcad\'de DXF olarak kaydedip yeniden dene.');}); return;}
   if(!asil&&(wldMi(name)||kapaliMi(name)||resimTur(bytes))){altAc(bytes,name);return;}
   if(/\.xls$/i.test(name||'')&&!zipMi(bytes)){toast('Eski Excel dosyası (.xls) açılamıyor. Excel\'de .xlsx olarak kaydedip yeniden dene.');return;}
   if(/\.(ncn|txt|csv|xyz)$/i.test(name||'')||xlsxMi(bytes,name)){if(loadPointFile(bytes,name))sonEkle(bytes,name);return;}
@@ -2481,14 +2484,14 @@ function loadBytes(bytes,name,asil){ if(!asil)$('busyA').textContent=(name||'')+
     $('busy').hidden=true;
   },30);
 }
-function openFile(){ /*android:start*/dwgHazirla();/*android:end*/ if(AB&&AB.pickNcz)AB.pickNcz(); else $('fileIn').click(); }
+function openFile(){ dwgHazirla(); if(AB&&AB.pickNcz)AB.pickNcz(); else $('fileIn').click(); }
 $('fileIn').addEventListener('change',async()=>{const f=$('fileIn').files[0]; if(!f)return; const buf=new Uint8Array(await f.arrayBuffer()); $('fileIn').value=''; loadBytes(buf,f.name);});
 window.onNativeFile=function(name,b64){ // uygulamadan gelen dosya
   try{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);loadBytes(u,name);}catch(e){toast('Dosya okunamadı');}
 };
-/*android:start*/window.onNativeUrl=async function(name,url){ // Android: seçilen dosya akış olarak okunur
+window.onNativeUrl=async function(name,url){ // seçilen dosya akış olarak okunur
   $('busy').hidden=false; if(!/\.(ncz|ncn|txt|csv|xlsx|dxf|km[lz]|json|geojson|tiff?|jpe?g|png)$/i.test(name))dwgHazirla(); let b; try{const c=await fetch(url); if(!c.ok)throw new Error(c.status); b=new Uint8Array(await c.arrayBuffer());}catch(e){} $('busy').hidden=true; if(b&&b.length)loadBytes(b,name); else toast('Dosya okunamadı');
-};/*android:end*/
+};
 /*android:start*/window.onGuncelleme=function(){ // Play yeni sürümü indirdi
   if(!$('sheet').hidden){setTimeout(window.onGuncelleme,4000);return;}
   sheet('Yeni sürüm indi',`<p class="note">Pafta'nın yeni sürümü hazır. Kurmak birkaç saniye sürer, uygulama kendiliğinden yeniden açılır. Dosyaların ve noktaların yerinde kalır.</p><div class="two"><button id="gunSon" type="button">Sonra</button><button id="gunKur" type="button" class="btnp">Şimdi kur</button></div>`);
@@ -2499,7 +2502,7 @@ window.__toast=toast;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(!b)return; e.preventDefault(); const i=$(b.dataset.pm); if(!i)return;
   const v=i.value.trim(); i.value=v.startsWith('-')?v.slice(1):'-'+v; i.dispatchEvent(new Event('input',{bubbles:true})); i.focus();
   try{const n=i.value.length; i.setSelectionRange(n,n);}catch(_){}});
-$('openBtn').onclick=()=>{/*android:start*/if(localStorage.getItem('pafta.dwg'))dwgHazirla();/*android:end*/ openRecent();}; $('emptyOpen').onclick=openFile;
+$('openBtn').onclick=()=>{if(localStorage.getItem('pafta.dwg'))dwgHazirla(); openRecent();}; $('emptyOpen').onclick=openFile;
 $('infoBtn').onclick=openAbout;
 // alttaki düğmeler hep basılabilir: dosya açılmadıysa boş bir çalışma alanı (Noktalarım) açılır
 function bosAlan(){if(M)return true; M=emptyModel(); syncUser(); showApp(); resize(); fit(); return true;}
@@ -2534,8 +2537,7 @@ function degerlendir(){
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
     let kutu=`<div>${ico('tablo')}<span>Excel'den nokta açma</span></div><div>${ico('konum')}<span>KML ve GeoJSON açma</span></div><div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ico('olcu')}<span>Altlık görüntü</span></div><div>${ico('buyuk')}<span>Büyük çizimler</span></div>`, ne='';
-    if(ios){kutu=`<div>${ico('yazi')}<span>DXF çizimleri açılıyor</span></div>`+kutu; ne="AutoCAD ve Netcad'den kaydedilen DXF çizimleri artık açılıyor. ";}
-    /*android:start*/if(!ios){kutu=`<div>${ico('yazi')}<span>DWG çizimleri açılıyor</span></div>`+kutu; ne='AutoCAD DWG dosyaları artık telefonda, internetsiz açılıyor. ';}/*android:end*/
+    if(typeof DWG_ACAR==='function'&&DWG_ACAR()){kutu=`<div>${ico('yazi')}<span>DWG çizimleri açılıyor</span></div>`+kutu; ne=(ios?'AutoCAD DWG ve DXF çizimleri':'AutoCAD DWG dosyaları')+' artık telefonda, internetsiz açılıyor. ';}
     const not="Büyük çizimler çok daha hızlı açılıyor; eskiden açılmayan dosyaları yeniden dene. Nokta listeni Excel dosyasından (.xlsx) doğrudan açabilirsin; Y, X ve Z sütunlarını Pafta kendisi bulur. "+ne+"KML, KMZ ve GeoJSON dosyalarını da açabilirsin. Ortofotoyu (GeoTIFF ya da JGW'li JPG) çizimin altına koymak için onu da Aç düğmesiyle seç. Alanlar artık dönüm olarak da yazılıyor.";
     sheet('Pafta 1.9.0',`<div class="plusg">${kutu}</div>
       <p class="note">${not}</p>
@@ -2545,7 +2547,7 @@ function degerlendir(){
 /* ---------- son dosyalar ----------
    Açılan dosyanın bir kopyası yalnızca bu cihazda (uygulamanın kendi deposunda) saklanır;
    listeden tek dokunuşla yeniden açılır, × ile silinir. Hiçbir yere gönderilmez. */
-const SON_MAX=40, SON_BYTES=(navigator.deviceMemory||4)>=4?400e6:150e6, SON_TEK=(navigator.deviceMemory||4)>=4?120e6:60e6; // adet, toplam, tek dosya
+const SON_MAX=40, SON_BYTES=BELLEK>=3.5?400e6:150e6, SON_TEK=BELLEK>=4?120e6:60e6; // adet, toplam, tek dosya
 let sonDb=null;
 function sonAc(){
   if(!sonDb){
@@ -3028,7 +3030,7 @@ function dxfPlus(g,n,txt,h,box,gor){ // DXF: kullanıcı yazıları, kenar ölç
     const my=(a.y+b.y)/2, mx=(a.x+b.x)/2; g(0,'TEXT');g(8,'KENAR_OLCULERI');g(10,n(my));g(20,n(mx));g(30,0);g(40,n(h*0.8));g(50,n(an));g(72,1);g(11,n(my));g(21,n(mx));g(31,0);g(1,L.toFixed(2));}));
   if(!isPlus()&&box){const [x1,y0]=[box[2],box[1]]; g(0,'TEXT');g(8,'PAFTA_DAMGA');g(10,n(x1));g(20,n(y0-h*2.2));g(30,0);g(40,n(h));g(72,2);g(11,n(x1));g(21,n(y0-h*2.2));g(31,0);g(1,txt(IOS?'Pafta ile oluşturuldu · App Store':'Pafta ile oluşturuldu · Google Play / App Store'));}
 }
-/*android:start*/if(DWG_ACAR()){$('bosBas').textContent='NCZ, DWG ya da DXF aç'; $('bosDwg').textContent='.DWG / ';}/*android:end*/
+if(DWG_ACAR()){$('bosBas').textContent='NCZ, DWG ya da DXF aç'; $('bosDwg').textContent='.DWG / ';}
 plusGorunum();
 resize();
 </script>

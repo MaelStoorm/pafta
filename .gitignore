@@ -14,3 +14,5 @@ __pycache__/
 tests/.cikti/
 tests/node_modules/
 tests/package-lock.json
+tools/dwg-ios/node_modules/
+tools/dwg-ios/package-lock.json

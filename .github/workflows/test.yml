@@ -24,6 +24,7 @@ jobs:
           node tests/dwg.js
       - name: iOS denetimi
         run: |
-          python3 ios/site.py --html app/src/main/assets/index.html --out /tmp/site --copy app/src/main/assets/ncz.js
-          python3 ios/denetle.py /tmp/site ios/Shell ios/project.yml
-          PAFTA_SAYFA=/tmp/site/index.html node tests/calistir.js
+          bash ios/hazirla.sh
+          python3 ios/denetle.py ios/gen/Pafta/site ios/Shell ios/project.yml
+          PAFTA_SAYFA=ios/gen/Pafta/site/index.html node tests/calistir.js
+          PAFTA_SAYFA=ios/gen/Pafta/site/index.html node tests/dwg.js
