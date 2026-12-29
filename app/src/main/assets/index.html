@@ -1353,7 +1353,7 @@ class Egri{
     for(let i=0;i<=n;i++){if(this.kind==='Circle'&&i===n)break; const a=(a0+(a1-a0)*i/n)*Math.PI/180; xy.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);} return xy;}
 }
 // Çizim, küçük parçalara bölünür: aynı katman + renk + bölge, en çok YOL_KOSE köşe. Ekran dışındaki parça çizilmez, yakalamada da atlanır.
-const YOL_KOSE=6000, AGIR_KOSE=150000;
+const YOL_KOSE=6000, AGIR_KOSE=8000, SEYREK_KOSE=150000; // köşe sayısı: bir parçada en çok / çizgiler saklanan resimden kaydırılır / uzaktan bakışta ayrıntı azaltılır
 function temelKur(items){ // dosyadan gelen nesneler: çizim açılırken bir kez kurulur
   const T={items,kutu:kutuOlc(items),paths:[],parca:[],dots:[],texts:[],kose:0}, k0=kutuSon(T.kutu), k=(T.odak=odakBul(items,k0))||k0, acik=new Map();
   // büyük çizimlerde bölgeler küçülür; 2 km üst sınırı Path2D'nin (32 bit) hassasiyeti için
@@ -1377,7 +1377,7 @@ function yol(T,g){ // parçanın çizim yolu ilk gerektiğinde kurulur
     if(it.closed&&n>2)p.lineTo(P[0][0]-ox,P[0][1]-oy);} // closePath her çağrıda bütün yolu yeniden ölçüyor: büyük çizimlerde dakikalar sürüyordu
   return g.p=p;}
 function yolUzak(T,g,k,d){ // büyük çizime uzaktan bakış (k: kademe, d: bir pikselin metresi): pikselden küçük nesneler tek noktaya iner, üst üste düşenler bir kez çizilir
-  if(g.u&&g.u[k])return g.u[k]; const p=new Path2D(), {ox,oy}=g, gorulen=new Set(), hz=v=>Math.round(v/d)&0x3ffffff;
+  if(g.u&&g.u.k===k)return g.u.p; const p=new Path2D(), {ox,oy}=g, gorulen=new Set(), hz=v=>Math.round(v/d)&0x3ffffff;
   const ilk=(x,y,X,Y)=>{const a=hz(x)*67108864+hz(y), b=hz(X)*67108864+hz(Y), t=a===b?a:a<b?a+','+b:b+','+a; if(gorulen.has(t))return false; gorulen.add(t); return true;};
   const benek=(x,y)=>{if(!ilk(x,y,x,y))return; if(g.fill)p.rect(x,y,d,d); else {p.moveTo(x,y); p.lineTo(x+d/2,y);}};
   for(const no of g.no){const it=T.items[no], e=it.egri;
@@ -1387,7 +1387,7 @@ function yolUzak(T,g,k,d){ // büyük çizime uzaktan bakış (k: kademe, d: bir
     let x=P[0][0]-ox, y=P[0][1]-oy, bosta=true; if(g.fill){p.moveTo(x,y); for(let i=1;i<n;i++)p.lineTo(P[i][0]-ox,P[i][1]-oy); continue;}
     for(let i=1,m=it.closed&&n>2?n+1:n;i<m;i++){const q=P[i===n?0:i], X=q[0]-ox, Y=q[1]-oy; if(i<m-1&&Math.abs(X-x)<d&&Math.abs(Y-y)<d)continue;
       if(ilk(x,y,X,Y)){if(bosta)p.moveTo(x,y); p.lineTo(X,Y); bosta=false;} else bosta=true; x=X; y=Y;}}
-  (g.u=g.u||[])[k]=p; return p;}
+  g.u={k,p}; return p;}
 function buildPaths(m){ // kullanıcının ekledikleri değiştikçe yalnızca onlar yenilenir
   const T=m.t||(m.t=temelKur(m.items.filter(it=>!it.user))), ek=m.items.filter(it=>it.user), v=[], vl=[], vi=[], sg=[], sl=[];
   m.paths=T.paths; m.agir=T.kose>AGIR_KOSE;
@@ -1415,8 +1415,8 @@ function fit(kutu){
 const toS=(x,y)=>[(x-M.ox)*view.s+view.tx, -(y-M.oy)*view.s+view.ty];
 const toW=(sx,sy)=>[(sx-view.tx)/view.s+M.ox, -(sy-view.ty)/view.s+M.oy];
 function yolCiz(c){
-  const T=M.t, K=M.odak||M.box, sig=M.agir?Math.min(cv.width/dpr/Math.max(K[2]-K[0],10),cv.height/dpr/Math.max(K[3]-K[1],10)):0; // sig: çizimin ekrana sığdığı ölçek
-  let kad=-1; if(sig)for(let k=0;k<3&&kad<0;k++)if(view.s<=1.2*sig*4**k)kad=k; const piks=1/(1.2*sig*4**kad*Math.min(dpr,2));
+  const T=M.t, K=M.odak||M.box, sig=M.agir&&T.kose>SEYREK_KOSE?Math.min(cv.width/dpr/Math.max(K[2]-K[0],10),cv.height/dpr/Math.max(K[3]-K[1],10)):0; // sig: çizimin ekrana sığdığı ölçek
+  let kad=-1; if(sig)for(let k=0;k<6&&kad<0;k++)if(view.s<=1.2*sig*2**k)kad=k; const piks=1/(1.2*sig*2**kad*Math.min(dpr,2));
   const pay=2/view.s, [x0,y1]=toW(0,0), [x1,y0]=toW(cv.width/dpr,cv.height/dpr); c.lineJoin='round'; c.lineCap='round';
   M.paths.forEach(g=>{if(!g.L.visible)return; const b=g.b; if(b[0]>x1+pay||b[2]<x0-pay||b[1]>y1+pay||b[3]<y0-pay)return;
     c.setTransform(dpr*view.s,0,0,-dpr*view.s,dpr*(view.tx+(g.ox-M.ox)*view.s),dpr*(view.ty-(g.oy-M.oy)*view.s)); c.lineWidth=1.1/view.s;
@@ -1427,8 +1427,8 @@ let KOP=null, kayan=0;
 function agirCiz(){
   const iz=M.layers.map(l=>l.visible?1:0).join(''), W=cv.width, H=cv.height, uygun=KOP&&KOP.p===M.paths&&KOP.iz===iz&&KOP.c.width===W&&KOP.c.height===H;
   if(!uygun||!kayan&&(KOP.s!==view.s||KOP.tx!==view.tx||KOP.ty!==view.ty)){
-    if(!KOP)KOP={c:document.createElement('canvas')}; if(KOP.c.width!==W||KOP.c.height!==H){KOP.c.width=W; KOP.c.height=H;}
-    const g=KOP.c.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); yolCiz(g); Object.assign(KOP,{p:M.paths,iz,s:view.s,tx:view.tx,ty:view.ty});}
+    if(!KOP)KOP={c:document.createElement('canvas'),g:null}; if(KOP.c.width!==W||KOP.c.height!==H){KOP.c.width=W; KOP.c.height=H;}
+    const g=KOP.g=KOP.g||KOP.c.getContext('2d',{willReadFrequently:true}); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); yolCiz(g); Object.assign(KOP,{p:M.paths,iz,s:view.s,tx:view.tx,ty:view.ty});}
   const k=view.s/KOP.s; ctx.setTransform(k,0,0,k,dpr*(view.tx-KOP.tx*k),dpr*(view.ty-KOP.ty*k)); ctx.drawImage(KOP.c,0,0);
 }
 function kayCiz(){ // parmak ya da tekerlek hareketi sırasında
