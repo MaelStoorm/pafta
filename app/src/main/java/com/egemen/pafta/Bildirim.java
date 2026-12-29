@@ -13,14 +13,19 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
+
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.install.model.UpdateAvailability;
 
 import java.util.Calendar;
 
 /**
  * Telefonun içinden kurulan bildirimler (sunucu yok):
  *  - Hatırlatma: uygulama 24 saat açılmazsa bir kez (gece rahatsız etmez, 10:00-20:00 arası).
- *  - Yenilik duyurusu: uygulama güncellenince bir kez ("Yeni: PDF çıktısı").
+ *  - Yenilik duyurusu: uygulama güncellenince bir kez ("DWG artık açılıyor").
+ *  - Yeni sürüm: Play'de güncelleme varsa her sürüm için bir kez ("Pafta'nın yeni sürümü hazır").
  */
 public class Bildirim extends BroadcastReceiver {
 
@@ -28,20 +33,24 @@ public class Bildirim extends BroadcastReceiver {
     static final String HATIRLAT = "com.egemen.pafta.HATIRLAT";
     static final long BEKLE_MS = 24L * 60 * 60 * 1000;
     /** Duyurusu yapılacak sürüm. Yeni özellikte bunu ve metni değiştir. */
-    static final String DUYURU_SURUM = "1.3.0";
+    static final String DUYURU_SURUM = "1.9.0";
+    static final String KONTROL = "com.egemen.pafta.KONTROL";
+    static final long KONTROL_MS = 2L * 24 * 60 * 60 * 1000;
 
     @Override
     public void onReceive(Context c, Intent i) {
         String a = i.getAction();
         if (HATIRLAT.equals(a)) {
             goster(c, 1, "Sahada çizime bakman gerekirse Pafta burada 📐",
-                    "NCZ çizimini aç, koordinat oku, ölç, PDF olarak kaydet.");
+                    "NCZ ya da DWG çizimini aç, koordinat oku, ölç, PDF olarak kaydet.");
+        } else if (KONTROL.equals(a)) {
+            yeniSurumVarMi(c);
         } else if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
             SharedPreferences p = c.getSharedPreferences("bildirim", Context.MODE_PRIVATE);
             if (!DUYURU_SURUM.equals(p.getString("duyuru", ""))) {
                 p.edit().putString("duyuru", DUYURU_SURUM).apply();
-                goster(c, 2, "Yeni: Çizimini PDF olarak kaydet!",
-                        "Dışa aktar > PDF: A4 ya da A3, sayfaya sığdır ya da 1/500-1/5000 ölçek.");
+                goster(c, 2, "Pafta güncellendi: DWG artık açılıyor!",
+                        "DWG çizimlerini telefonunda aç. Büyük dosyalar da çok daha hızlı açılıyor.");
             }
         }
     }
@@ -57,12 +66,48 @@ public class Bildirim extends BroadcastReceiver {
         }
     }
 
+    /** Play'de yeni sürüm varsa, o sürüm için bir kez bildirir; dokununca Play'deki sayfa açılır. */
+    private void yeniSurumVarMi(Context c) {
+        final PendingResult bitir = goAsync();
+        try {
+            AppUpdateManagerFactory.create(c.getApplicationContext()).getAppUpdateInfo().addOnCompleteListener(t -> {
+                try {
+                    if (t.isSuccessful() && t.getResult().updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                        int kod = t.getResult().availableVersionCode();
+                        SharedPreferences p = c.getSharedPreferences("bildirim", Context.MODE_PRIVATE);
+                        if (p.getInt("yeniSurum", 0) < kod) {
+                            p.edit().putInt("yeniSurum", kod).apply();
+                            Intent play = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + c.getPackageName()))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            goster(c, 3, "Pafta'nın yeni sürümü hazır", "Yeni özellikler için dokun, güncelle.", play);
+                        }
+                    }
+                } finally { bitir.finish(); }
+            });
+        } catch (RuntimeException e) { bitir.finish(); }
+    }
+
+    /** İki günde bir yeni sürüm denetimi (uygulama açıldıkça yeniden kurulur). */
+    static void kontrolKur(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Calendar t = Calendar.getInstance();
+        t.add(Calendar.DAY_OF_MONTH, 2);
+        t.set(Calendar.HOUR_OF_DAY, 11);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 3, new Intent(c, Bildirim.class).setAction(KONTROL),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        am.setInexactRepeating(AlarmManager.RTC, t.getTimeInMillis(), KONTROL_MS, pi);
+    }
+
     static void goster(Context c, int id, String baslik, String metin) {
+        goster(c, id, baslik, metin, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    static void goster(Context c, int id, String baslik, String metin, Intent ac) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled()) return;
         kanal(c);
-        Intent ac = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent pi = PendingIntent.getActivity(c, id, ac, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, KANAL) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_bildirim).setContentTitle(baslik).setContentText(metin)

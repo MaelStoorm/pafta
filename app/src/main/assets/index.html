@@ -2489,6 +2489,11 @@ window.onNativeFile=function(name,b64){ // uygulamadan gelen dosya
 /*android:start*/window.onNativeUrl=async function(name,url){ // Android: seçilen dosya akış olarak okunur
   $('busy').hidden=false; if(!/\.(ncz|ncn|txt|csv|xlsx|dxf|km[lz]|json|geojson|tiff?|jpe?g|png)$/i.test(name))dwgHazirla(); let b; try{const c=await fetch(url); if(!c.ok)throw new Error(c.status); b=new Uint8Array(await c.arrayBuffer());}catch(e){} $('busy').hidden=true; if(b&&b.length)loadBytes(b,name); else toast('Dosya okunamadı');
 };/*android:end*/
+/*android:start*/window.onGuncelleme=function(){ // Play yeni sürümü indirdi
+  if(!$('sheet').hidden){setTimeout(window.onGuncelleme,4000);return;}
+  sheet('Yeni sürüm indi',`<p class="note">Pafta'nın yeni sürümü hazır. Kurmak birkaç saniye sürer, uygulama kendiliğinden yeniden açılır. Dosyaların ve noktaların yerinde kalır.</p><div class="two"><button id="gunSon" type="button">Sonra</button><button id="gunKur" type="button" class="btnp">Şimdi kur</button></div>`);
+  $('gunSon').onclick=closeSheet; $('gunKur').onclick=()=>{closeSheet(); if(AB&&AB.guncellemeyiKur)AB.guncellemeyiKur();};
+};/*android:end*/
 window.__toast=toast;
 // Sayı klavyesinde eksi tuşu olmayan telefonlar için: ± düğmesi kutudaki değerin işaretini değiştirir
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(!b)return; e.preventDefault(); const i=$(b.dataset.pm); if(!i)return;

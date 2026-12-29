@@ -40,6 +40,13 @@ import androidx.core.content.FileProvider;
 import androidx.webkit.WebViewAssetLoader;
 
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.appupdate.AppUpdateOptions;
+import com.google.android.play.core.install.InstallStateUpdatedListener;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.InstallStatus;
+import com.google.android.play.core.install.model.UpdateAvailability;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 import com.google.android.gms.ads.AdSize;
@@ -133,7 +140,36 @@ public class MainActivity extends Activity {
         web.loadUrl(START_URL);
         requestConsentThenAds();
         Bildirim.kanal(this);
+        Bildirim.kontrolKur(this);
+        guncellemeVarMi();
         izinIste();
+    }
+
+    /* ---------------- Play güncellemesi: açılışta sorulur, arka planda iner, hazır olunca kurulur ---------------- */
+    private static final int REQ_GUNCELLE = 9;
+    private AppUpdateManager guncelleme;
+    private final InstallStateUpdatedListener inen = d -> { if (d.installStatus() == InstallStatus.DOWNLOADED) guncellemeHazir(); };
+
+    private void guncellemeVarMi() {
+        try {
+            guncelleme = AppUpdateManagerFactory.create(getApplicationContext());
+            guncelleme.registerListener(inen);
+            guncelleme.getAppUpdateInfo().addOnSuccessListener(this, b -> {
+                if (b.installStatus() == InstallStatus.DOWNLOADED) { guncellemeHazir(); return; }
+                android.content.SharedPreferences p = getSharedPreferences("bildirim", MODE_PRIVATE);
+                // aynı sürüm için bir kez sorulur
+                if (b.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE || p.getInt("soruldu", 0) >= b.availableVersionCode()
+                        || !b.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) return;
+                p.edit().putInt("soruldu", b.availableVersionCode()).apply();
+                try {
+                    guncelleme.startUpdateFlowForResult(b, this, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(), REQ_GUNCELLE);
+                } catch (Exception ignored) { }
+            });
+        } catch (RuntimeException ignored) { }
+    }
+
+    private void guncellemeHazir() {
+        runOnUiThread(() -> js("window.onGuncelleme&&window.onGuncelleme()"));
     }
 
     /* ---------------- Bildirim izni (Android 13+), bir kez sorulur ---------------- */
@@ -238,6 +274,12 @@ public class MainActivity extends Activity {
 
     /** Sayfadaki JavaScript'in çağırdığı köprü: window.AndroidBridge */
     private class Bridge {
+        /** İnen güncellemeyi kurar (uygulama yeniden açılır). */
+        @JavascriptInterface
+        public void guncellemeyiKur() {
+            if (guncelleme != null) guncelleme.completeUpdate();
+        }
+
         // Google Play'in kendi "değerlendir" penceresi; gösterilip gösterilmeyeceğine Play karar verir
         @JavascriptInterface
         public void requestReview() {
@@ -618,6 +660,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (guncelleme != null) guncelleme.unregisterListener(inen);
         if (adView != null) adView.destroy();
         if (plus != null) plus.kapat();
         if (web != null) web.destroy();
