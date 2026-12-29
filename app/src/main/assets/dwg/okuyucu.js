@@ -37,9 +37,12 @@ function suzgec() {
   };
 }
 
+// Çevirici dosya gelmeden hazırlanır: uygulama "Aç"a basılınca bu iş parçacığını başlatır, dosya seçilene kadar okuyucu hazır olur.
+const hazir = createModule({ print() {}, printErr() {} }); hazir.catch(() => {});
+
 self.onmessage = async e => {
   let w;
-  try { w = await createModule({ print() {}, printErr() {} }); }
+  try { w = await hazir; }
   catch (h) { return self.postMessage({ hata: String(h && h.message || h), eski: true }); } // telefonun WebView sürümü eski
   try {
     w.FS.writeFile('g.dwg', new Uint8Array(e.data), { canOwn: true });

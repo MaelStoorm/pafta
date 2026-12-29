@@ -23,36 +23,55 @@ button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;letter-spacing:.01em}
 .brand svg{width:30px;height:30px}
 .fname{flex:1;min-width:0;font:600 13px ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}
-.topbtn{border:2px solid var(--accent-ink);background:transparent;color:var(--accent-ink);border-radius:10px;padding:7px 12px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.topbtn{border:1px solid #ffffff4d;background:#0000002e;box-shadow:inset 0 1px 0 #ffffff1f;color:var(--accent-ink);border-radius:12px;padding:8px 13px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
 .topbtn svg{width:18px;height:18px}
-.info{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%;font:italic 700 17px Georgia,serif}
+.info{width:38px;height:38px;padding:0;justify-content:center;border-radius:12px;font:italic 700 17px Georgia,serif}
 
 /* çizim alanı */
 main{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--bg)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
-.empty svg{width:84px;height:84px;color:var(--hl)}
+.empty>svg{width:84px;height:84px;color:var(--hl)}
 .empty h1{margin:4px 0 0;font-size:24px}
-.empty p{margin:0;color:var(--muted);font-size:15px;max-width:300px;line-height:1.45}
+.empty>p{margin:0;color:var(--muted);font-size:15px;max-width:300px;line-height:1.45}
 .bigbtn{border:0;border-radius:14px;padding:14px 26px;font-weight:800;font-size:17px;background:var(--accent);color:var(--accent-ink);min-width:240px}
 .ghost{border:1px solid var(--line);border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;background:var(--panel);min-width:240px}
+/* kutulu simge ve dosya türü kutusu */
+.kt{flex:none;box-sizing:border-box;border-radius:12px;background:linear-gradient(165deg,#21402f,#13231a);border:1px solid #30543f;box-shadow:inset 0 1px 0 #ffffff12;color:var(--hl)}
+.tur{--r:#9aaba2;flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;position:relative;font:900 11.5px system-ui,sans-serif;letter-spacing:.02em;color:var(--r);background:color-mix(in srgb,var(--r) 15%,#0b120e);border:1px solid color-mix(in srgb,var(--r) 42%,#0b120e);box-shadow:inset 0 1px 0 #ffffff12}
+@supports not (color:color-mix(in srgb,red,blue)){.tur{background:#17211c;border-color:var(--r)}}
+.tur::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:2px;border-radius:2px;background:currentColor;opacity:.55}
+.tur[data-t="ncz"]{--r:#3fd08f}.tur[data-t="ncn"],.tur[data-t="gsi"]{--r:#ffd23f}.tur[data-t="dwg"]{--r:#ff8a5c}.tur[data-t="dxf"]{--r:#5cb8ff}
+.tur[data-t="xlsx"],.tur[data-t="xls"]{--r:#7be08a}.tur[data-t="csv"],.tur[data-t="txt"],.tur[data-t="xyz"]{--r:#b6d38a}.tur[data-t="kml"],.tur[data-t="kmz"],.tur[data-t="geojson"],.tur[data-t="json"]{--r:#4fd1e8}.tur[data-t="pdf"]{--r:#ff6b7a}
 /* son dosyalar */
 .empty.has-son{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.son{width:100%;max-width:360px;text-align:left;margin-top:4px}
-.sonh{margin:10px 4px 2px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.sonr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
-.sonr .op{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;background:none;padding:11px 4px;text-align:left}
-.sonr .nm{max-width:100%;font:600 14px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sonr small{color:var(--muted);font-size:12px}
+.son{width:100%;max-width:420px;text-align:left;margin-top:2px}
+.empty.has-son{padding:16px}.empty.has-son>p,.empty.has-son>h1,.empty.has-son>svg{display:none}
+.bosd{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}
+.bosd .bigbtn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;border-radius:16px;padding:16px;background:linear-gradient(170deg,#268359,#1a5e3e);box-shadow:inset 0 1px 0 #ffffff2b}
+.bosd .bigbtn svg{width:22px;height:22px}
+.bosd .ghost{min-width:0;display:flex;align-items:center;gap:10px;padding:10px;text-align:left;font-size:14px;line-height:1.2;border-radius:16px}
+.bosd .ghost svg{width:38px;height:38px;padding:8px;color:var(--hl)}
+.sonh{display:flex;align-items:center;gap:8px;margin:16px 4px 8px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.sonh i{margin-left:auto;font-style:normal;font-weight:700;letter-spacing:0;text-transform:none}
+.sonk{background:var(--panel2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sonr{display:flex;align-items:center;border-bottom:1px solid var(--line)}.sonk>:last-child{border-bottom:0}
+.sonr .op{flex:1;min-width:0;display:grid;grid-template-columns:42px 1fr;column-gap:12px;row-gap:2px;align-items:center;border:0;background:none;padding:10px 4px 10px 10px;text-align:left}
+.sonr .op .tur{grid-row:1/3}
+.sonr .nm{max-width:100%;align-self:end;font-weight:700;font-size:14.5px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.sonr small{align-self:start;color:var(--muted);font-size:12px}
 .sonr.cur .nm{color:var(--hl)}
-.sonr .del{border:0;background:var(--panel2);color:var(--muted);width:32px;height:32px;border-radius:50%;font-size:18px;flex:none}
+.sonr .yz,.sonr .del{border:0;background:none;color:#6f8278;width:38px;height:48px;padding:0;font-size:20px;flex:none;display:grid;place-items:center}
+.sonr .del{margin-right:4px}.sonr .yz svg{width:19px;height:19px}.sonr .yz[aria-pressed="true"]{color:#ffd23f}.sonr .yz[aria-pressed="true"] path{fill:currentColor}
+.sontum{width:100%;border:0;background:none;padding:12px;font-weight:700;font-size:13.5px;color:var(--hl)}
+.sonalt{margin:12px 4px 2px;font-size:12px;color:var(--muted)}
 .hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line);color:var(--ink);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none}
 .fab{position:absolute;right:12px;top:10px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
 .fab svg{width:20px;height:20px}
 .fabs{position:absolute;right:12px;bottom:12px;max-height:calc(100% - 24px);display:flex;flex-flow:column wrap-reverse;align-content:flex-start;gap:8px}
-.zbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:24px;font-weight:700;line-height:1}
-.zbtn.small{font-size:12px;font-weight:800;padding:0}
-.zbtn svg{width:22px;height:22px;display:block;margin:auto}
+.zbtn{width:50px;height:50px;border-radius:14px;border:1px solid #2c4035;background:linear-gradient(170deg,#18241df2,#0d1410f2);box-shadow:inset 0 1px 0 #ffffff14,0 3px 10px #0006;font-size:10px;font-weight:700;line-height:1;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+.zbtn svg{width:22px;height:22px;display:block}
+.zbtn:active{transform:scale(.95)}
 .card .hedef{display:flex;align-items:center;gap:14px;padding:4px 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .card .hedef .ok{width:58px;height:58px;flex:none;border-radius:50%;background:#ffd23f1f;color:#ffd23f;display:grid;place-items:center}
 .card .hedef svg{width:38px;height:38px;transition:transform .25s}
@@ -61,7 +80,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .araq{width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;margin-bottom:10px}
 .aral{display:flex;flex-direction:column;gap:6px}.aral button{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 12px;color:inherit}
 .aral button b{font-size:15px}.aral button span{font:13px ui-monospace,Menlo,monospace;color:var(--muted);text-align:right}.aral button i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--muted)}
-.zbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.zbtn[aria-pressed="true"]{background:linear-gradient(170deg,#26835a,#17553a);border-color:#3f9c70;color:#fff}
 .scale{position:absolute;left:12px;bottom:14px;font:600 12px ui-monospace,Menlo,monospace;color:var(--muted);pointer-events:none}
 .scale i{display:block;height:6px;border:2px solid var(--muted);border-top:0;margin-bottom:3px}
 
@@ -77,11 +96,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .tag{font-size:12px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted)}
 
 /* alt bar */
-.bar{display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));flex:none;z-index:5}
-.bar button{border:0;background:transparent;border-radius:12px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#fff;-webkit-tap-highlight-color:transparent;transition:background .12s,transform .12s;white-space:nowrap}
-.bar button:active{background:#ffffff1f;transform:scale(.94)}
-.bar button svg{width:26px;height:26px;stroke-width:2.2}
-.bar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.bar{display:grid;grid-template-columns:repeat(6,1fr);background:linear-gradient(180deg,#121a16,#0b110e);border-top:1px solid var(--line);padding:8px 4px calc(7px + var(--safe-b));flex:none;z-index:5}
+.bar button{border:0;background:transparent;padding:0 1px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#d5e0d9;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.bar button svg{width:46px;height:38px;padding:7px 11px;box-sizing:border-box;border-radius:13px;background:linear-gradient(170deg,#1d2b23,#121b16);border:1px solid #2c4035;box-shadow:inset 0 1px 0 #ffffff14;color:var(--hl);stroke-width:1.9;transition:background .12s,transform .12s}
+.bar button:active svg{transform:scale(.93)}
+.bar button[aria-pressed="true"]{color:#fff}
+.bar button[aria-pressed="true"] svg{background:linear-gradient(170deg,#2a9063,#17553a);border-color:#49b182;color:#fff;box-shadow:inset 0 1px 0 #ffffff33,0 0 14px #3fd08f40}
 .bar button:disabled{opacity:.35}
 
 /* alt pencere */
@@ -94,7 +114,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .x{border:0;background:var(--panel2);width:36px;height:36px;border-radius:50%;font-size:20px}
 .sh-body{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .lyr{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
-.lyr .dot{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid #fff3}
+.lyr .kt{width:34px;height:34px;padding:7px;border-radius:10px;margin:-3px 0}.lyr .dot{width:18px;height:18px;border-radius:6px;flex:none;border:1px solid #fff3}
 .lyr .nm{flex:1;min-width:0;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lyr .cnt{color:var(--muted);font-size:13px}
 .sw{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;transition:background .15s}
@@ -105,9 +125,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
 .two button,.fmt button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px;font-weight:700;font-size:15px}
 .fmt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.fmt button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px}
-.fmt button b{font-size:17px}
-.fmt button span{font-weight:500;font-size:12.5px;color:var(--muted)}
+.fmt button{display:grid;grid-template-columns:42px 1fr;column-gap:11px;row-gap:2px;align-items:center;text-align:left;padding:11px;border-radius:16px}.fmt .tur{grid-row:1/3}.fmt button b{align-self:end}.fmt button span:last-child{align-self:start}
+.fmt button b{font-size:15.5px}
+.fmt button span:last-child{font-weight:500;font-size:12px;line-height:1.25;color:var(--muted)}
 .pdfo{display:grid;gap:6px;margin:6px 0 4px}.pdfo>b{font-size:14px;margin-top:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 10px;font-weight:700;font-size:14px;color:var(--ink)}
 .seg.iki{display:grid;grid-template-columns:1fr 1fr}.seg.dort{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.seg.dort button{padding:8px 4px}.fmt .tam{grid-column:1/-1}.bigbtn:disabled{opacity:.45}
@@ -153,7 +173,7 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .pl{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.06em;background:linear-gradient(90deg,#ffd23f,#ff9f43);color:#1a1200;border-radius:6px;padding:2px 6px;vertical-align:2px;margin-left:4px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
 .tools button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:16px;padding:14px 12px 12px;min-height:104px}
-.tools .ic{width:26px;height:26px;color:var(--hl);margin-bottom:6px}
+.tools .ic{width:44px;height:44px;padding:9px;margin-bottom:8px}
 .tools .lk{position:absolute;top:10px;right:10px;width:15px;height:15px;color:#ffd23f;opacity:.9}
 .tools button b{font-size:15px;line-height:1.2}.tools button span{font-size:12.5px;color:var(--muted)}
 .tools button[aria-checked="true"]{border-color:var(--hl)}.tools em{font-style:normal;font-weight:800}.tools em.on{color:var(--hl)}
@@ -164,7 +184,7 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .plusp em{font-style:normal;font-size:12.5px;color:var(--muted)}
 .plusg{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:2px 0 16px}
 .plusg div{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;line-height:1.25}
-.plusg .ic{flex:none;width:20px;height:20px;color:#ffd23f}.plusg i{margin-left:auto;font-style:normal;color:var(--hl);font-weight:900}
+.plusg .ic{flex:none;width:34px;height:34px;padding:7px;border-radius:10px;background:#ffd23f14;border:1px solid #ffd23f40;color:#ffd23f}.plusg i{margin-left:auto;font-style:normal;color:var(--hl);font-weight:900}
 .plusp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .plusp button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:2px solid var(--line);background:var(--panel2);border-radius:14px;padding:11px 12px;text-align:left}
 .plusp button[aria-pressed="true"]{border-color:#ffd23f;background:#ffd23f12}
@@ -184,7 +204,7 @@ html.plus .plusbadge{display:inline-block}
 html.plus .top{background:linear-gradient(120deg,#0d2a1d 0%,#1e6b47 55%,#24573a 100%);box-shadow:inset 0 -2px 0 #ffd23f99}
 html.plus .brand svg path{stroke:#ffd23f}html.plus .brand svg circle{fill:#ffd23f}
 html.plus #bTools svg{color:#ffd23f}html.plus #bTools[aria-pressed="true"]{color:#ffd23f}
-html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f33}
+html.plus .tools .ic{color:#ffd23f;background:linear-gradient(165deg,#3a3214,#1d1a0d);border-color:#ffd23f40}html.plus .tools button{border-color:#ffd23f33}
 .plushi{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.72);animation:phIn .35s ease}
 .plushi.out{opacity:0;transition:opacity .3s}
 .plushi .sp{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -218,20 +238,22 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="6"/><path d="M18 44 L26 20 L44 26 L38 46 Z"/><circle cx="18" cy="44" r="3" fill="currentColor"/><circle cx="26" cy="20" r="3" fill="currentColor"/><circle cx="44" cy="26" r="3" fill="currentColor"/><circle cx="38" cy="46" r="3" fill="currentColor"/></svg>
     <h1 id="bosBas">NCZ, DXF ya da KML aç</h1>
     <p>Netcad .NCZ ve AutoCAD <span id="bosDwg"></span>.DXF çizimlerini, KML, GeoJSON, .NCN ve Excel dosyalarını telefonunda aç; koordinat oku, ölç, alan ve kübaj (hacim) hesapla.</p>
-    <button class="bigbtn" id="emptyOpen">Dosya aç</button>
-    <button class="ghost" id="newBtn">Nokta gir, çiz, hesapla</button>
-    <button class="ghost" id="demoBtn">Örnek çizimi göster</button>
-    <div class="son" id="sonBox" hidden><p class="sonh">Son dosyalar</p><div id="sonList"></div></div>
+    <div class="bosd">
+      <button class="bigbtn" id="emptyOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dosya aç</button>
+      <button class="ghost" id="newBtn"><svg class="kt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 9 6l9 4-3 9z" fill="currentColor" fill-opacity=".16"/><circle cx="5" cy="19" r="1.8" fill="currentColor"/><circle cx="9" cy="6" r="1.8" fill="currentColor"/><circle cx="18" cy="10" r="1.8" fill="currentColor"/><circle cx="15" cy="19" r="1.8" fill="currentColor"/></svg>Nokta gir, hesapla</button>
+      <button class="ghost" id="demoBtn"><svg class="kt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 6-3 6 3 6-3v13l-6 3-6-3-6 3z" fill="currentColor" fill-opacity=".16"/><path d="M9 4v13M15 7v13"/></svg>Örnek çizim</button>
+    </div>
+    <div class="son" id="sonBox" hidden><div id="sonList"></div></div>
   </div>
   <div class="hint" id="hint" hidden></div>
   <div class="fabs" id="fabs" hidden>
-    <button class="zbtn" id="zIn" aria-label="Yakınlaştır">+</button>
-    <button class="zbtn" id="zOut" aria-label="Uzaklaştır">−</button>
-    <button class="zbtn small" id="zNames" aria-pressed="true" aria-label="Nokta adlarını göster">Adlar</button>
-    <button class="zbtn small" id="zFit" aria-label="Tümünü göster">Tümü</button>
-    <button class="zbtn small" id="zSnap" aria-pressed="true" aria-label="Yakalama ayarları">Yakala</button>
-    <button class="zbtn small" id="zAra" aria-label="Nokta ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
-    <button class="zbtn small" id="zKonum" aria-pressed="false" aria-label="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>
+    <button class="zbtn" id="zIn" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="zbtn" id="zOut" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button class="zbtn small" id="zNames" aria-pressed="true" aria-label="Nokta adlarını göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V5.5A1.5 1.5 0 0 1 5.5 4H11l9 9-7 7z" fill="currentColor" fill-opacity=".16"/><circle cx="8.2" cy="8.2" r="1.3" fill="currentColor"/></svg>Adlar</button>
+    <button class="zbtn small" id="zFit" aria-label="Tümünü göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" fill-opacity=".3"/></svg>Tümü</button>
+    <button class="zbtn small" id="zSnap" aria-pressed="true" aria-label="Yakalama ayarları"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4h-4v7a2 2 0 0 1-4 0V4z" fill="currentColor" fill-opacity=".16"/><path d="M6 8h4M14 8h4"/></svg>Yakala</button>
+    <button class="zbtn small" id="zAra" aria-label="Nokta ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6" fill="currentColor" fill-opacity=".16"/><path d="m15 15 5 5"/></svg>Ara</button>
+    <button class="zbtn small" id="zKonum" aria-pressed="false" aria-label="Konumum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg>Konum</button>
   </div>
   <div class="scale" id="scale" hidden></div>
   <div class="card" id="card" hidden></div>
@@ -240,17 +262,17 @@ html.plus .tools .ic{color:#ffd23f}html.plus .tools button{border-color:#ffd23f3
 
 <nav class="bar" id="bar">
   <button id="bLayers">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg>Katmanlar</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.6-9 4.6-9-4.6z" fill="currentColor" fill-opacity=".22"/><path d="m3 12.2 9 4.6 9-4.6"/><path d="m3 16.7 9 4.6 9-4.6" opacity=".55"/></svg>Katmanlar</button>
   <button id="bCoord" aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Koordinat</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5c4.4-4.6 6.6-8.2 6.6-11.2a6.6 6.6 0 1 0-13.2 0c0 3 2.2 6.6 6.6 11.2z" fill="currentColor" fill-opacity=".2"/><circle cx="12" cy="10.2" r="2.3"/></svg>Koordinat</button>
   <button id="bMeasure" aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="1.5" transform="rotate(-30 12 12)"/><path d="M7.5 11.5 9 14M11 9.5l1.5 2.5M14.5 7.5 16 10" transform="rotate(0)"/></svg>Ölç</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 15.8 15.8 2.8l5.4 5.4L8.2 21.2z" fill="currentColor" fill-opacity=".2"/><path d="m6.5 12.1 2.2 2.2M9.7 8.9l3 3M12.9 5.7l2.2 2.2"/></svg>Ölç</button>
   <button id="bPoints">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 9 7l8 3-3 9z"/><circle cx="5" cy="19" r="2" fill="currentColor"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="17" cy="10" r="2" fill="currentColor"/><path d="M19 15v6M16 18h6"/></svg>Noktalar</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 18.5 8.5 6l9 3.5-2.3 7" fill="currentColor" fill-opacity=".2"/><circle cx="4.8" cy="18.5" r="1.9" fill="currentColor"/><circle cx="8.5" cy="6" r="1.9" fill="currentColor"/><circle cx="17.5" cy="9.5" r="1.9" fill="currentColor"/><path d="M17 15v6M14 18h6"/></svg>Noktalar</button>
   <button id="bTools" aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 15 9"/><path d="m14 4 1.2 2.8L18 8l-2.8 1.2L14 12l-1.2-2.8L10 8l2.8-1.2z" fill="currentColor"/><path d="M19 14v4M17 16h4"/></svg>Araçlar</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.8" r="2" fill="currentColor" fill-opacity=".3"/><path d="m11 6.6-5.6 14M13 6.6l5.6 14"/><path d="M4 14.5c4.8 3.3 11.2 3.3 16 0"/></svg>Araçlar</button>
   <button id="bExport">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Dışa aktar</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" fill="currentColor" fill-opacity=".2"/><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/></svg>Dışa aktar</button>
 </nav>
 
 <div class="sheet" id="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true">
@@ -1198,11 +1220,14 @@ let DWG_YAZI='', DWG_LISANS='';
 /*android:start*/DWG_YAZI='DWG, '; DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/mlightcad/libredwg-web<br>';/*android:end*/
 /*android:start*/const dwgMi=b=>b.length>6&&b[0]===65&&b[1]===67&&(b[2]===49||b[2]===50)&&b[3]>=48&&b[3]<=57; // "AC10.."
 const DWG_ACAR=()=>!IOS&&typeof Worker!=='undefined'&&typeof WebAssembly!=='undefined';
+let dwgIsci=null; // hazır bekleyen okuyucu
+function dwgHazirla(){if(dwgIsci||!DWG_ACAR())return; const sr=/Chrome\/(\d+)/.exec(navigator.userAgent); if(sr&&+sr[1]<96)return; try{dwgIsci=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'}); dwgIsci.onerror=()=>{dwgIsci=null;}; clearTimeout(dwgHazirla.t); dwgHazirla.t=setTimeout(()=>{if(dwgIsci){dwgIsci.terminate(); dwgIsci=null;}},120000);}catch(e){dwgIsci=null;}} // iki dakika kullanılmazsa bırakılır
 function dwgCevir(bytes){return new Promise((tamam,hata)=>{const sr=/Chrome\/(\d+)/.exec(navigator.userAgent); if(sr&&+sr[1]<96){hata(Object.assign(new Error('WebView '+sr[1]),{eski:true}));return;} // daha eskisi okuyucunun tamamını baştan derliyor, telefonun belleği yetmiyor
-  let w; try{w=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});}catch(e){hata(e);return;}
+  let w=dwgIsci; dwgIsci=null; clearTimeout(dwgHazirla.t); if(!w)try{w=new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});}catch(e){hata(e);return;}
+  try{localStorage.setItem('pafta.dwg','1');}catch(e){}
   w.onmessage=e=>{w.terminate(); if(e.data&&e.data.dxf)tamam(new Uint8Array(e.data.dxf)); else hata(Object.assign(new Error((e.data||{}).hata||'okunamadı'),{eski:!!(e.data||{}).eski}));};
   w.onerror=e=>{w.terminate(); hata(Object.assign(new Error(e.message||'okuyucu başlatılamadı'),{eski:true}));};
-  const k=bytes.length>SON_BYTES?bytes.buffer:bytes.slice().buffer; w.postMessage(k,[k]);});} // son dosyalara sığmayacak kadar büyükse kopyası tutulmaz
+  const k=bytes.length>SON_TEK?bytes.buffer:bytes.slice().buffer; w.postMessage(k,[k]);});} // son dosyalara sığmayacak kadar büyükse kopyası tutulmaz
 const DWG_SINIR=(navigator.deviceMemory||4)>=8?200e6:(navigator.deviceMemory||4)>=4?120e6:60e6;/*android:end*/
 function inflate(s){ // sıkıştırılmış ZIP içeriği (RFC 1951)
   let p=0,b=0,n=0,o=new Uint8Array(Math.max(1024,s.length*5)),u=0;
@@ -1642,8 +1667,8 @@ function openLayers(){
   const rows=M.layers.map((L,i)=>`<button class="lyr" role="switch" aria-checked="${L.visible}" data-i="${i}"><span class="dot" style="background:${L.color}"></span><span class="nm">${esc(L.name)}</span><span class="cnt">${L.count}</span><span class="sw"></span></button>`).join('');
   const alt=ALT?`<button class="lyr" role="switch" id="lAlt" aria-checked="${ALT.gor}"><span class="nm">Altlık: ${esc(ALT.ad)}</span><span class="sw"></span></button>
     <div class="seg" id="lAltOp" style="margin:8px 0">${[25,50,75,100].map(v=>`<button type="button" data-v="${v}" aria-pressed="${ALT.op*100===v}">%${v}</button>`).join('')}</div><div class="two" style="margin-bottom:10px"><button id="lAltGit">Görüntüye git</button><button id="lAltSil">Görüntüyü kaldır</button></div>`
-    :`<button class="lyr" id="lAltEk"><span class="nm">Altlık görüntü ekle</span><span class="cnt">GeoTIFF, JPG + JGW</span></button>`;
-  sheet('Katmanlar ('+M.layers.length+')',alt+`<button class="lyr" role="switch" id="lNames" aria-checked="${showNames}"><span class="nm">Nokta adlarını göster</span><span class="sw"></span></button><div class="two" style="margin-top:10px"><button id="lAll">Hepsini göster</button><button id="lNone">Hepsini gizle</button></div>${rows}`);
+    :`<button class="lyr" id="lAltEk">${ico('altlik','kt')}<span class="nm">Altlık görüntü ekle</span><span class="cnt">GeoTIFF, JPG + JGW</span></button>`;
+  sheet('Katmanlar ('+M.layers.length+')',alt+`<button class="lyr" role="switch" id="lNames" aria-checked="${showNames}">${ico('etiket','kt')}<span class="nm">Nokta adlarını göster</span><span class="sw"></span></button><div class="two" style="margin-top:10px"><button id="lAll">Hepsini göster</button><button id="lNone">Hepsini gizle</button></div>${rows}`);
   $('shBody').onclick=e=>{const o=e.target.closest('#lAltOp button'); if(o){ALT.op=+o.dataset.v/100; openLayers(); draw(); return;}
     if(e.target.closest('#lAltEk')){openFile();return;} if(e.target.closest('#lAlt')){ALT.gor=!ALT.gor; $('lAlt').setAttribute('aria-checked',ALT.gor); draw(); return;}
     if(e.target.id==='lAltSil'){ALT.im.width=0; ALT=null; openLayers(); draw(); return;} if(e.target.id==='lAltGit'){closeSheet(); fit(ALT.box); return;}
@@ -1661,13 +1686,13 @@ function openExport(){
     ${AB&&AB.shareFile||navigator.canShare?`<div class="seg" id="xMod" style="margin:2px 0 10px"><button data-m="0" aria-pressed="${!paylasMod}">Telefona kaydet</button><button data-m="1" aria-pressed="${paylasMod}">Paylaş (WhatsApp…)</button></div>`:''}
     <label class="chk"><input type="checkbox" id="xVis" checked> Yalnızca görünen katmanlar</label>
     <div class="fmt">
-      <button data-f="ncn"><b>NCN</b><span>Netcad nokta dosyası</span></button>
-      <button data-f="gsi"><b>GSI</b><span>Leica total station (GSI-16)</span></button>
-      <button data-f="dxf"><b>DXF</b><span>Çizim, noktalar, şev çizgileri</span></button>
-      <button data-f="xlsx"><b>Excel</b><span>Nokta, Y, X, Z sütunları</span></button>
-      <button data-f="csv"><b>CSV</b><span>Excel'de ayrı hücreler</span></button>
-      <button data-f="kml"><b>KML</b><span>Google Earth'te uydu üstünde</span></button>
-      <button data-f="pdf" class="tam"><b>PDF</b><span>Çizimin çıktısı (A4 / A3, ölçekli)</span></button>
+      <button data-f="ncn"><span class="tur" data-t="ncn">NCN</span><b>NCN</b><span>Netcad nokta dosyası</span></button>
+      <button data-f="gsi"><span class="tur" data-t="gsi">GSI</span><b>GSI</b><span>Leica (GSI-16)</span></button>
+      <button data-f="dxf"><span class="tur" data-t="dxf">DXF</span><b>DXF</b><span>Çizim, noktalar, şev çizgileri</span></button>
+      <button data-f="xlsx"><span class="tur" data-t="xlsx">XLS</span><b>Excel</b><span>Nokta, Y, X, Z sütunları</span></button>
+      <button data-f="csv"><span class="tur" data-t="csv">CSV</span><b>CSV</b><span>Excel'de ayrı hücreler</span></button>
+      <button data-f="kml"><span class="tur" data-t="kml">KML</span><b>KML</b><span>Google Earth'te uydu üstünde</span></button>
+      <button data-f="pdf" class="tam"><span class="tur" data-t="pdf">PDF</span><b>PDF</b><span>Çizimin çıktısı (A4 / A3, ölçekli)</span></button>
     </div>`);
   if($('xPlus'))$('xPlus').onclick=()=>openPlus();
   if($('xMod'))$('xMod').onclick=e=>{const b=e.target.closest('button[data-m]'); if(!b)return; paylasMod=b.dataset.m==='1'; $('xMod').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
@@ -2449,20 +2474,20 @@ function loadBytes(bytes,name,asil){ // asil: DWG'den çevrildiyse kullanıcın�
     $('busy').hidden=true;
   },30);
 }
-function openFile(){ if(AB&&AB.pickNcz)AB.pickNcz(); else $('fileIn').click(); }
+function openFile(){ /*android:start*/dwgHazirla();/*android:end*/ if(AB&&AB.pickNcz)AB.pickNcz(); else $('fileIn').click(); }
 $('fileIn').addEventListener('change',async()=>{const f=$('fileIn').files[0]; if(!f)return; const buf=new Uint8Array(await f.arrayBuffer()); $('fileIn').value=''; loadBytes(buf,f.name);});
 window.onNativeFile=function(name,b64){ // uygulamadan gelen dosya
   try{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);loadBytes(u,name);}catch(e){toast('Dosya okunamadı');}
 };
 /*android:start*/window.onNativeUrl=async function(name,url){ // Android: seçilen dosya akış olarak okunur
-  $('busy').hidden=false; let b; try{const c=await fetch(url); if(!c.ok)throw new Error(c.status); b=new Uint8Array(await c.arrayBuffer());}catch(e){} $('busy').hidden=true; if(b&&b.length)loadBytes(b,name); else toast('Dosya okunamadı');
+  $('busy').hidden=false; if(!/\.(ncz|ncn|txt|csv|xlsx|dxf|km[lz]|json|geojson|tiff?|jpe?g|png)$/i.test(name))dwgHazirla(); let b; try{const c=await fetch(url); if(!c.ok)throw new Error(c.status); b=new Uint8Array(await c.arrayBuffer());}catch(e){} $('busy').hidden=true; if(b&&b.length)loadBytes(b,name); else toast('Dosya okunamadı');
 };/*android:end*/
 window.__toast=toast;
 // Sayı klavyesinde eksi tuşu olmayan telefonlar için: ± düğmesi kutudaki değerin işaretini değiştirir
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(!b)return; e.preventDefault(); const i=$(b.dataset.pm); if(!i)return;
   const v=i.value.trim(); i.value=v.startsWith('-')?v.slice(1):'-'+v; i.dispatchEvent(new Event('input',{bubbles:true})); i.focus();
   try{const n=i.value.length; i.setSelectionRange(n,n);}catch(_){}});
-$('openBtn').onclick=openRecent; $('emptyOpen').onclick=openFile;
+$('openBtn').onclick=()=>{/*android:start*/if(localStorage.getItem('pafta.dwg'))dwgHazirla();/*android:end*/ openRecent();}; $('emptyOpen').onclick=openFile;
 $('infoBtn').onclick=openAbout;
 // alttaki düğmeler hep basılabilir: dosya açılmadıysa boş bir çalışma alanı (Noktalarım) açılır
 function bosAlan(){if(M)return true; M=emptyModel(); syncUser(); showApp(); resize(); fit(); return true;}
@@ -2508,7 +2533,7 @@ function degerlendir(){
 /* ---------- son dosyalar ----------
    Açılan dosyanın bir kopyası yalnızca bu cihazda (uygulamanın kendi deposunda) saklanır;
    listeden tek dokunuşla yeniden açılır, × ile silinir. Hiçbir yere gönderilmez. */
-const SON_MAX=12, SON_BYTES=80e6;
+const SON_MAX=40, SON_BYTES=(navigator.deviceMemory||4)>=4?400e6:150e6, SON_TEK=(navigator.deviceMemory||4)>=4?120e6:60e6; // adet, toplam, tek dosya
 let sonDb=null;
 function sonAc(){
   if(!sonDb){
@@ -2537,13 +2562,13 @@ async function ozet(bytes){
 async function sonEkle(bytes,name){
   try{
     degerlendir();
-    if(!bytes||!bytes.length||bytes.length>SON_BYTES)return;
-    const k=name+'|'+await ozet(bytes), L=(await sonListe()).filter(o=>o.k!==k), drop=[];
+    if(!bytes||!bytes.length||bytes.length>SON_TEK)return;
+    const k=name+'|'+await ozet(bytes), H=await sonListe(), s=!!(H.find(o=>o.k===k)||{}).s, L=H.filter(o=>o.k!==k).sort((a,b)=>!!b.s-!!a.s), drop=[]; // yer açılırken yıldızlılar en son silinir
     let n=1,top=bytes.length;
     for(const o of L){ if(n<SON_MAX&&top+o.size<=SON_BYTES){n++;top+=o.size;} else drop.push(o.k); }
-    const copy=bytes.slice();
+    const copy=bytes.byteLength===bytes.buffer.byteLength?bytes:bytes.slice();
     await sonIs(['son','veri'],'readwrite',t=>{const a=t.objectStore('son'),b=t.objectStore('veri');
-      a.put({k,name,size:copy.length,ts:Date.now()}); b.put({k,bytes:copy}); drop.forEach(x=>{a.delete(x);b.delete(x);});});
+      a.put({k,name,size:copy.length,ts:Date.now(),s}); b.put({k,bytes:copy}); drop.forEach(x=>{a.delete(x);b.delete(x);});});
   }catch(e){}
   sonCiz();
 }
@@ -2559,15 +2584,26 @@ function sonTarih(ts){
   if(d>=b-864e5)return 'Dün '+saat;
   return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:d.getFullYear()===b.getFullYear()?undefined:'numeric'});
 }
+// Dosyalar türüne göre ayrı kutularda durur; en son kullanılan tür üstte, tür içinde önce yıldızlılar
+const SON_TUR=[['Netcad','NCZ, NCN',/\.(ncz|ncn)$/i],['AutoCAD','DWG, DXF',/\.(dwg|dxf)$/i],['Nokta listeleri','Excel, CSV, TXT',/\.(xls[xm]?|csv|txt|xyz)$/i],['Google Earth ve harita','KML, GeoJSON',/\.(km[lz]|geojson|json)$/i],['Diğer','',/./]], SON_KISA=3;
+let sonAcik=new Set(), sonAra='';
+const sonUz=n=>(/\.([^.]{1,8})$/.exec(n||'')||[,''])[1].toLowerCase(), sonKisalt=u=>({geojson:'GEO',xlsx:'XLS',xlsm:'XLS',json:'GEO'}[u]||u.toUpperCase().slice(0,4)||'?');
 function sonSatir(L){
-  return L.map(o=>`<div class="sonr${M&&!M.empty&&M.file===o.name?' cur':''}" data-k="${esc(o.k)}"><button class="op" type="button"><span class="nm">${esc(o.name)}</span><small>${sonTarih(o.ts)} · ${sonBoy(o.size)}</small></button><button class="del" type="button" aria-label="${esc(o.name)} dosyasını listeden kaldır">×</button></div>`).join('');
+  const ara=sonAra.toLocaleLowerCase('tr'), G=SON_TUR.map(t=>({t,o:[]})); L.forEach(o=>{if(!ara||o.name.toLocaleLowerCase('tr').includes(ara))G.find(g=>g.t[2].test(o.name)||g.t[0]==='Diğer').o.push(o);});
+  const h=G.filter(g=>g.o.length).sort((a,b)=>Math.max(...b.o.map(o=>o.ts))-Math.max(...a.o.map(o=>o.ts))).map(({t,o})=>{
+    o.sort((a,b)=>!!b.s-!!a.s||b.ts-a.ts); const hepsi=ara||sonAcik.has(t[0])||o.length<=SON_KISA+1, g=hepsi?o:o.slice(0,SON_KISA);
+    return `<p class="sonh">${t[0]}<i>${o.length} dosya</i></p><div class="sonk">`+g.map(o=>`<div class="sonr${M&&!M.empty&&M.file===o.name?' cur':''}" data-k="${esc(o.k)}"><button class="op" type="button"><span class="tur" data-t="${esc(sonUz(o.name))}">${esc(sonKisalt(sonUz(o.name)))}</span><span class="nm">${esc(o.name.replace(/\.[^.]{1,8}$/,''))}</span><small>${sonTarih(o.ts)} · ${sonBoy(o.size)}</small></button><button class="yz" type="button" aria-pressed="${!!o.s}" aria-label="${esc(o.name)} dosyasını ${o.s?'yıldızdan çıkar':'yıldızla'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg></button><button class="del" type="button" aria-label="${esc(o.name)} dosyasını listeden kaldır">×</button></div>`).join('')
+      +(hepsi?'':`<button class="sontum" type="button" data-g="${t[0]}">Hepsini göster (${o.length})</button>`)+'</div>';}).join('');
+  return h||'<p class="note">Bu adla dosya bulunamadı.</p>';
 }
+const sonAlt=L=>`<p class="sonalt">${L.length} dosya · ${sonBoy(L.reduce((a,o)=>a+o.size,0))} · yalnızca bu telefonda saklanır. Yıldızladığın dosya listeden düşmez.</p>`;
 async function sonCiz(){
-  const L=await sonListe();
+  const L=await sonListe(), a=sonAra; sonAra='';
   $('sonBox').hidden=!L.length; $('empty').classList.toggle('has-son',!!L.length);
-  $('sonList').innerHTML=sonSatir(L);
-  if(!$('sheet').hidden&&$('sonPick'))openRecent();
+  $('sonList').innerHTML=sonSatir(L); sonAra=a;
+  if(!$('sheet').hidden&&$('sonPick')){if(L.length)$('sonIc').innerHTML=sonSatir(L)+sonAlt(L); else closeSheet();}
 }
+async function sonYildiz(k){try{const o=await sonIs('son','readonly',t=>t.objectStore('son').get(k)); if(o){o.s=!o.s; await sonIs('son','readwrite',t=>t.objectStore('son').put(o)); toast(o.s?'Yıldızlandı: listenin başında kalır':'Yıldız kaldırıldı');}}catch(e){} await sonCiz();}
 async function sonYukle(k){
   let o=null;
   try{o=await sonIs('veri','readonly',t=>t.objectStore('veri').get(k));}catch(e){}
@@ -2576,7 +2612,9 @@ async function sonYukle(k){
   loadBytes(o.bytes instanceof Uint8Array?o.bytes:new Uint8Array(o.bytes),name);
 }
 function sonTik(e){
+  const g=e.target.closest('.sontum'); if(g){sonAcik.add(g.dataset.g); sonCiz(); return;}
   const r=e.target.closest('.sonr'); if(!r)return;
+  if(e.target.closest('.yz')){sonYildiz(r.dataset.k);return;}
   if(e.target.closest('.del')){sonSil(r.dataset.k);return;}
   if(e.target.closest('.op')){closeSheet();sonYukle(r.dataset.k);}
 }
@@ -2584,7 +2622,8 @@ function sonTik(e){
 async function openRecent(){
   const L=await sonListe();
   if(!L.length){closeSheet();openFile();return;}
-  sheet('Dosya aç',`<button class="bigbtn" id="sonPick" type="button" style="width:100%">Telefondan dosya seç</button><p class="sonh">Son dosyalar</p>${sonSatir(L)}`);
+  sonAra=''; sheet('Dosya aç',`<button class="bigbtn" id="sonPick" type="button" style="width:100%">Telefondan dosya seç</button>${L.length>8?'<input class="araq" id="sonAraK" style="margin:12px 0 0" placeholder="Dosya adı ara" autocomplete="off">':''}<div id="sonIc">${sonSatir(L)}${sonAlt(L)}</div>`);
+  if($('sonAraK'))$('sonAraK').oninput=async()=>{sonAra=$('sonAraK').value.trim(); const H=await sonListe(); $('sonIc').innerHTML=sonSatir(H)+sonAlt(H);};
   $('shBody').onclick=e=>{if(e.target.closest('#sonPick')){closeSheet();openFile();return;} sonTik(e);};
 }
 $('sonList').onclick=sonTik;
@@ -2777,6 +2816,8 @@ const IC={ // küçük çizgi simgeler
   cikti:'<path d="M12 4v10"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/>',
   bant:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="m4 4 16 16"/>',
   konum:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
+  altlik:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>',
+  etiket:'<path d="M4 11V5.5A1.5 1.5 0 0 1 5.5 4H11l9 9-7 7z"/><circle cx="8.2" cy="8.2" r="1.2"/>',
   buyuk:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
   tablo:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/>',
   kilit:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
@@ -2843,7 +2884,7 @@ const GR=Math.PI/200, gfmt=v=>v.toFixed(4)+'ᵍ';
 function semt(a,b){let t=Math.atan2(b.y-a.y,b.x-a.x)/GR; if(t<0)t+=400; return t;} // a,b: {y: sağa, x: yukarı}; kuzeyden saat yönünde, grad
 function openTools(){
   const p=isPlus(), L=p?'':ico('kilit','lk');
-  const T=(t,k,a,b,x)=>`<button data-t="${t}"${x||''}>${ico(k)}${L}<b>${a}</b><span>${b}</span></button>`;
+  const T=(t,k,a,b,x)=>`<button data-t="${t}"${x||''}>${ico(k,'ic kt')}${L}<b>${a}</b><span>${b}</span></button>`;
   sheet('Araçlar',`<div class="tools">
     ${T('azim','azim','Azimutla çiz','Semt + mesafe')}
     ${T('yazi','yazi','Yazı ekle','Not, ada/parsel')}
