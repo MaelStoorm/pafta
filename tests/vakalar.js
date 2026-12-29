@@ -183,7 +183,7 @@ vaka('İ2-09 elle çizilmiş kapalı şev üst çizgisiyle şev kübajı düğme
 
 vaka('İ2-10 noktasız kullanıcı çizimi sığdırmaya ve yakalamaya girer', () => {
   US = [{ pts: [{ y: 500000, x: 4500000 }, { y: 500100, x: 4500100 }], closed: false }]; saveUser(); M = emptyModel(); syncUser();
-  return { box: M.box, seg: M.segs.length };
+  return { box: M.box, seg: M.ek.sg.length };
 }, r => { yakin(r.box[0], 500000, 1e-6); yakin(r.box[3], 4500100, 1e-6); assert.ok(r.seg >= 4); });
 
 vaka('İ2-11 yalnız yazı bulunan proje boş sayılmaz', () => { UT = [{ y: 500000, x: 4500000, t: 'deneme', h: 1, r: 0 }]; M = emptyModel(); syncUser(); return bosMu(); },
@@ -466,6 +466,28 @@ vaka('Excel açma: başlıklı, başlıksız, virgüllü ve kendi çıktımız; 
   assert.deepEqual(r.sirali, P); assert.deepEqual(r.metin_sayi, P); assert.deepEqual(r.yazar, [P[0]]); assert.deepEqual(r.kendi, [['A&1', 420000.1234, 4539000.5, null], ['B', 420001, 4539001, 3]]);
   assert.match(r.pencere, /3 okunabilen nokta/); assert.equal(r.n, 3); assert.match(r.bos, /okunabilen nokta yok/); assert.match(r.eski, /xlsx/); assert.match(r.yarim, /Excel dosyası okunamadı/); assert.equal(r.kmz, false); assert.equal(r.adsiz, true);
 });
+
+vaka('Büyük çizim: 120 bin nesne hızlı açılır, kaydırırken saklanan resim kullanılır, durunca yeniden çizilir; nokta eklemek çizimi baştan kurmaz', async () => {
+  const L = ['0', 'SECTION', '2', 'ENTITIES'];
+  for (let i = 0; i < 120000; i++) { const x = 500000 + i % 400, y = 4500000 + Math.floor(i / 400), k = '8\nK' + i % 7;
+    if (i % 3 === 0) L.push('0', 'CIRCLE', k, '10', x, '20', y, '40', .4); else if (i % 3 === 1) L.push('0', 'LINE', k, '10', x, '20', y, '11', x + .8, '21', y + .5);
+    else L.push('0', 'LWPOLYLINE', k, '70', 1, '10', x, '20', y, '10', x + .7, '20', y, '10', x + .7, '20', y + .7); }
+  L.push('0', 'ENDSEC', '0', 'EOF', ''); const t0 = performance.now(); loadBytes(new TextEncoder().encode(L.join('\n')), 'b.dxf');
+  await new Promise(f => setTimeout(f, 60)); while (!$('busy').hidden) await new Promise(f => setTimeout(f, 30)); const sn = (performance.now() - t0) / 1000;
+  const resim = () => ctx.getImageData(0, 0, cv.width, cv.height).data, fark = (a, b) => { let n = 0, k = 0; for (let i = 3; i < a.length; i += 4) { if (a[i] > 60 || b[i] > 60) k++; if (Math.abs(a[i] - b[i]) > 90) n++; } return n / Math.max(k, 1); };
+  const kiyas = () => { M.agir = true; draw(); const a = resim(); M.agir = false; draw(); const b = resim(); M.agir = true; return fark(a, b); };
+  const T1 = M.t, agir = M.agir, n = M.items.length; let say = 0; const eski = yolCiz; yolCiz = c => { say++; eski(c); };
+  draw(); const bos = say; view.tx += 15; kayCiz(); view.tx += 15; kayCiz(); const kayarken = say; await new Promise(f => setTimeout(f, 400)); const durunca = say;
+  const uzak = kiyas(); zoomAt(40, 200, 300); const yakin_ = kiyas(); fit(); addPoint({ n: 'q', y: 500001, x: 4500001, z: 1 }); yolCiz = eski;
+  return { sn, agir, n, bos, kayarken, durunca, uzak, yakin_, taban: M.t === T1, yak: (() => { snapOn = { end: true }; const [x, y] = toS(500000.8 + 1, 4500000.5); return snap(x, y).snapped; })() };
+}, r => { assert.ok(r.sn < 20, 'açılış ' + r.sn); assert.ok(r.uzak < .02, 'uzaktan görünüm farkı ' + r.uzak); assert.equal(r.yakin_, 0); assert.deepEqual([r.agir, r.n, r.bos, r.kayarken, r.durunca, r.taban, r.yak], [true, 120000, 0, 0, 1, true, true]); });
+
+vaka('Çok uzakta kalmış birkaç nesne varsa çizim işin yerine odaklanır; Tümü ikinci basışta hepsini gösterir', () => {
+  const N = []; for (let i = 0; i < 600; i++) N.push({ geometry_kind: 'Line', layer_name: 'A', layer_code: 0, color_argb: null, coordinates: [{ x: 500000 + i % 30, y: 4500000 + i / 30, z: 0 }, { x: 500001 + i % 30, y: 4500001 + i / 30, z: 0 }] });
+  const ac = ek => { M = buildModel({ entities: N.concat(ek).map(e => ({ ...e })), layer_names: ['A'], layer_colors: [0xffffffff] }, 'x'); syncUser(); showApp(); resize(); fit(); };
+  ac([]); const yok = !M.odak, s0 = view.s; ac([{ geometry_kind: 'Line', layer_name: 'A', layer_code: 0, color_argb: null, coordinates: [{ x: 620000, y: 4400000, z: 0 }, { x: 620010, y: 4400000, z: 0 }] }]);
+  const s1 = view.s; $('zFit').click(); const s2 = view.s; $('zFit').click(); return { yok, ayni: Math.abs(s1 / s0 - 1) < .01, hepsi: s2 < s0 / 100, geri: Math.abs(view.s / s1 - 1) < 1e-9 };
+}, r => assert.deepEqual(r, { yok: true, ayni: true, hepsi: true, geri: true }));
 
 vaka('Yenilikler penceresi: güncellemeden sonra bir kez çıkar, bütün simgeleri vardır, ilk kurulumda çıkmaz', async () => {
   await new Promise(ok => setTimeout(ok, 1900)); const r = { p: T.pencere(), ham: $('shBody').innerHTML, n: $('shBody').querySelectorAll('.plusg svg').length, bos: [...$('shBody').querySelectorAll('.plusg svg')].filter(s => !s.children.length).length };

@@ -27,6 +27,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -50,14 +51,16 @@ import com.google.android.ump.UserMessagingPlatform;
 
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
@@ -79,6 +82,8 @@ public class MainActivity extends Activity {
     private ConsentInformation consentInformation;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
 
+    private static boolean bellekYetmedi = false;
+    private boolean ekranda = false;
     private boolean pageReady = false;
     private final List<Uri> pendingUris = new ArrayList<>();
     private byte[] pendingSaveData;
@@ -119,12 +124,12 @@ public class MainActivity extends Activity {
             @Override public void degisti(boolean p) {
                 runOnUiThread(() -> {
                     reklamlariAyarla();
-                    if (pageReady) web.evaluateJavascript("window.onPlusChanged&&window.onPlusChanged()", null);
+                    if (pageReady) js("window.onPlusChanged&&window.onPlusChanged()");
                 });
             }
             @Override public void mesaj(String m) { toastJs(m); }
         });
-        collectIntentUris(getIntent());
+        if (!bellekYetmedi) collectIntentUris(getIntent()); // belleğe sığmayan dosya kendiliğinden yeniden açılmaz
         web.loadUrl(START_URL);
         requestConsentThenAds();
         Bildirim.kanal(this);
@@ -160,6 +165,7 @@ public class MainActivity extends Activity {
     private void setupWebView() {
         assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/dosya/", this::acilanDosya)
                 .build();
 
         WebSettings s = web.getSettings();
@@ -189,7 +195,26 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageReady = true;
+                if (bellekYetmedi) {
+                    bellekYetmedi = false;
+                    toastJs("Bu dosya telefonun belleğine sığmadı. Açık uygulamaları kapatıp yeniden dene ya da çizimi küçült.");
+                }
                 flushPendingUris();
+            }
+
+            /** Çok büyük bir çizimde sistem sayfayı kapatırsa uygulama çökmesin, yeniden açılsın. */
+            @android.annotation.TargetApi(26)
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view != web) return true;
+                pageReady = false;
+                bellekYetmedi = ekranda; // arka planda kapatıldıysa sebep dosya değildir
+                ViewGroup kap = (ViewGroup) web.getParent();
+                if (kap != null) kap.removeView(web);
+                web.destroy();
+                web = null;
+                recreate();
+                return true;
             }
         });
     }
@@ -401,7 +426,7 @@ public class MainActivity extends Activity {
 
     private void konumJs(String json) {
         if (web == null || !pageReady) return;
-        web.post(() -> web.evaluateJavascript("window.onKonum&&window.onKonum(" + json + ")", null));
+        js("window.onKonum&&window.onKonum(" + json + ")");
     }
 
     @Override
@@ -473,30 +498,33 @@ public class MainActivity extends Activity {
         // Görüntüleyici tek dosya gösterir: en son gelen dosyayı aç
         Uri u = pendingUris.get(pendingUris.size() - 1);
         pendingUris.clear();
-        new Thread(() -> {
-            try {
-                byte[] bytes = readBytes(u);
-                String name = displayName(u, "dosya.ncz");
-                String b64 = Base64.encodeToString(bytes, Base64.NO_WRAP);
-                web.post(() -> web.evaluateJavascript("window.onNativeFile(" + JSONObject.quote(name)
-                        + ",\"" + b64 + "\")", null));
-            } catch (OutOfMemoryError e) {
-                toastJs("Dosya bu cihaz için çok büyük.");
-            } catch (Exception e) {
-                toastJs("Dosya okunamadı: " + e.getMessage());
-            }
-        }).start();
+        long no = ++dosyaNo;
+        acilan = u;
+        new Thread(() -> js("window.onNativeUrl(" + JSONObject.quote(displayName(u, "dosya.ncz"))
+                + ",\"/dosya/" + no + "\")")).start();
     }
 
-    private byte[] readBytes(Uri uri) throws Exception {
-        try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new Exception("açılamadı");
-            ByteArrayOutputStream bo = new ByteArrayOutputStream();
-            byte[] buf = new byte[65536];
-            int n;
-            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-            return bo.toByteArray();
-        }
+    /** Sayfada kod çalıştırır; sayfa bu arada kapandıysa bir şey yapmaz. */
+    private void js(String kod) {
+        WebView w = web;
+        if (w != null) w.post(() -> { if (w == web) w.evaluateJavascript(kod, null); });
+    }
+
+    // Seçilen dosya sayfaya akış olarak verilir: uygulamanın belleğine alınmaz, büyük çizimler de açılır
+    private volatile Uri acilan;
+    private volatile long dosyaNo = 0;
+
+    private WebResourceResponse acilanDosya(String yol) {
+        Uri u = acilan;
+        Map<String, String> baslik = new HashMap<>();
+        baslik.put("Cache-Control", "no-store");
+        try {
+            if (u != null && yol.equals(String.valueOf(dosyaNo))) {
+                InputStream in = getContentResolver().openInputStream(u);
+                if (in != null) return new WebResourceResponse("application/octet-stream", null, 200, "OK", baslik, in);
+            }
+        } catch (Exception ignored) { }
+        return new WebResourceResponse("text/plain", "utf-8", 404, "Yok", baslik, new ByteArrayInputStream(new byte[0]));
     }
 
     private String displayName(Uri uri, String fallback) {
@@ -513,13 +541,12 @@ public class MainActivity extends Activity {
 
     private void kayitSonucu(boolean ok) {
         if (web == null) return;
-        web.post(() -> web.evaluateJavascript("window.onKayit&&window.onKayit(" + ok + ")", null));
+        js("window.onKayit&&window.onKayit(" + ok + ")");
     }
 
     private void toastJs(String msg) {
         if (web == null) return;
-        web.post(() -> web.evaluateJavascript(
-                "window.__toast&&window.__toast(" + JSONObject.quote(msg) + ")", null));
+        js("window.__toast&&window.__toast(" + JSONObject.quote(msg) + ")");
     }
 
     /* ---------------- Reklam: önce izin (UMP), sonra banner ---------------- */
@@ -572,6 +599,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        ekranda = false;
         if (adView != null) adView.pause();
         Bildirim.hatirlatmaKur(this);
         if (konumDinle != null) { konumDurdur(); konumDurakladi = true; }
@@ -581,6 +609,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        ekranda = true;
         Bildirim.hatirlatmaIptal(this);
         if (plus != null) plus.kontrol(false);
         if (adView != null) adView.resume();
