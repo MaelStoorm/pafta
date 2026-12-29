@@ -1389,7 +1389,11 @@ class Egri{
     for(let i=0;i<=n;i++){if(this.kind==='Circle'&&i===n)break; const a=(a0+(a1-a0)*i/n)*Math.PI/180; xy.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);} return xy;}
 }
 // Çizim, küçük parçalara bölünür: aynı katman + renk + bölge, en çok YOL_KOSE köşe. Ekran dışındaki parça çizilmez, yakalamada da atlanır.
-const YOL_KOSE=6000, AGIR_KOSE=8000, SEYREK_KOSE=150000; // köşe sayısı: bir parçada en çok / çizgiler saklanan resimden kaydırılır / uzaktan bakışta ayrıntı azaltılır
+// Köşe sayıları: bir parçada en çok / uzaktan bakışta ayrıntı azaltılır; YAZILIM_TUVAL: saklanan resim işlemcide çizilir.
+// Android'de işlemciyle çizmek, iPhone'da ekran kartıyla çizmek kat kat hızlı (iPhone'da tersi 15 saniye sürüp ekranı karartıyordu).
+let YOL_KOSE=1000, SEYREK_KOSE=8000, YAZILIM_TUVAL=false;
+/*android:start*/if(!dwgIOS()){YOL_KOSE=6000; SEYREK_KOSE=150000; YAZILIM_TUVAL=true;}/*android:end*/
+const AGIR_KOSE=8000; // bundan sonra çizgiler saklanan resimden kaydırılır
 function temelKur(items){ // dosyadan gelen nesneler: çizim açılırken bir kez kurulur
   const T={items,kutu:kutuOlc(items),paths:[],parca:[],dots:[],texts:[],kose:0}, k0=kutuSon(T.kutu), k=(T.odak=odakBul(items,k0))||k0, acik=new Map();
   // büyük çizimlerde bölgeler küçülür; 2 km üst sınırı Path2D'nin (32 bit) hassasiyeti için
@@ -1464,7 +1468,7 @@ function agirCiz(){
   const iz=M.layers.map(l=>l.visible?1:0).join(''), W=cv.width, H=cv.height, uygun=KOP&&KOP.p===M.paths&&KOP.iz===iz&&KOP.c.width===W&&KOP.c.height===H;
   if(!uygun||!kayan&&(KOP.s!==view.s||KOP.tx!==view.tx||KOP.ty!==view.ty)){
     if(!KOP)KOP={c:document.createElement('canvas'),g:null}; if(KOP.c.width!==W||KOP.c.height!==H){KOP.c.width=W; KOP.c.height=H;}
-    const g=KOP.g=KOP.g||KOP.c.getContext('2d',{willReadFrequently:true}); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); yolCiz(g); Object.assign(KOP,{p:M.paths,iz,s:view.s,tx:view.tx,ty:view.ty});}
+    const g=KOP.g=KOP.g||KOP.c.getContext('2d',{willReadFrequently:YAZILIM_TUVAL}); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); yolCiz(g); Object.assign(KOP,{p:M.paths,iz,s:view.s,tx:view.tx,ty:view.ty});}
   const k=view.s/KOP.s; ctx.setTransform(k,0,0,k,dpr*(view.tx-KOP.tx*k),dpr*(view.ty-KOP.ty*k)); ctx.drawImage(KOP.c,0,0);
 }
 function kayCiz(){ // parmak ya da tekerlek hareketi sırasında
