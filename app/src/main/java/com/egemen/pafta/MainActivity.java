@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
 
     private static boolean bellekYetmedi = false;
     private boolean ekranda = false;
+    private boolean klavyeAcik = false;
     private boolean pageReady = false;
     private final List<Uri> pendingUris = new ArrayList<>();
     private byte[] pendingSaveData;
@@ -193,13 +194,24 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets i = insets.getInsets(WindowInsets.Type.systemBars()
                         | WindowInsets.Type.displayCutout());
-                v.setPadding(i.left, i.top, i.right, i.bottom);
+                // Klavye açılınca sayfa onun üstüne sığar; alttaki kartların kutuları klavyenin altında kalmaz
+                int k = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                klavyeDegisti(k > i.bottom);
+                v.setPadding(i.left, i.top, i.right, Math.max(i.bottom, k));
+                return new WindowInsets.Builder(insets).setInsets(WindowInsets.Type.ime(), Insets.NONE).build();
             } else {
                 v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                         insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             }
             return insets;
         });
+    }
+
+    /** Klavye açıkken alt banner gizlenir: yer kalsın ve klavyeye dokunurken yanlışlıkla reklama basılmasın. */
+    private void klavyeDegisti(boolean acik) {
+        if (acik == klavyeAcik) return;
+        klavyeAcik = acik;
+        if (plus == null || !plus.plusMu()) adContainer.setVisibility(acik ? View.GONE : View.VISIBLE);
     }
 
     /* ---------------- WebView ---------------- */
@@ -624,7 +636,7 @@ public class MainActivity extends Activity {
             adContainer.removeAllViews();
             adContainer.setVisibility(View.GONE);
         } else {
-            adContainer.setVisibility(View.VISIBLE);
+            adContainer.setVisibility(klavyeAcik ? View.GONE : View.VISIBLE);
             if (adsStarted.get() && adView == null) loadBanner();
             else if (consentInformation != null && consentInformation.canRequestAds()) startAds();
         }
