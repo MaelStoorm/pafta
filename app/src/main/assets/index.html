@@ -1417,20 +1417,20 @@ function yol(T,g){ // parçanın çizim yolu ilk gerektiğinde kurulur
     if(it.closed&&n>2)p.lineTo(P[0][0]-ox,P[0][1]-oy);} // closePath her çağrıda bütün yolu yeniden ölçüyor: büyük çizimlerde dakikalar sürüyordu
   return g.p=p;}
 function yolUzak(T,g,k,d){ // büyük çizime uzaktan bakış (k: kademe, d: bir pikselin metresi): pikselden küçük nesneler tek noktaya iner, üst üste düşenler bir kez çizilir
-  if(g.u&&g.u.k===k)return g.u.p; const p=new Path2D(), {ox,oy}=g, gorulen=new Set(), hz=v=>Math.round(v/d)&0x3ffffff;
-  const ilk=(x,y,X,Y)=>{const a=hz(x)*67108864+hz(y), b=hz(X)*67108864+hz(Y), t=a===b?a:a<b?a+','+b:b+','+a; if(gorulen.has(t))return false; gorulen.add(t); return true;};
+  if(!g.u)g.u=[]; const once=g.u.find(q=>q.k===k); if(once)return once.p; const p=new Path2D(), {ox,oy}=g, gorulen=new Set(), bx=g.b[0]-ox, by=g.b[1]-oy, hx=v=>Math.min(2047,Math.max(0,Math.round((v-bx)/d))), hy=v=>Math.min(2047,Math.max(0,Math.round((v-by)/d))), sig=(g.b[2]-g.b[0])/d<2047&&(g.b[3]-g.b[1])/d<2047;
+  const ilk=(x,y,X,Y)=>{if(!sig)return true; const a=hx(x)*2048+hy(y), b=hx(X)*2048+hy(Y), t=a<b?a*4194304+b:b*4194304+a; if(gorulen.has(t))return false; gorulen.add(t); return true;};
   const benek=(x,y)=>{if(!ilk(x,y,x,y))return; if(g.fill)p.rect(x,y,d,d); else {p.moveTo(x,y); p.lineTo(x+d/2,y);}};
   for(const no of g.no){const it=T.items[no], e=it.egri;
-    if(e&&2*e.r<1.5*d){benek(e.c[0]-ox,e.c[1]-oy); continue;} if(e&&e.r<2000){if(ilk(e.c[0]-ox-e.r,e.c[1]-oy+e.a0*d,e.c[0]-ox+e.r,e.c[1]-oy+e.a1*d))yayCiz(p,e,ox,oy); continue;}
+    if(e&&2*e.r<1.5*d){benek(e.c[0]-ox,e.c[1]-oy); continue;} if(e&&e.r<2000){const u=a=>[e.c[0]-ox+e.r*Math.cos(a*Math.PI/180),e.c[1]-oy+e.r*Math.sin(a*Math.PI/180)], q=u(e.a0), w=u((e.a0+e.a1)/2); if(ilk(q[0],q[1],w[0],w[1]))yayCiz(p,e,ox,oy); continue;}
     const P=it.xy, n=P.length; let a=Infinity,b=Infinity,A=-Infinity,B=-Infinity; for(const c of P){if(c[0]<a)a=c[0]; if(c[0]>A)A=c[0]; if(c[1]<b)b=c[1]; if(c[1]>B)B=c[1];}
     if(A-a<1.5*d&&B-b<1.5*d){benek(P[0][0]-ox,P[0][1]-oy); continue;}
     let x=P[0][0]-ox, y=P[0][1]-oy, bosta=true; if(g.fill){p.moveTo(x,y); for(let i=1;i<n;i++)p.lineTo(P[i][0]-ox,P[i][1]-oy); continue;}
     for(let i=1,m=it.closed&&n>2?n+1:n;i<m;i++){const q=P[i===n?0:i], X=q[0]-ox, Y=q[1]-oy; if(i<m-1&&Math.abs(X-x)<d&&Math.abs(Y-y)<d)continue;
       if(ilk(x,y,X,Y)){if(bosta)p.moveTo(x,y); p.lineTo(X,Y); bosta=false;} else bosta=true; x=X; y=Y;}}
-  g.u={k,p}; return p;}
+  if(g.u.length>2)g.u.shift(); g.u.push({k,p}); return p;}
 function buildPaths(m){ // kullanıcının ekledikleri değiştikçe yalnızca onlar yenilenir
   const T=m.t||(m.t=temelKur(m.items.filter(it=>!it.user))), ek=m.items.filter(it=>it.user), v=[], vl=[], vi=[], sg=[], sl=[];
-  m.paths=T.paths; m.agir=T.kose>AGIR_KOSE;
+  m.paths=T.paths; m.agir=T.kose>AGIR_KOSE||T.texts.length>400||T.dots.length>600;
   m.dots=T.dots.concat(ek.filter(it=>(it.kind==='Point'||it.kind==='Symbol')&&it.xy.length===1)); m.texts=T.texts;
   const kose=(c,L,it)=>{v.push(c[0],c[1]); vl.push(L); vi.push(it);};
   ek.forEach(it=>it.xy.forEach(c=>kose(c,it.L,it)));
@@ -1454,53 +1454,79 @@ function fit(kutu){
 }
 const toS=(x,y)=>[(x-M.ox)*view.s+view.tx, -(y-M.oy)*view.s+view.ty];
 const toW=(sx,sy)=>[(sx-view.tx)/view.s+M.ox, -(sy-view.ty)/view.s+M.oy];
-function yolCiz(c){
+// Görünen parçaların listesi: her biri çağrılınca kendini c tuvaline çizer. Büyük çizimde bu liste karelere bölünerek işlenir.
+function yolIsleri(){
   const T=M.t, K=M.odak||M.box, sig=M.agir&&T.kose>SEYREK_KOSE?Math.min(cv.width/dpr/Math.max(K[2]-K[0],10),cv.height/dpr/Math.max(K[3]-K[1],10)):0; // sig: çizimin ekrana sığdığı ölçek
   let kad=-1; if(sig)for(let k=0;k<6&&kad<0;k++)if(view.s<=1.2*sig*2**k)kad=k; const piks=1/(1.2*sig*2**kad*Math.min(dpr,2));
-  const pay=2/view.s, [x0,y1]=toW(0,0), [x1,y0]=toW(cv.width/dpr,cv.height/dpr); c.lineJoin='round'; c.lineCap='round';
+  const {s,tx,ty}=view, pay=2/s, [x0,y1]=toW(0,0), [x1,y0]=toW(cv.width/dpr,cv.height/dpr), is=[];
   M.paths.forEach(g=>{if(!g.L.visible)return; const b=g.b; if(b[0]>x1+pay||b[2]<x0-pay||b[1]>y1+pay||b[3]<y0-pay)return;
-    c.setTransform(dpr*view.s,0,0,-dpr*view.s,dpr*(view.tx+(g.ox-M.ox)*view.s),dpr*(view.ty-(g.oy-M.oy)*view.s)); c.lineWidth=1.1/view.s;
-    const p=kad<0?yol(T,g):yolUzak(T,g,kad,piks); if(g.fill){c.globalAlpha=.55; c.fillStyle=g.color; c.fill(p); c.globalAlpha=1; return;} c.strokeStyle=g.color; c.stroke(p);});
+    is.push(c=>{c.setTransform(dpr*s,0,0,-dpr*s,dpr*(tx+(g.ox-M.ox)*s),dpr*(ty-(g.oy-M.oy)*s)); c.lineJoin='round'; c.lineCap='round'; c.lineWidth=1.1/s;
+      const p=kad<0?yol(T,g):yolUzak(T,g,kad,piks); if(g.fill){c.globalAlpha=.55; c.fillStyle=g.color; c.fill(p); c.globalAlpha=1; return;} c.strokeStyle=g.color; c.stroke(p);});});
+  return is;
 }
-// Büyük çizim: çizgiler ayrı bir tuvale çizilip saklanır. Parmak hareket ederken saklanan resim kaydırılır / büyütülür, durunca yeniden çizilir.
-let KOP=null, kayan=0;
+function yolCiz(c){yolIsleri().forEach(f=>f(c));}
+// Noktalar, nokta adları ve yazılar
+function noktaCiz(c){
+  const w=cv.width/dpr, h=cv.height/dpr, {s,tx,ty}=view, rad=s>4?2.6:1.8, vis=[], ad=[]; c.setTransform(dpr,0,0,dpr,0,0);
+  for(const it of M.dots){if(!it.L.visible)continue; const x=(it.xy[0][0]-M.ox)*s+tx, y=ty-(it.xy[0][1]-M.oy)*s; if(x>-5&&y>-5&&x<w+5&&y<h+5)vis.push([it,x,y]); if(showNames&&ad.length<=600&&x>-40&&y>-20&&x<w+40&&y<h+20&&(it.name||'').trim())ad.push([it,x,y]);}
+  const cok=vis.length>1500; let renk=null; // kalabalıkta aynı renktekiler tek seferde, kare olarak
+  vis.forEach(([it,x,y])=>{if(!cok||it.color!==renk){if(renk!==null)c.fill(); c.fillStyle=renk=it.color; c.beginPath();}
+    if(cok||it.kind==='Symbol')c.rect(x-rad-(cok?0:.5),y-rad-(cok?0:.5),2*rad+(cok?0:1),2*rad+(cok?0:1)); else c.arc(x,y,rad,0,Math.PI*2);}); if(renk!==null)c.fill();
+  // nokta adları (kalabalıkta okunur kalsın diye yeterince yakınlaşınca)
+  if(ad.length&&ad.length<=600){
+    c.font='600 11px system-ui,sans-serif'; c.textBaseline='bottom'; c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.85)'; c.lineJoin='round';
+    const taken=[]; // üst üste binenleri atla
+    ad.forEach(([it,x,y])=>{const t=it.name.trim(), en=c.measureText(t).width, bx=x+5, by=y-3;
+      if(taken.some(b=>bx<b[2]&&bx+en>b[0]&&by-12<b[3]&&by>b[1]))return; taken.push([bx,by-12,bx+en,by]);
+      c.strokeText(t,bx,by); c.fillStyle=it.color; c.fillText(t,bx,by);});
+  }
+}
+function yaziIsleri(){ // aynı boydaki yazılar arka arkaya: yazı tipi değiştirmek pahalı
+  const w=cv.width/dpr, h=cv.height/dpr, {s,tx,ty}=view, vis=[];
+  for(const it of M.texts){if(!it.L.visible)continue; const px=(it.h||1)*s; if(px<4)continue; const x=(it.xy[0][0]-M.ox)*s+tx, y=ty-(it.xy[0][1]-M.oy)*s; if(x<-400||y<-200||x>w+400||y>h+200)continue; vis.push([it,x,y,Math.min(px,200).toFixed(1)]);}
+  if(vis.length>200)vis.sort((a,b)=>a[3]-b[3]); const is=[];
+  for(let i=0;i<vis.length;i+=60)is.push(c=>{let boy='', renk=''; c.textBaseline='alphabetic';
+    for(const [it,x,y,px] of vis.slice(i,i+60)){if(px!==boy)c.font=(boy=px)+'px system-ui,sans-serif'; if(it.color!==renk)c.fillStyle=renk=it.color;
+      const a=it.rot?-it.rot*Math.PI/180:0, C=dpr*Math.cos(a), S=dpr*Math.sin(a); c.setTransform(C,S,-S,C,dpr*x,dpr*y); c.fillText(it.text,0,0);}});
+  return is;
+}
+/* Büyük çizim: çizgiler, noktalar ve yazılar ayrı bir tuvale çizilip saklanır (KOP). Parmak hareket ederken yalnızca bu resim kaydırılır;
+   parmak durunca yenisi arka tuvalde (ARKA) kare kare hazırlanır, bitince yer değiştirir. Hazırlık sırasında ekran kilitlenmez, yeni hareket hazırlığı durdurur.
+   GENEL: çizimin tamamının küçük resmi; uzaklaşırken ve kayarken saklanan resmin dışında kalan yeri doldurur. */
+let KOP=null, ARKA=null, GENEL=null, kayan=0, kare=0, hazirlik=0;
+const KARE_MS=9, KARE_IS=250; // bir karede en çok bu kadar süre ve parça: ekran kartı da yetişsin
+const kopTuval=()=>{const c=document.createElement('canvas'); return {c,g:c.getContext('2d',{willReadFrequently:YAZILIM_TUVAL})};};
+const kopKey=()=>{let iz=showNames?'1':'0'; for(const l of M.layers)iz+=l.visible?1:0; return iz+'|'+cv.width+'x'+cv.height;};
+const kopAyni=(K,key)=>K&&K.p===M.paths&&K.n===M.dots&&K.key===key, kopTam=K=>K.s===view.s&&K.tx===view.tx&&K.ty===view.ty;
+function hazirlikDur(){if(hazirlik){cancelAnimationFrame(hazirlik); hazirlik=0;}}
+function hazirla(key){ // görünen yeri arka tuvale kare kare çizer
+  hazirlikDur(); const A=ARKA=ARKA||kopTuval(), W=cv.width, H=cv.height; if(A.c.width!==W||A.c.height!==H){A.c.width=W; A.c.height=H;} const g=A.g; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H);
+  Object.assign(A,{p:M.paths,n:M.dots,key,s:view.s,tx:view.tx,ty:view.ty}); const is=[...yolIsleri(),noktaCiz,...yaziIsleri()], ilk=!kopAyni(KOP,key); let i=0, son=performance.now();
+  const adim=()=>{hazirlik=0; if(!M||A.p!==M.paths||A.n!==M.dots)return; const t=performance.now(), son1=i+KARE_IS; do is[i++](g); while(i<is.length&&i<son1&&performance.now()-t<KARE_MS);
+    if(i<is.length){if(ilk&&performance.now()-son>120){son=performance.now(); bas(A);} hazirlik=requestAnimationFrame(adim); return;} // ilk açılışta çizilen kısım görünerek ilerler
+    ARKA=KOP&&KOP.c?KOP:null; KOP=A; const K=M.odak||M.box, [a,b]=toS(K[0],K[3]), [c,d]=toS(K[2],K[1]); if(a>-2&&b>-2&&c<W/dpr+2&&d<H/dpr+2)genelAl(A); draw();};
+  adim();
+}
+function genelAl(A){const G=GENEL=GENEL||kopTuval(), W=A.c.width, H=A.c.height; if(G.c.width!==W||G.c.height!==H){G.c.width=W; G.c.height=H;} G.g.setTransform(1,0,0,1,0,0); G.g.clearRect(0,0,W,H); G.g.drawImage(A.c,0,0); Object.assign(G,{p:A.p,n:A.n,key:A.key,s:A.s,tx:A.tx,ty:A.ty});}
+function resimBas(K){if(!K.s)return; const k=view.s/K.s; ctx.setTransform(k,0,0,k,dpr*(view.tx-K.tx*k),dpr*(view.ty-K.ty*k)); ctx.drawImage(K.c,0,0);}
 function agirCiz(){
-  const iz=M.layers.map(l=>l.visible?1:0).join(''), W=cv.width, H=cv.height, uygun=KOP&&KOP.p===M.paths&&KOP.iz===iz&&KOP.c.width===W&&KOP.c.height===H;
-  if(!uygun||!kayan&&(KOP.s!==view.s||KOP.tx!==view.tx||KOP.ty!==view.ty)){
-    if(!KOP)KOP={c:document.createElement('canvas'),g:null}; if(KOP.c.width!==W||KOP.c.height!==H){KOP.c.width=W; KOP.c.height=H;}
-    const g=KOP.g=KOP.g||KOP.c.getContext('2d',{willReadFrequently:YAZILIM_TUVAL}); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); yolCiz(g); Object.assign(KOP,{p:M.paths,iz,s:view.s,tx:view.tx,ty:view.ty});}
-  const k=view.s/KOP.s; ctx.setTransform(k,0,0,k,dpr*(view.tx-KOP.tx*k),dpr*(view.ty-KOP.ty*k)); ctx.drawImage(KOP.c,0,0);
+  const key=kopKey(), var_=kopAyni(KOP,key), tam=var_&&kopTam(KOP);
+  if(!tam&&!kayan&&!(hazirlik&&kopAyni(ARKA,key)&&kopTam(ARKA))){hazirla(key); if(hazirlik===0)return;} // küçük iş tek karede bitti, draw yeniden çağrıldı
+  if(!var_){if(KOP&&KOP.p===M.paths)resimBas(KOP); return;} // katman açılıp kapanırken yenisi gelene kadar eskisi durur
+  if(!tam&&KOP.s&&kopAyni(GENEL,key)){const k=view.s/KOP.s, W=cv.width, H=cv.height; ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.rect(dpr*(view.tx-KOP.tx*k),dpr*(view.ty-KOP.ty*k),W*k,H*k); ctx.clip('evenodd'); resimBas(GENEL); ctx.restore();}
+  resimBas(KOP);
 }
-function kayCiz(){ // parmak ya da tekerlek hareketi sırasında
-  if(M&&M.agir){clearTimeout(kayan); kayan=setTimeout(()=>{kayan=0; draw();},180);} draw();}
-function draw(){
+function kayCiz(){ // parmak ya da tekerlek hareketi sırasında: ekran karesi başına en çok bir çizim
+  if(M&&M.agir){hazirlikDur(); clearTimeout(kayan); kayan=setTimeout(()=>{kayan=0; draw();},140);}
+  if(!kare)kare=requestAnimationFrame(()=>{kare=0; draw();});}
+function draw(){bas(null);}
+function bas(yarim){ // yarim: ilk açılışta henüz bitmemiş resim
   const W=cv.width,H=cv.height; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
   if(!M)return;
   altCiz(ctx,dpr*view.s,y=>dpr*(view.tx+(y-M.ox)*view.s),x=>dpr*(view.ty-(x-M.oy)*view.s));
-  // çizgiler
-  ctx.lineJoin='round'; ctx.lineCap='round';
-  if(M.agir)agirCiz(); else {KOP=null; yolCiz(ctx);}
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(yarim)resimBas(yarim); else if(M.agir)agirCiz(); else {hazirlikDur(); KOP=ARKA=GENEL=null; yolCiz(ctx); noktaCiz(ctx); yaziIsleri().forEach(f=>f(ctx));}
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.lineJoin='round'; ctx.lineCap='round';
   const r=cv.getBoundingClientRect();
-  // noktalar
-  const rad=view.s>4?2.6:1.8;
-  M.dots.forEach(it=>{if(!it.L.visible)return; const [x,y]=toS(it.xy[0][0],it.xy[0][1]); if(x<-5||y<-5||x>r.width+5||y>r.height+5)return;
-    ctx.fillStyle=it.color; ctx.beginPath(); if(it.kind==='Symbol'){ctx.rect(x-rad-.5,y-rad-.5,2*rad+1,2*rad+1);} else ctx.arc(x,y,rad,0,Math.PI*2); ctx.fill();});
-  // nokta adları (kalabalıkta okunur kalsın diye yeterince yakınlaşınca)
-  if(showNames){
-    const vis=[]; M.dots.forEach(it=>{if(!it.L.visible||!(it.name||'').trim())return; const [x,y]=toS(it.xy[0][0],it.xy[0][1]); if(x>-40&&y>-20&&x<r.width+40&&y<r.height+20)vis.push([it,x,y]);});
-    if(vis.length&&vis.length<=600){
-      ctx.font='600 11px system-ui,sans-serif'; ctx.textBaseline='bottom'; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.85)';
-      const taken=[]; // üst üste binenleri atla
-      vis.forEach(([it,x,y])=>{const t=it.name.trim(), w=ctx.measureText(t).width, bx=x+5, by=y-3;
-        if(taken.some(b=>bx<b[2]&&bx+w>b[0]&&by-12<b[3]&&by>b[1]))return; taken.push([bx,by-12,bx+w,by]);
-        ctx.strokeText(t,bx,by); ctx.fillStyle=it.color; ctx.fillText(t,bx,by);});
-    }
-  }
-  // yazılar
-  M.texts.forEach(it=>{if(!it.L.visible)return; const px=(it.h||1)*view.s; if(px<4)return; const [x,y]=toS(it.xy[0][0],it.xy[0][1]);
-    if(x<-400||y<-200||x>r.width+400||y>r.height+200)return;
-    ctx.save(); ctx.translate(x,y); if(it.rot)ctx.rotate(-it.rot*Math.PI/180); ctx.fillStyle=it.color; ctx.font=Math.min(px,200).toFixed(1)+'px system-ui,sans-serif'; ctx.textBaseline='alphabetic'; ctx.fillText(it.text,0,0); ctx.restore();});
   // elle çizilen şekiller
   if(UL.visible)US.forEach(sh=>{if(sh.pts.length<2||sh.sev)return; ctx.strokeStyle=UL.color; ctx.lineWidth=2.2; ctx.beginPath();
     sh.pts.forEach((p,i)=>{const [x,y]=toS(p.y,p.x); i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); if(sh.closed)ctx.closePath(); ctx.stroke();
@@ -1546,24 +1572,38 @@ function zoomAt(f,cx,cy){const s=Math.min(5e4,Math.max(1e-4,view.s*f)); f=s/view
 
 /* ---------- dokunma ---------- */
 (function(){
-  const ptrs=new Map(); let moved=false, pinch=null, downAt=0, lastTap=0;
-  const rel=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
-  cv.addEventListener('pointerdown',e=>{if(!M)return; cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,rel(e)); moved=false; downAt=Date.now();
-    if(ptrs.size===2){const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}; moved=true;}});
-  cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return; const prev=ptrs.get(e.pointerId),cur=rel(e); ptrs.set(e.pointerId,cur);
-    if(ptrs.size>=2){if(!pinch)return; const [a,b]=[...ptrs.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]), m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      // iki parmak: uzaklık oranı kadar yakınlaş, orta noktanın kayması kadar kaydır
-      view.tx+=m[0]-pinch.m[0]; view.ty+=m[1]-pinch.m[1]; if(pinch.d>8&&d>8)zoomAt(d/pinch.d,m[0],m[1]); else kayCiz(); pinch.d=d; pinch.m=m; moved=true; return;}
-    const dx=cur[0]-prev[0],dy=cur[1]-prev[1]; if(Math.abs(dx)+Math.abs(dy)>1.5||moved){moved=true; view.tx+=dx; view.ty+=dy; kayCiz();}});
-  const up=e=>{const was=ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if(ptrs.size<2)pinch=null;
-    if(was&&!moved&&e.type==='pointerup'&&Date.now()-downAt<500){const [x,y]=rel(e); const now=Date.now();
-      if(!mode&&now-lastTap<300){zoomAt(2,x,y); lastTap=0; return;} lastTap=now; tap(x,y);}};
+  // Parmaklar dokunma olayının kendi listesinden okunur (e.touches). Eskiden kalkan parmaklar ayrıca sayılıyordu; iPhone yoğun çizimde bir parmağın
+  // kalktığını bildirmeyince ekranda kalmış sanılıyor, çizim ne kayıyor ne küçülüyordu.
+  const ptrs=new Map(); let moved=false, pinch=null, downAt=0, lastTap=0, bas1=null, son=null;
+  const yer=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}, iki=P=>({d:Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]),m:[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2]});
+  const basla=P=>{ // parmak kondu
+    if(P.length===1){moved=false; downAt=Date.now(); bas1=P[0]; pinch=null;} else {moved=true; pinch=iki(P);} son=P;};
+  const oynat=P=>{
+    if(!son||P.length!==son.length){son=P; pinch=P.length>1?iki(P):null; if(P.length>1)moved=true; return;}
+    if(P.length>1){const q=iki(P), o=pinch||q; // iki parmak: uzaklık oranı kadar yakınlaş, orta noktanın kayması kadar kaydır
+      view.tx+=q.m[0]-o.m[0]; view.ty+=q.m[1]-o.m[1]; if(o.d>8&&q.d>8)zoomAt(q.d/o.d,q.m[0],q.m[1]); else kayCiz(); pinch=q; son=P; moved=true; return;}
+    const [c]=P; if(!moved&&Math.abs(c[0]-bas1[0])+Math.abs(c[1]-bas1[1])<=6)return; const dx=c[0]-son[0][0], dy=c[1]-son[0][1]; son=P; moved=true; view.tx+=dx; view.ty+=dy; kayCiz();};
+  const kalk=(P,yerde,iptal)=>{ // P: ekranda kalan parmaklar
+    if(P.length){son=P; pinch=P.length>1?iki(P):null; return;} son=pinch=null;
+    if(!iptal&&!moved&&yerde&&Date.now()-downAt<500){const [x,y]=yerde, now=Date.now(); if(!mode&&now-lastTap<300){zoomAt(2,x,y); lastTap=0; return;} lastTap=now; tap(x,y);} moved=true;};
+  // fare ve kalem
+  const PT=()=>[...ptrs.values()], dokunma=e=>e.pointerType==='touch'&&'ontouchstart' in window;
+  cv.addEventListener('pointerdown',e=>{if(!M||dokunma(e))return; if(e.isPrimary)ptrs.clear(); try{cv.setPointerCapture(e.pointerId);}catch(h){} ptrs.set(e.pointerId,yer(e)); basla(PT());});
+  cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return; ptrs.set(e.pointerId,yer(e)); oynat(PT());});
+  const up=e=>{if(!ptrs.delete(e.pointerId))return; kalk(PT(),yer(e),e.type!=='pointerup');};
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault(); const [x,y]=rel(e); zoomAt(Math.exp(-e.deltaY*0.0015),x,y);},{passive:false});
-  // telefonun kendi sayfa yakınlaştırması ve çift dokunma büyütmesi çizimle yarışmasın (iPhone'da iki parmak hareketini bozuyordu)
-  const dur=e=>{if(e.cancelable)e.preventDefault();};
-  cv.addEventListener('touchstart',dur,{passive:false}); cv.addEventListener('touchmove',dur,{passive:false});
+  // parmak. Küçültürken parmaklar açık başlar ve biri çoğu kez düğmelerin, üst şeridin ya da ölçüm kartının üstüne gelir: iki parmaktan biri nereye
+  // konursa konsun çizimi büyütüp küçültür. Tek parmak yalnızca çizimin üstündeyse sayılır, düğmeler çalışmaya devam eder.
+  // (preventDefault: telefonun kendi sayfa yakınlaştırması ve çift dokunma büyütmesi çizimle yarışmasın)
+  let etkin=false; const TT=e=>[...e.touches].slice(0,2).map(yer), dur=e=>{if(e.cancelable)e.preventDefault();};
+  document.addEventListener('touchstart',e=>{if(e.touches.length===1)etkin=false; if(e.target===cv)dur(e);
+    if(!M||!$('sheet').hidden)return; if(!etkin&&e.touches.length<2&&e.target!==cv)return; etkin=true; dur(e); basla(TT(e));},{passive:false,capture:true});
+  document.addEventListener('touchmove',e=>{if(e.target===cv||etkin)dur(e); if(etkin&&M&&son)oynat(TT(e));},{passive:false,capture:true});
+  ['touchend','touchcancel'].forEach(t=>document.addEventListener(t,e=>{if(e.target===cv||etkin)dur(e); if(!etkin)return; const c=e.changedTouches[0]; if(M)kalk(TT(e),c&&c.target===cv?yer(c):null,t==='touchcancel'); if(!e.touches.length)etkin=false;},{passive:false,capture:true}));
   ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,dur,{passive:false}));
+  // uygulamaya dönülünce: takılı parmak kalmasın, telefon arka planda resmi bellekten attıysa yeniden çizilsin
+  document.addEventListener('visibilitychange',()=>{ptrs.clear(); son=pinch=null; if(document.visibilityState==='visible'&&M){if(KOP)KOP.s=0; GENEL=null; draw();}});
+  cv.addEventListener('wheel',e=>{e.preventDefault(); const [x,y]=yer(e); zoomAt(Math.exp(-e.deltaY*0.0015),x,y);},{passive:false});
 })();
 /* nesne yakalama: köşe, orta nokta, kesişim, çizgi üstü (Ayarlar: Yakala düğmesi) */
 const SNAP_KINDS=[['end','Köşe noktası','Çizgilerin uçları ve noktalar'],['mid','Orta nokta','Bir çizginin tam ortası'],['int','Kesişim','İki çizginin kesiştiği yer'],['near','Çizgi üstü','Çizginin üzerinde dokunduğun yere en yakın yer']];
@@ -2543,7 +2583,7 @@ function degerlendir(){
     let kutu=`<div>${ico('tablo')}<span>Excel'den nokta açma</span></div><div>${ico('konum')}<span>KML ve GeoJSON açma</span></div><div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ico('olcu')}<span>Altlık görüntü</span></div><div>${ico('buyuk')}<span>Büyük çizimler</span></div>`, ne='';
     if(typeof DWG_ACAR==='function'&&DWG_ACAR()){kutu=`<div>${ico('yazi')}<span>DWG çizimleri açılıyor</span></div>`+kutu; ne=(ios?'AutoCAD DWG ve DXF çizimleri':'AutoCAD DWG dosyaları')+' artık telefonda, internetsiz açılıyor. ';}
     const not="Büyük çizimler çok daha hızlı açılıyor; eskiden açılmayan dosyaları yeniden dene. Nokta listeni Excel dosyasından (.xlsx) doğrudan açabilirsin; Y, X ve Z sütunlarını Pafta kendisi bulur. "+ne+"KML, KMZ ve GeoJSON dosyalarını da açabilirsin. Ortofotoyu (GeoTIFF ya da JGW'li JPG) çizimin altına koymak için onu da Aç düğmesiyle seç. Alanlar artık dönüm olarak da yazılıyor.";
-    sheet('Pafta 1.9.0',`<div class="plusg">${kutu}</div>
+    sheet('Pafta\'daki yenilikler',`<div class="plusg">${kutu}</div>
       <p class="note">${not}</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
     $('yeniGo').onclick=closeSheet;},1500);}catch(e){}})();

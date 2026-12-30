@@ -467,6 +467,38 @@ vaka('Excel açma: başlıklı, başlıksız, virgüllü ve kendi çıktımız; 
   assert.match(r.pencere, /3 okunabilen nokta/); assert.equal(r.n, 3); assert.match(r.bos, /okunabilen nokta yok/); assert.match(r.eski, /xlsx/); assert.match(r.yarim, /Excel dosyası okunamadı/); assert.equal(r.kmz, false); assert.equal(r.adsiz, true);
 });
 
+vaka('Yoğun çizimde parmak hareketi: karede en çok bir çizim, yazı ve noktalar hareket sırasında çizilmez, dokunuş kilitlenmez', async () => {
+  const L = ['0', 'SECTION', '2', 'ENTITIES'];
+  for (let i = 0; i < 60000; i++) { const x = 500000 + i % 300 * 5, y = 4500000 + Math.floor(i / 300) * 5, k = '8\nK' + i % 9;
+    if (i % 5 === 0) L.push('0', 'TEXT', k, '10', x, '20', y, '40', 2, '1', 'Ø12/' + i % 40); else if (i % 5 === 1) L.push('0', 'POINT', k, '10', x, '20', y); else L.push('0', 'LINE', k, '10', x, '20', y, '11', x + 4, '21', y + 3); }
+  L.push('0', 'ENDSEC', '0', 'EOF', ''); loadBytes(new TextEncoder().encode(L.join('\n')), 'y.dxf'); await new Promise(f => setTimeout(f, 60)); while (!$('busy').hidden) await new Promise(f => setTimeout(f, 30));
+  const bekle = ms => new Promise(f => setTimeout(f, ms)), bitsin = async () => { for (let i = 0; i < 600; i++) { await bekle(20); if (!kayan && !kare && !hazirlik && KOP && kopTam(KOP)) return true; } return false; }; const ilk = await bitsin();
+  cv.setPointerCapture = () => {}; const r = cv.getBoundingClientRect(), ol = (t, id, x, y, b = id === 1) => cv.dispatchEvent(new PointerEvent(t, { pointerId: id, isPrimary: b, clientX: r.left + x, clientY: r.top + y, bubbles: true }));
+  zoomAt(12, 200, 300); await bitsin(); let ciz = 0, is = 0; const B = bas, H = hazirla; bas = y => { ciz++; B(y); }; hazirla = k => { is++; H(k); };
+  setMode('measure'); ol('pointerdown', 1, 100, 200); ol('pointerup', 1, 100, 200); ol('pointerdown', 1, 150, 260); ol('pointerup', 1, 150, 260); const olcum = meas.length; ciz = is = 0;
+  const s0 = view.s; ol('pointerdown', 1, 80, 300); ol('pointerdown', 2, 320, 300); for (let i = 1; i <= 100; i++) { ol('pointermove', 1, 80 + i, 300); ol('pointermove', 2, 320 - i, 300); } const aninda = ciz; await bekle(60); const hareket = [ciz, is]; ol('pointerup', 1, 180, 300); ol('pointerup', 2, 220, 300); const kuculdu = s0 / view.s, son = await bitsin(), sonra = is;
+  // telefon bir parmağın kalktığını bildirmezse (izin penceresi, bildirim) sonraki dokunuş takılı kalmamalı
+  ol('pointerdown', 7, 50, 50, false); const tx = view.tx, s1 = view.s; ol('pointerdown', 1, 200, 300); ol('pointermove', 1, 230, 300); ol('pointermove', 1, 260, 300); ol('pointerup', 1, 260, 300); const kaydi = Math.round(view.tx - tx), ayni = view.s === s1; bas = B; hazirla = H; await bitsin();
+  return { ilk, agir: M.agir, olcum, aninda, hareket, kuculdu, son, sonra, kaydi, ayni, genel: !!GENEL };
+}, r => { assert.deepEqual([r.ilk, r.agir, r.olcum, r.aninda, r.son, r.kaydi, r.ayni, r.genel], [true, true, 2, 0, true, 60, true, true]); assert.ok(r.hareket[0] <= 5, 'hareket sırasında ' + r.hareket[0] + ' çizim'); assert.equal(r.hareket[1], 0); assert.ok(r.kuculdu > 5, 'küçülme ' + r.kuculdu); assert.equal(r.sonra, 1); });
+
+vaka('Parmak: kaydırma, iki parmakla küçültme (biri düğmenin ya da ölçüm kartının üstündeyken de), kalktığı bildirilmeyen parmak takılı kalmaz', async () => {
+  if (typeof Touch === 'undefined') return { yok: true }; // Safari motoru sayfadan dokunma olayı kurdurmuyor
+  $('demoBtn').click(); await new Promise(f => setTimeout(f, 800)); const p = { cv: cv, dugme: $('zIn'), kart: $('card'), serit: document.querySelector('header') || document.body };
+  let P = []; const yolla = (tip, hedef, degisen) => { const e = new TouchEvent(tip, { touches: P, targetTouches: P.filter(t => t.target === hedef), changedTouches: [degisen], bubbles: true, cancelable: true }); hedef.dispatchEvent(e); return e.defaultPrevented; };
+  const kon = (id, h, x, y) => { const t = new Touch({ identifier: id, target: h, clientX: x, clientY: y }); P.push(t); return yolla('touchstart', h, t); };
+  const git = L => { P = P.map(t => { const q = L.find(l => l[0] === t.identifier); return q ? new Touch({ identifier: t.identifier, target: t.target, clientX: q[1], clientY: q[2] }) : t; }); return yolla('touchmove', P[0].target, P[0]); };
+  const kaldir = (id, tip = 'touchend') => { const t = P.find(q => q.identifier === id); P = P.filter(q => q !== t); yolla(tip, t.target, t); }, r = cv.getBoundingClientRect(), y = r.top + 200, o = {};
+  let a = view.tx; kon(1, p.cv, 100, y); git([[1, 140, y]]); git([[1, 180, y]]); kaldir(1); o.kaydi = Math.round(view.tx - a);
+  setMode('measure'); kon(2, p.cv, 120, y); kaldir(2); kon(3, p.cv, 200, y + 60); kaldir(3); o.olcum = meas.length; o.kart = !$('card').hidden;
+  const kucult = (h1, h2) => { const s = view.s; kon(4, h1, 60, y - 60); kon(5, h2, 360, y + 300); for (let i = 1; i <= 10; i++) git([[4, 60 + i * 13, y - 60 + i * 13], [5, 360 - i * 13, y + 300 - i * 15]]); kaldir(4); kaldir(5); return +(s / view.s).toFixed(1); };
+  o.ikisi = kucult(p.cv, p.cv); o.dugmede = kucult(p.cv, p.dugme); o.kartta = kucult(p.kart, p.cv); o.serit = kucult(p.serit, p.kart); o.olcumDurur = meas.length;
+  // tek parmak düğmedeyse çizim karışmaz
+  const s0 = view.s, t0 = view.tx; o.engel = kon(6, p.dugme, 380, y); git([[6, 300, y]]); kaldir(6); o.dugmeSerbest = view.s === s0 && view.tx === t0;
+  // iki parmağın kalktığı hiç bildirilmedi: sonraki tek parmak yine kaydırır, dokunuş yine ölçer
+  kon(7, p.cv, 100, y); kon(8, p.cv, 200, y); P = []; a = view.tx; const s1 = view.s; kon(9, p.cv, 100, y); git([[9, 150, y]]); git([[9, 160, y]]); kaldir(9); o.takilmaz = [Math.round(view.tx - a), view.s === s1]; kon(10, p.cv, 150, y + 20); kaldir(10); o.sonOlcum = meas.length; return o;
+}, r => { if (r.yok) return; assert.deepEqual(r, { kaydi: 80, olcum: 2, kart: true, ikisi: r.ikisi, dugmede: r.ikisi, kartta: r.ikisi, serit: r.ikisi, olcumDurur: 2, engel: false, dugmeSerbest: true, takilmaz: [60, true], sonOlcum: 3 }); assert.ok(r.ikisi > 2, 'küçülme ' + r.ikisi); });
+
 vaka('Büyük çizim: 120 bin nesne hızlı açılır, kaydırırken saklanan resim kullanılır, durunca yeniden çizilir; nokta eklemek çizimi baştan kurmaz', async () => {
   const L = ['0', 'SECTION', '2', 'ENTITIES'];
   for (let i = 0; i < 120000; i++) { const x = 500000 + i % 400, y = 4500000 + Math.floor(i / 400), k = '8\nK' + i % 7;
@@ -475,10 +507,11 @@ vaka('Büyük çizim: 120 bin nesne hızlı açılır, kaydırırken saklanan re
   L.push('0', 'ENDSEC', '0', 'EOF', ''); const t0 = performance.now(); loadBytes(new TextEncoder().encode(L.join('\n')), 'b.dxf');
   await new Promise(f => setTimeout(f, 60)); while (!$('busy').hidden) await new Promise(f => setTimeout(f, 30)); const sn = (performance.now() - t0) / 1000;
   const resim = () => ctx.getImageData(0, 0, cv.width, cv.height).data, fark = (a, b) => { let n = 0, k = 0; for (let i = 3; i < a.length; i += 4) { if (a[i] > 60 || b[i] > 60) k++; if (Math.abs(a[i] - b[i]) > 90) n++; } return n / Math.max(k, 1); };
-  const kiyas = () => { M.agir = true; draw(); const a = resim(); M.agir = false; draw(); const b = resim(); M.agir = true; return fark(a, b); };
-  const T1 = M.t, agir = M.agir, n = M.items.length; let say = 0; const eski = yolCiz; yolCiz = c => { say++; eski(c); };
-  draw(); const bos = say; view.tx += 15; kayCiz(); view.tx += 15; kayCiz(); const kayarken = say; await new Promise(f => setTimeout(f, 400)); const durunca = say;
-  const uzak = kiyas(); zoomAt(40, 200, 300); const yakin_ = kiyas(); fit(); addPoint({ n: 'q', y: 500001, x: 4500001, z: 1 }); yolCiz = eski;
+  const bitsin = async () => { for (let i = 0; i < 600; i++) { await new Promise(f => setTimeout(f, 20)); if (!kayan && !kare && !hazirlik && KOP && kopTam(KOP)) return; } throw new Error('çizim bitmedi'); };
+  const kiyas = async () => { M.agir = true; draw(); await bitsin(); const a = resim(); M.agir = false; draw(); const b = resim(); M.agir = true; draw(); await bitsin(); return fark(a, b); }; await bitsin();
+  const T1 = M.t, agir = M.agir, n = M.items.length; let say = 0; const eski = hazirla; hazirla = k => { say++; eski(k); };
+  draw(); const bos = say; view.tx += 15; kayCiz(); view.tx += 15; kayCiz(); const kayarken = say; await new Promise(f => setTimeout(f, 400)); await bitsin(); const durunca = say;
+  const uzak = await kiyas(); zoomAt(40, 200, 300); await bitsin(); const yakin_ = await kiyas(); fit(); addPoint({ n: 'q', y: 500001, x: 4500001, z: 1 }); hazirla = eski;
   return { sn, agir, n, bos, kayarken, durunca, uzak, yakin_, taban: M.t === T1, yak: (() => { snapOn = { end: true }; const [x, y] = toS(500000.8 + 1, 4500000.5); return snap(x, y).snapped; })() };
 }, r => { assert.ok(r.sn < 20, 'açılış ' + r.sn); assert.ok(r.uzak < .02, 'uzaktan görünüm farkı ' + r.uzak); assert.equal(r.yakin_, 0); assert.deepEqual([r.agir, r.n, r.bos, r.kayarken, r.durunca, r.taban, r.yak], [true, 120000, 0, 0, 1, true, true]); });
 
