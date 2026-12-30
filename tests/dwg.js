@@ -25,8 +25,9 @@ const s = http.createServer((q, r) => {
     const akis = await p.evaluate(async () => { M = null; await onNativeUrl('ornek.dwg', '/dosya/1'); for (let i = 0; i < 300 && !(M && $('busy').hidden); i++) await new Promise(f => setTimeout(f, 50)); const n = M && M.items.length; await onNativeUrl('yok.dwg', '/dosya/9'); return { n, t: $('toast').textContent, m: $('busy').hidden }; });
     assert.deepEqual(akis, { n: 6, t: 'Dosya okunamadı', m: true });
     // okuyucu, sayfanın kullandığı her türü ve kodu geçirmeli
-    const oku = fs.readFileSync(path.join(__dirname, '../tools/dwg/pafta.c'), 'utf8'), ben = await p.evaluate(() => ({ t: [...DXF_TUR].join(','), k: [...DXF_KOD].join(',') }));
+    const oku = fs.readFileSync(path.join(__dirname, '../tools/dwg/pafta.c'), 'utf8'), ben = await p.evaluate(() => ({ t: [...DXF_TUR].join(','), k: [...DXF_KOD].join(','), ek: DXF_EK }));
     if (!IPHONE) assert.equal(/TUR\[\] = \{ ([^}]+), NULL/.exec(oku)[1].replace(/[" ]/g, ''), ben.t); if (!IPHONE) assert.equal(/KODLAR\[\] = \{ ([^}]+), -1/.exec(oku)[1].replace(/\s/g, ''), ben.k);
+    if (!IPHONE) { const T = /EKTUR\[\] = \{ ([^}]+), NULL/.exec(oku)[1].replace(/[" ]/g, '').split(','), K = /EKKOD\[\]\[48\] = \{([^;]+)\};/.exec(oku)[1].match(/\{[^}]+\}/g).map(k => k.replace(/[{}\s]/g, '').replace(/,-1$/, '')); assert.deepEqual(Object.fromEntries(T.map((t, i) => [t, K[i]])), Object.fromEntries(Object.entries(ben.ek).map(([t, k]) => [t, k.join(',')]))); }
     // Türkçe katman ve yazı: ikili çıktıda UTF-8 olarak okunmalı
     assert.deepEqual(await p.evaluate(() => { const y = s => [...new TextEncoder().encode(s)], sayi = (k, v) => [1, k & 255, k >> 8, ...new Uint8Array(new Float64Array([v]).buffer)];
       const r = parseDXF(new Uint8Array([...sayi(999, 0), ...y('  0\r\nSECTION\r\n  2\r\nENTITIES\r\n  0\r\nTEXT\r\n  8\r\nÇİZGİ ŞEV\r\n'), ...sayi(10, 500000.125), ...sayi(20, 4500000.25), ...sayi(40, 2), ...y('  1\r\nGüneş ığ\r\n  0\r\nENDSEC\r\n  0\r\nEOF\r\n')])).entities[0]; return [r.layer_name, r.label_text, r.coordinates[0].x, r.coordinates[0].y, r.text_height]; }), ['ÇİZGİ ŞEV', 'Güneş ığ', 500000.125, 4500000.25, 2]);
