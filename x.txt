@@ -1,0 +1,546 @@
+ /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -parse-as-library -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget_const_extract_protocols.json -Xcc -I/Users/runner/work/_temp/dd/SourcePackages/checkouts/swift-package-manager-google-user-messaging-platform/UserMessagingPlatformTarget/include -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget-Swift.h -working-directory /Users/runner/work/pafta/pafta/ios/Pafta.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/GoogleMobileAdsTarget.o normal (in target 'GoogleMobileAdsTarget' from project 'GoogleMobileAds')
+    cd /Users/runner/work/_temp/dd/SourcePackages/checkouts/swift-package-manager-google-mobile-ads
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios12.0-simulator -r -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -w -L/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget.swiftmodule @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget-linker-args.resp -o /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/GoogleMobileAdsTarget.o
+
+ExtractAppIntentsMetadata (in target 'GoogleMobileAdsTarget' from project 'GoogleMobileAds')
+    cd /Users/runner/work/_temp/dd/SourcePackages/checkouts/swift-package-manager-google-mobile-ads
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --module-name GoogleMobileAdsTarget --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 12.0 --bundle-identifier swift-package-manager-google-mobile-ads.GoogleMobileAdsTarget --output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/GoogleMobileAdsTarget.appintents --target-triple x86_64-apple-ios12.0-simulator --binary-file /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/GoogleMobileAdsTarget.o --dependency-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget.SwiftFileList --metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/GoogleMobileAdsTarget.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/GoogleMobileAdsTarget.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-30 20:05:53.243 appintentsmetadataprocessor[22330:60724] Starting appintentsmetadataprocessor export
+2026-12-30 20:06:32.621 appintentsmetadataprocessor[22330:60724] Extracted no relevant App Intents symbols, skipping writing output
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/GoogleMobileAdsTarget.o (in target 'GoogleMobileAdsTarget' from project 'GoogleMobileAds')
+    cd /Users/runner/work/_temp/dd/SourcePackages/checkouts/swift-package-manager-google-mobile-ads
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/GoogleMobileAdsTarget.o
+
+Ld /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/__preview.dylib normal (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios15.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -install_name @rpath/Pafta.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta_dependency_info.dat -o /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/__preview.dylib
+
+CpResource /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/site /Users/runner/work/pafta/pafta/ios/gen/Pafta/site (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/pafta/pafta/ios/gen/Pafta/site /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks/UserMessagingPlatform.framework /Users/runner/work/_temp/dd/SourcePackages/artifacts/swift-package-manager-google-user-messaging-platform/UserMessagingPlatform/UserMessagingPlatform.xcframework/ios-arm64_x86_64-simulator/UserMessagingPlatform.framework (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/_temp/dd/SourcePackages/artifacts/swift-package-manager-google-user-messaging-platform/UserMessagingPlatform/UserMessagingPlatform.xcframework/ios-arm64_x86_64-simulator/UserMessagingPlatform.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks
+note: Injecting stub binary into codeless framework (in target 'Pafta' from project 'Pafta')
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -x c -c /dev/null -target x86_64-apple-ios100.0-simulator -o /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.JNk2yDCP/Data.noindex/x86_64-apple.o
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -dynamiclib -Xlinker -adhoc_codesign -target x86_64-apple-ios100.0-simulator -o /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.JNk2yDCP/Data.noindex/x86_64-apple /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.JNk2yDCP/Data.noindex/x86_64-apple.o
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create -output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks/UserMessagingPlatform.framework/UserMessagingPlatform /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.JNk2yDCP/Data.noindex/x86_64-apple
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks/GoogleMobileAds.framework /Users/runner/work/_temp/dd/SourcePackages/artifacts/swift-package-manager-google-mobile-ads/GoogleMobileAds/GoogleMobileAds.xcframework/ios-arm64_x86_64-simulator/GoogleMobileAds.framework (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/_temp/dd/SourcePackages/artifacts/swift-package-manager-google-mobile-ads/GoogleMobileAds/GoogleMobileAds.xcframework/ios-arm64_x86_64-simulator/GoogleMobileAds.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks
+note: Injecting stub binary into codeless framework (in target 'Pafta' from project 'Pafta')
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -x c -c /dev/null -target x86_64-apple-ios100.0-simulator -o /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.ziWh8qEX/Data.noindex/x86_64-apple.o
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -dynamiclib -Xlinker -adhoc_codesign -target x86_64-apple-ios100.0-simulator -o /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.ziWh8qEX/Data.noindex/x86_64-apple /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.ziWh8qEX/Data.noindex/x86_64-apple.o
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create -output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks/GoogleMobileAds.framework/GoogleMobileAds /private/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/swbuild.tmp.ziWh8qEX/Data.noindex/x86_64-apple
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdarg-BEWYZ2Q3XH8EMKCWJRQT5QNYV.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftShims-AW7UNOZE2XQBL9GHI2SL2ZS2D.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_SwiftConcurrencyShims-PDVBMPVIM1W1B4RH1U2VA10B.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrcheck-4Z77D2AW4F79G10QILZNAIOBY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/DeveloperToolsSupport-EUNELC17CRIU1FVHAV2ZO1SK9.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdbool-ELUUAVAZEL5XDY0CTYGT935MW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stddef-63G4ZZXZPXF71V9RECL2IO6LR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ptrauth-AVCUIRL856G5QVUCV4W62PIXA.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_AvailabilityInternal-DBC865I99S53OMXH8AMPC7VS4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_float-3MKFDDCAE5RKHLHUKGQDB2BWI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation1-5146RT7DK0NYG4HTQC53615H5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation2-5OZWDBDGUH4XAACKGA1PVVPD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ExtensionFoundation-477N2S2VGYH5RTEK0848HTS1E.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_limits-790UJO2CEY8WQ7R6JKYN6KA5T.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdint-7CV03KRNUU3FCHFU840V4PBCC.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_tgmath-D2SATVWBE29NFQXRKTUK1UG1B.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/sys_types-AW5RLKD2HTL3CXB0DZ5KZDI5C.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_stdatomic-4TDP3YLGPOXO3RE98Y7W7GJU5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_DarwinFoundation3-7OAKUPIGJILKBWVMIOHSDC5E3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_intrinsics-AV5EAIP48KFSG85K2EHIR2ZX7.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_Builtin_inttypes-1Y672361A8Y03ADLQBN4EW4X6.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Darwin-CKVAIMYQVUJP43SJKL09KT5JU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ObjectiveC-UWHWXVOMA1J30VSMHXHQI9EA.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/MachO-23FDSRU2RH28C4SFHST9TY18P.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os_object-4TH00P96GG6W836GJ1PE2V7SZ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os_workgroup-4UO2MU195PQ4VSDHCOG7HJSTU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Dispatch-BDTQTDJ5Y491GLNYMHKCZLR0M.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/simd-7YYH19I4K59N9L8XDDSZLDHHB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreFoundation-4IBLDYKHRJJ1X7G8TEGLP1R0.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/dnssd-ASFLLNJG2Q7YRBXA0YTH3RF5C.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/XPC-14MFISP5W0S1KEJASI2XBOE6J.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/os-21SVU62TJAZCLYBT2FH1R1L54.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Security-59H6RACM3SJ5Y91OD60DG16ZA.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CFNetwork-CB2D8Y8U9FB9ZLKV1M2ICB6N3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreGraphics-B96M88RDWTG81MIKOQVTVQGHJ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Foundation-4WSCDKH8IBMBLM0L9HP9K664S.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreText-AALTCKOSYI3XDG0MLEMKVVWM9.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/ImageIO-DKMC5JP7Q76DVLT8S9V32SB9I.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Spatial-6LMOT0OSVA6VFILXZXX5PYMCL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/IOSurface-C6BC2RCM1MRRIDQTK31OD2OO8.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/_LocationEssentials-EJ5LGFT9S279VXHIWYOFX2Y22.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UIUtilities-6PMUY2I337OPAQKV0C7ZJS75F.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/OpenGLES-2XBKR1FBTTV9QUE4ZLHJJ3SXB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreLocation-A8TPYY5WHABBD8RZPPF2A7TMK.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/DataDetection-1MGZS898MSN8LMU7DPLDXQQ9A.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Network-CZRRTRD7TM17P5YURX1GTQARF.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Metal-5K2KMRD2OZ4NZFV77C00IK0O9.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreData-99Q1ACTQB41SAR35DM4A4F48O.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UserNotifications-8N466ZHFISO8SBPZKMM9B4NRW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/FileProvider-E2B3SSXAY3IEBOTBNNMX6YVW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreTransferable-8USXJY6FHPMRTESDY4YR21Q3P.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UniformTypeIdentifiers-6TTZN1RABTY6YYO951N7KZI74.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/OSLog-1D7B251QDYJQDMBIJRQUGWK26.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Accessibility-A7LSBU5C1OA2X9CUT4WC7KNH5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreVideo-3WZZJAIGZCSXT4K6DERFUCGLD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/BackgroundTasks-6AN4HLIQDOF5MN4LI85912M1A.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/LocalAuthentication-P2Y8DH8WPSAY47GHWFM92EHJ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/BackgroundAssets-6Q7EHH14VEDRUC24AB0YDSCQ3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/Symbols-DBPCVY75E4NFSS0RCL3UFU81K.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/QuartzCore-C013DXHIRZH7G5Z1VGRFPMHEU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/CoreImage-4C4UNTD2RYSWTJG6NEVWSAJ4J.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUICore-7G4BJ849EEMZ3GHDUNGXLWOVD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/UIKit-1Q2VNVTAHSWVUAJQFSF083JAQ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/SwiftUI-EPANLCVG27C0AGTAVMGF4GDRZ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/WebKit-5P0TNFDD58N8BGVL7NK5T4Z2.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/ModuleCache.noindex/StoreKit-9YESCT0QUFJY5ANEAANBG1VBG.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/UserMessagingPlatform-6D7MM5JTZVRREV000YNKRZVTR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/GoogleMobileAds-3NFZAJPBJ4BJC639RJO711FS.pcm
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ Pafta (in target 'Pafta' from project 'Pafta')
+
+EmitSwiftModule normal x86_64 (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ Duyuru.swift,\ DuyuruMetni.swift,\ Konum.swift /Users/runner/work/pafta/pafta/ios/Shell/Duyuru.swift /Users/runner/work/pafta/pafta/ios/Shell/DuyuruMetni.swift /Users/runner/work/pafta/pafta/ios/Shell/Konum.swift (in target 'Pafta' from project 'Pafta')
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/Duyuru.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/DuyuruMetni.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/Konum.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ Plus.swift,\ Reklam.swift,\ ShellViewController.swift /Users/runner/work/pafta/pafta/ios/Shell/Plus.swift /Users/runner/work/pafta/pafta/ios/Shell/Reklam.swift /Users/runner/work/pafta/pafta/ios/Shell/ShellViewController.swift (in target 'Pafta' from project 'Pafta')
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/Plus.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/Reklam.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+/Users/runner/work/pafta/pafta/ios/Shell/Reklam.swift:52:33: warning: consider using asynchronous alternative function
+                    ConsentForm.loadAndPresentIfRequired(from: ana) { [weak self] _ in
+                                ^
+UserMessagingPlatform.ConsentForm.loadAndPresentIfRequired:2:17: note: 'loadAndPresentIfRequired(from:)' declared here
+open class func loadAndPresentIfRequired(from viewController: UIViewController?) async throws}
+                ^
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/ShellViewController.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ SiteScheme.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/pafta/pafta/ios/Shell/SiteScheme.swift /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Pafta' from project 'Pafta')
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/SiteScheme.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for Pafta (in target 'Pafta' from project 'Pafta')
+
+SwiftDriver\ Compilation\ Requirements Pafta normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Pafta -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/UserMessagingPlatformTarget.modulemap -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta-7f43830c1eb84dd18ed12abc1cf72be2-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/SourcePackages/checkouts/swift-package-manager-google-user-messaging-platform/UserMessagingPlatformTarget/include -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta-Swift.h -working-directory /Users/runner/work/pafta/pafta/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Duyuru.swift, DuyuruMetni.swift, Konum.swift (in target 'Pafta' from project 'Pafta')
+
+SwiftCompile normal x86_64 Compiling\ App.swift,\ Bildirim.swift,\ Degerlendirme.swift /Users/runner/work/pafta/pafta/ios/Shell/App.swift /Users/runner/work/pafta/pafta/ios/Shell/Bildirim.swift /Users/runner/work/pafta/pafta/ios/Shell/Degerlendirme.swift (in target 'Pafta' from project 'Pafta')
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/App.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/Bildirim.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/ios/Shell/Degerlendirme.swift (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftMergeGeneratedHeaders /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources/Pafta-Swift.h /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta-Swift.h (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-swiftHeaderTool -arch x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta-Swift.h -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources/Pafta-Swift.h
+
+SwiftDriverJobDiscovery normal x86_64 Compiling App.swift, Bildirim.swift, Degerlendirme.swift (in target 'Pafta' from project 'Pafta')
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftmodule (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftmodule /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftdoc (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftdoc /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.abi.json (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.abi.json /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftsourceinfo (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriver PaftaUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-SwiftDriver -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PaftaUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -parse-as-library -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta-7f43830c1eb84dd18ed12abc1cf72be2-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-Swift.h -working-directory /Users/runner/work/pafta/pafta/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Plus.swift, Reklam.swift, ShellViewController.swift (in target 'Pafta' from project 'Pafta')
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-EEEZSV3VMZ1F010IJSIJJJ3JY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-2Q0ZEZBREYRTUG037KOQZ83X9.pcm
+
+SwiftExplicitDependencyCompileModuleFromInterface x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-1HIZLTDQHOPMO.swiftmodule
+
+SwiftExplicitDependencyCompileModuleFromInterface x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-HGU8NRP910TJ.swiftmodule
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ PaftaUITests (in target 'PaftaUITests' from project 'Pafta')
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/deneme/ui/KlavyeTest.swift (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ KlavyeTest.swift /Users/runner/work/pafta/pafta/deneme/ui/KlavyeTest.swift (in target 'PaftaUITests' from project 'Pafta')
+
+SwiftCompile normal x86_64 /Users/runner/work/pafta/pafta/deneme/ui/KlavyeTest.swift (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for PaftaUITests (in target 'PaftaUITests' from project 'Pafta')
+
+SwiftDriver\ Compilation\ Requirements PaftaUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PaftaUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -parse-as-library -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta-7f43830c1eb84dd18ed12abc1cf72be2-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-Swift.h -working-directory /Users/runner/work/pafta/pafta/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources/PaftaUITests-Swift.h /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-Swift.h (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-swiftHeaderTool -arch x86_64 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-Swift.h -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources/PaftaUITests-Swift.h
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftmodule (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftmodule /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftdoc (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftdoc /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.abi.json (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.abi.json /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftsourceinfo (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftsourceinfo /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling KlavyeTest.swift (in target 'PaftaUITests' from project 'Pafta')
+
+SwiftDriver\ Compilation PaftaUITests normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PaftaUITests -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -parse-as-library -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta-7f43830c1eb84dd18ed12abc1cf72be2-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-Swift.h -working-directory /Users/runner/work/pafta/pafta/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling SiteScheme.swift, GeneratedAssetSymbols.swift (in target 'Pafta' from project 'Pafta')
+
+SwiftDriver\ Compilation Pafta normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Pafta -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.SwiftFileList -DDEBUG -Xcc -fmodule-map-file\=/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/UserMessagingPlatformTarget.modulemap -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d72e244bd9a5feaf902f95f61bf06266e52.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-generated-files.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-own-target-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta-7f43830c1eb84dd18ed12abc1cf72be2-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-project-headers.hmap -Xcc -I/Users/runner/work/_temp/dd/SourcePackages/checkouts/swift-package-manager-google-user-messaging-platform/UserMessagingPlatformTarget/include -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta-Swift.h -working-directory /Users/runner/work/pafta/pafta/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta.debug.dylib normal (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios15.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.LinkFileList -install_name @rpath/Pafta.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.swiftmodule @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta-linker-args.resp -Wl,-no_warn_duplicate_libraries -Wl,-no_warn_duplicate_libraries -framework WebKit -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework GoogleMobileAds -framework UserMessagingPlatform -o /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta.debug.dylib -Xlinker -add_ast_path -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget.swiftmodule @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/GoogleMobileAds.build/Debug-iphonesimulator/GoogleMobileAdsTarget.build/Objects-normal/x86_64/GoogleMobileAdsTarget-linker-args.resp
+
+ConstructStubExecutorLinkFileList /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-ExecutorLinkFileList-normal-x86_64.txt (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    construct-stub-executor-link-file-list /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta.debug.dylib /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-ExecutorLinkFileList-normal-x86_64.txt
+note: Using stub executor library with Swift entry point. (in target 'Pafta' from project 'Pafta')
+
+Ld /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta normal (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios15.0-simulator -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta-ExecutorLinkFileList-normal-x86_64.txt /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta.debug.dylib -o /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta
+
+LinkAssetCatalog /Users/runner/work/pafta/pafta/ios/Pafta/Assets.xcassets (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-linkAssetCatalog --thinned /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app --plist-output /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Assets.car (in target 'Pafta' from project 'Pafta')
+note: Emplaced /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/AppIcon76x76@2x~ipad.png (in target 'Pafta' from project 'Pafta')
+note: Emplaced /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/AppIcon60x60@2x.png (in target 'Pafta' from project 'Pafta')
+
+ProcessInfoPlistFile /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Info.plist /Users/runner/work/pafta/pafta/ios/Pafta/Info.plist (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-infoPlistUtility /Users/runner/work/pafta/pafta/ios/Pafta/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks/GoogleMobileAds.framework -scanforprivacyfile /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks/UserMessagingPlatform.framework -o /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Info.plist
+
+ExtractAppIntentsMetadata (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --module-name Pafta --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 15.0 --bundle-identifier com.egemen.pafta --output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app --target-triple x86_64-apple-ios15.0-simulator --binary-file /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta --dependency-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.SwiftFileList --metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Objects-normal/x86_64/Pafta.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-30 20:09:10.281 appintentsmetadataprocessor[28642:76126] Starting appintentsmetadataprocessor export
+2026-12-30 20:09:10.291 appintentsmetadataprocessor[28642:76126] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Pafta.debug.dylib --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/PlugIns --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/SystemExtensions --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Extensions --platform iphonesimulator --toolchain /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Info.plist --temp-dir-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/ssu --bundle-id com.egemen.pafta --product-path /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app --extracted-metadata-path /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app/Metadata.appintents --metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/Pafta.build/Pafta.DependencyMetadataFileList --archive-ssu-assets
+2026-12-30 20:09:10.412 appintentsnltrainingprocessor[28644:76130] Parsing options for appintentsnltrainingprocessor
+2026-12-30 20:09:10.417 appintentsnltrainingprocessor[28644:76130] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app
+
+Validate /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-validationUtility /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app (in target 'Pafta' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /usr/bin/touch -c /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Pafta.app
+
+ProcessInfoPlistFile /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Info.plist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/empty-PaftaUITests.plist (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-infoPlistUtility /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/empty-PaftaUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Info.plist
+
+Ld /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/PaftaUITests normal (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios15.0-simulator -bundle -isysroot /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -O0 -L/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.swiftmodule @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -o /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/PaftaUITests
+
+CopySwiftLibs /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/PaftaUITests --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Frameworks --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/PlugIns --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Extensions --platform iphonesimulator --toolchain /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --toolchain /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Users/runner/Library/Developer/DVTDownloads/MetalToolchain/mounts/058e1b31129b642e40598a87b55aa54b2a29e538/Metal.xctoolchain --module-name PaftaUITests --sdk-root /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk --xcode-version 17C529 --platform-family iOS --deployment-target 15.0 --bundle-identifier com.egemen.pafta.uitests --output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest --target-triple x86_64-apple-ios15.0-simulator --binary-file /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/PaftaUITests --dependency-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests_dependency_info.dat --stringsdata-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.SwiftFileList --metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/Objects-normal/x86_64/PaftaUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-30 20:09:12.086 appintentsmetadataprocessor[28660:76200] Starting appintentsmetadataprocessor export
+2026-12-30 20:09:12.092 appintentsmetadataprocessor[28660:76200] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Info.plist --temp-dir-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/ssu --bundle-id com.egemen.pafta.uitests --product-path /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest --extracted-metadata-path /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/_temp/dd/Build/Intermediates.noindex/Pafta.build/Debug-iphonesimulator/PaftaUITests.build/PaftaUITests.DependencyMetadataFileList --archive-ssu-assets
+2026-12-30 20:09:12.138 appintentsnltrainingprocessor[28663:76206] Parsing options for appintentsnltrainingprocessor
+2026-12-30 20:09:12.140 appintentsnltrainingprocessor[28663:76206] No AppShortcuts found - Skipping.
+
+CopyPlistFile /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Info.plist /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME PaftaUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.egemen.pafta.uitests.xctrunner --macro-expansion TESTPRODUCTNAME PaftaUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.egemen.pafta.uitests --copy-value UIDeviceFamily /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest/Info.plist --outdir /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app -- /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+MkDir /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /bin/mkdir -p /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app
+
+CopyAndPreserveArchs /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PaftaUITests-Runner (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PaftaUITests-Runner -extract x86_64
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PkgInfo /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.3.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/Frameworks
+
+RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest
+
+Touch /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest (in target 'PaftaUITests' from project 'Pafta')
+    cd /Users/runner/work/pafta/pafta/ios
+    /usr/bin/touch -c /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PaftaUITests-Runner.app/PlugIns/PaftaUITests.xctest
+
+2026-12-30 20:10:28.560426+0000 PaftaUITests-Runner[31326:82802] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-30 20:11:41.975.
+Test Suite 'PaftaUITests.xctest' started at 2026-12-30 20:11:41.978.
+Test Suite 'KlavyeTest' started at 2026-12-30 20:11:41.980.
+Test Case '-[PaftaUITests.KlavyeTest testKlavye]' started.
+    t =     0.01s Start Test at 2026-12-30 20:11:41.987
+    t =     2.83s Set Up
+    t =     3.01s Open com.egemen.pafta
+    t =     3.01s     Launch com.egemen.pafta
+    t =    47.85s         Setting up automation session
+    t =    55.21s         Wait for com.egemen.pafta to idle
+    t =    86.74s Waiting 20.0s for TextField (Element at index 1) to exist
+    t =    87.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (Element at index 1)`
+    t =    87.79s         Checking existence of `TextField (Element at index 1)`
+    t =    88.72s Tap TextField (Element at index 1)
+    t =    88.72s     Wait for com.egemen.pafta to idle
+    t =    88.73s     Find the TextField (Element at index 1)
+    t =    89.48s     Check for interrupting elements affecting "Mesafe (m)" TextField
+    t =    89.75s     Synthesize event
+    t =    90.25s     Wait for com.egemen.pafta to idle
+    t =   124.85s Get number of matches for: Descendants matching type Keyboard
+2026-12-30 20:13:48.308262+0000 PaftaUITests-Runner[31326:82802] [kabuk] UI klavye var 1
+    t =   126.33s Type '12,5' into "Mesafe (m)" TextField
+    t =   126.33s     Wait for com.egemen.pafta to idle
+    t =   126.35s     Find the "Mesafe (m)" TextField
+    t =   131.11s     Check for interrupting elements affecting "Mesafe (m)" TextField
+    t =   131.74s     Synthesize event
+    t =   132.07s     Wait for com.egemen.pafta to idle
+    t =   136.27s Tap "Ekle" Button
+    t =   136.27s     Wait for com.egemen.pafta to idle
+    t =   136.29s     Find the "Ekle" Button
+    t =   136.53s     Check for interrupting elements affecting "Ekle" Button
+    t =   137.06s     Synthesize event
+    t =   137.42s     Wait for com.egemen.pafta to idle
+    t =   143.07s Checking existence of `"Done" Button`
+    t =   143.46s Checking existence of `"Bitti" Button`
+    t =   143.76s Tap "Bitti" Button
+    t =   143.76s     Wait for com.egemen.pafta to idle
+    t =   143.77s     Find the "Bitti" Button
+    t =   144.12s     Check for interrupting elements affecting "Bitti" Button
+    t =   144.47s     Synthesize event
+    t =   144.97s     Wait for com.egemen.pafta to idle
+    t =   205.04s         App event loop idle notification not received, will attempt to continue.
+    t =   205.04s App animations complete notification not received, will attempt to continue.
+    t =   208.99s Setting device orientation to Landscape Left
+    t =   209.03s     Device orientation changed to Landscape Left
+    t =   210.95s     Interface orientation changed to Landscape Right
+    t =   211.51s     Wait for com.egemen.pafta to idle
+    t =   218.93s Checking existence of `"Mesafe (m)" TextField`
+    t =   222.39s Tap "Mesafe (m)" TextField
+    t =   222.39s     Wait for com.egemen.pafta to idle
+    t =   222.44s     Find the "Mesafe (m)" TextField
+    t =   223.48s     Check for interrupting elements affecting "Mesafe (m)" TextField
+    t =   225.41s     Synthesize event
+    t =   225.77s     Wait for com.egemen.pafta to idle
+    t =   231.00s Setting device orientation to Portrait
+    t =   231.19s     Device orientation changed to Portrait
+    t =   231.80s     Interface orientation changed to Portrait
+    t =   232.06s     Wait for com.egemen.pafta to idle
+    t =   239.49s Tear Down
+Test Case '-[PaftaUITests.KlavyeTest testKlavye]' passed (241.020 seconds).
+Test Suite 'KlavyeTest' passed at 2026-12-30 20:15:43.006.
+	 Executed 1 test, with 0 failures (0 unexpected) in 241.020 (241.026) seconds
+Test Suite 'PaftaUITests.xctest' passed at 2026-12-30 20:15:43.008.
+	 Executed 1 test, with 0 failures (0 unexpected) in 241.020 (241.030) seconds
+Test Suite 'All tests' passed at 2026-12-30 20:15:43.010.
+	 Executed 1 test, with 0 failures (0 unexpected) in 241.020 (241.035) seconds
+2026-12-30 20:15:46.231 xcodebuild[16444:45491] [MT] IDETestOperationsObserverDebug: 393.758 elapsed -- Testing started completed.
+2026-12-30 20:15:46.231 xcodebuild[16444:45491] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 20:15:46.231 xcodebuild[16444:45491] [MT] IDETestOperationsObserverDebug: 393.758 sec, +393.758 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/_temp/dd/Logs/Test/Test-Pafta-2026.12.30_20-04-36-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
