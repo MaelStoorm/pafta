@@ -22,7 +22,7 @@ jobs:
     needs: derle
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    strategy: { fail-fast: false, matrix: { api: ['35', '36'], t: ['7', '21', '42'] } }
+    strategy: { fail-fast: false, matrix: { api: ['33', '35', '36'], t: ['7', '21'] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
