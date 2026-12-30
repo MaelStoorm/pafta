@@ -536,8 +536,9 @@ vaka('Yenilikler penceresi: güncellemeden sonra bir kez çıkar, bütün simgel
   await new Promise(ok => setTimeout(ok, 1900)); const r = { p: T.pencere(), ham: $('shBody').innerHTML, n: $('shBody').querySelectorAll('.plusg svg').length, bos: [...$('shBody').querySelectorAll('.plusg svg')].filter(s => !s.children.length).length };
   $('yeniGo').click(); r.kapali = $('sheet').hidden; r.surum = localStorage.getItem('pafta.yeni'); return r;
 }, r => {
-  assert.match(r.p, /^Pafta'daki yenilikler \|/); assert.ok(!/undefined/.test(r.ham)); assert.ok(r.n >= 3); assert.equal(r.bos, 0); assert.equal(r.kapali, true); assert.ok(r.p.startsWith('Pafta ' + r.surum));
-  assert.ok(fs.readFileSync(path.join(__dirname, '../app/build.gradle'), 'utf8').includes(`versionName "${r.surum}"`)); assert.ok(fs.readFileSync(path.join(__dirname, '../ios/project.yml'), 'utf8').includes(`MARKETING_VERSION: "${r.surum}"`));
+  assert.match(r.p, /^Pafta'daki yenilikler \|/); assert.ok(!/undefined/.test(r.ham)); assert.ok(r.n >= 3); assert.equal(r.bos, 0); assert.equal(r.kapali, true);
+  // iki telefonun sürümü aynı olmalı; pencere yalnız yenilik olan sürümde değişir
+  const oku = (f, q) => q.exec(fs.readFileSync(path.join(__dirname, f), 'utf8'))[1], a = oku('../app/build.gradle', /versionName "([^"]+)"/); assert.equal(oku('../ios/project.yml', /MARKETING_VERSION: "([^"]+)"/), a); assert.ok(a >= r.surum);
 }, { depo: { 'pafta.yeni': '1.0.0' } });
 
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
