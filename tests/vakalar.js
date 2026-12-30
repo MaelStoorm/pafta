@@ -620,6 +620,11 @@ vaka('Geri tuşu: önce pencere, sonra araç, sonra kart kapanır; emek verilmi�
   assert.deepEqual(r.emek, [1, 'draw', 3, 'Çizimi bırakmak için bir daha geri bas']); assert.deepEqual(r.ikinci, [1, '', 0]); assert.deepEqual(r.koordinat, [1, '', false]); assert.deepEqual(r.kart, [1, false, 0]);
   assert.deepEqual(r.hedef, [1, true, 'Hedefi bırakmak için bir daha geri bas']); assert.deepEqual(r.hedef2, [1, false, false, false]); }, { android: true });
 
+vaka('Alçak ekran (yatay telefon, klavye açık): kart kesilmez, içinde kaydırılır', async () => {
+  T.model([T.nokta('N', 'P1', 420000, 4540000, 10)]); KON.on = true; KON.y = 420000; KON.x = 4540000; KON.acc = 3; KON.lon = 30; KON.t = Date.now(); HEDEF = { n: 'H', y: 420050, x: 4540050 }; showKonum();
+  document.body.style.height = '300px'; await new Promise(f => setTimeout(f, 50)); const c = $('card'), k = c.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect(); return { ust: k.top >= m.top, alt: k.bottom <= m.bottom, kayar: c.scrollHeight > c.clientHeight && getComputedStyle(c).overflowY };
+}, r => { assert.deepEqual(r, { ust: true, alt: true, kayar: 'auto' }); });
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır
