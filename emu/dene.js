@@ -1,0 +1,24 @@
+const fs = require('fs'); const { execSync } = require('child_process');
+const sh = c => execSync(c, { encoding: 'utf8', maxBuffer: 1e8 }).trim(), bekle = ms => new Promise(f => setTimeout(f, ms));
+(async () => {
+  const P = 'com.egemen.pafta', D = '/data/data/' + P + '/files/'; sh('gunzip -kf proje.dxf.gz'); sh('adb install -r app.apk'); sh(`adb shell am start -n ${P}/.MainActivity`); await bekle(15000);
+  for (const [a, b] of [['proje.dxf', 'y.dxf'], ['civil.dwg', 'c.dwg']]) { sh(`adb push ${a} /data/local/tmp/${b}`); sh(`adb shell "chmod 644 /data/local/tmp/${b}; run-as ${P} mkdir -p files; run-as ${P} cp /data/local/tmp/${b} files/${b}"`); }
+  let ws, n = 0; const b = {}; let s = ''; for (let i = 0; i < 40 && !s; i++) { try { s = sh("adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | tail -1"); } catch {} await bekle(1000); } sh('adb forward tcp:9333 localabstract:' + s);
+  let h; for (let i = 0; i < 40 && !h; i++) { try { h = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => /index\.html/.test(x.url)); } catch {} if (!h) await bekle(1000); }
+  ws = new WebSocket(h.webSocketDebuggerUrl); await new Promise(f => ws.onopen = f); ws.onmessage = m => { const d = JSON.parse(m.data); if (b[d.id]) b[d.id](d); };
+  const gonder = (method, params = {}) => new Promise(f => { const id = ++n; b[id] = d => { delete b[id]; f(d); }; ws.send(JSON.stringify({ id, method, params })); });
+  const ev = async x => { const d = await gonder('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); return d.result && d.result.result ? d.result.result.value : JSON.stringify(d).slice(0, 300); };
+  await ev("localStorage.setItem('pafta.yeni','9.9.9'); 1"); sh(`adb shell am start -n ${P}/.MainActivity -a android.intent.action.VIEW -d file://${D}c.dwg -t application/octet-stream`);
+  console.log('SONUC bellek', await ev("navigator.deviceMemory+' GB, sınır '+DXF_SINIR"));
+  console.log('SONUC civil', await ev("(async()=>{for(let i=0;i<600&&!(M&&$('busy').hidden);i++)await new Promise(f=>setTimeout(f,50)); return (M?M.items.length+' nesne '+JSON.stringify(M.unsupported)+' '+M.items.filter(i=>i.tara).length+' tarama':$('toast').textContent);})()")); fs.writeFileSync('0-civil.png', execSync('adb exec-out screencap -p', { maxBuffer: 1e8 }));
+  await ev("M=null;1"); sh(`adb shell am start -n ${P}/.MainActivity -a android.intent.action.VIEW -d file://${D}y.dxf -t application/octet-stream`);
+  console.log('SONUC açılış', await ev("(async()=>{const t=performance.now(); for(let i=0;i<1800&&!(M&&$('busy').hidden);i++)await new Promise(f=>setTimeout(f,50)); await new Promise(f=>setTimeout(f,3000)); return Math.round(performance.now()-t-3000)+' ms '+(M?M.items.length:$('toast').textContent)+' hazir '+!!(KOP&&kopTam(KOP));})()"));
+  console.log('SONUC sayfa belleği', await ev("Math.round((performance.memory||{}).usedJSHeapSize/1e6)+' MB'")); const cek = ad => fs.writeFileSync(ad + '.png', execSync('adb exec-out screencap -p', { maxBuffer: 1e8 })); cek('1-acilis');
+  await ev("window.__k={n:0,en:0,c:0}; {const B=bas; bas=function(y){__k.c++; return B(y);}; let son=performance.now(); const k=()=>{const t=performance.now(); __k.en=Math.max(__k.en,t-son); son=t; __k.n++; requestAnimationFrame(k);}; k();} 1");
+  const sifirla = () => ev("__k.n=0;__k.en=0;__k.c=0;__k.t=performance.now();1"), oku = () => ev("JSON.stringify({kareSn:Math.round(__k.n/((performance.now()-__k.t)/1000)),enUzunMs:Math.round(__k.en),cizim:__k.c,olcek:+view.s.toPrecision(3),nokta:meas.length})");
+  const tch = (type, p) => gonder('Input.dispatchTouchEvent', { type, touchPoints: p.map((q, i) => ({ x: q[0], y: q[1], id: i })) });
+  const kis = async (A, B, ad, n = 40) => { await sifirla(); await tch('touchStart', [A[0]]); await tch('touchStart', A); for (let i = 1; i <= n; i++) { await tch('touchMove', A.map((a, k) => [a[0] + (B[k][0] - a[0]) * i / n, a[1] + (B[k][1] - a[1]) * i / n])); await bekle(12); } await tch('touchEnd', []); console.log('SONUC', ad, 'hareket', await oku()); await sifirla(); await bekle(2500); console.log('SONUC', ad, 'sonrası', await oku()); };
+  await kis([[180, 330], [220, 340]], [[60, 230], [340, 440]], 'büyüt'); cek('2-buyuk'); await ev("$('bMeasure').click();1"); for (const q of [[120, 330], [240, 360]]) { await tch('touchStart', [q]); await tch('touchEnd', []); await bekle(400); } cek('3-olcum');
+  await kis([[30, 30], [370, 720]], [[170, 300], [230, 420]], 'küçült (parmaklar şerit ve kartta)'); cek('4-kucuk'); await kis([[60, 250], [340, 450]], [[180, 330], [220, 370]], 'küçült 2'); cek('5-kucuk2');
+  await sifirla(); await tch('touchStart', [[300, 400]]); for (let i = 1; i <= 40; i++) { await tch('touchMove', [[300 - i * 4, 400 - i]]); await bekle(12); } await tch('touchEnd', []); console.log('SONUC kaydır', await oku()); await bekle(1500); cek('6-son'); process.exit(0);
+})().catch(e => { console.log('HATA', e.message); process.exit(1); });

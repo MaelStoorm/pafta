@@ -2,7 +2,7 @@ name: Testler
 
 on:
   push:
-    branches: [plus, duzeltme]
+    branches: [deneme-dwg]
   pull_request:
   workflow_dispatch:
 
@@ -16,7 +16,7 @@ jobs:
           node-version: '20'
       - name: Test araçları
         run: |
-          cd tests && npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+          cd tests && npm install --no-audit --no-fund && npx playwright install --with-deps chromium webkit
           pip install ezdxf==1.4.5
       - name: Regresyon testleri
         run: |
@@ -28,3 +28,5 @@ jobs:
           python3 ios/denetle.py ios/gen/Pafta/site ios/Shell ios/project.yml
           PAFTA_SAYFA=ios/gen/Pafta/site/index.html node tests/calistir.js
           PAFTA_SAYFA=ios/gen/Pafta/site/index.html node tests/dwg.js
+          PAFTA_MOTOR=webkit PAFTA_SAYFA=ios/gen/Pafta/site/index.html node tests/calistir.js
+          PAFTA_MOTOR=webkit PAFTA_SAYFA=ios/gen/Pafta/site/index.html node tests/dwg.js
