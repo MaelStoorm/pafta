@@ -29,6 +29,9 @@ jobs:
           X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           sudo xcode-select -s "$X/Contents/Developer"
 
+      - name: Duyuru kuralları
+        run: swiftc ios/Shell/DuyuruMetni.swift tests/duyuru/main.swift -o "$RUNNER_TEMP/duyuru" && "$RUNNER_TEMP/duyuru" tests/duyuru/vakalar.json
+
       - name: Siteyi hazırla ve projeyi üret
         run: |
           ios/hazirla.sh

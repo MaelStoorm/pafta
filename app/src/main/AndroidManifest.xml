@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Duyuru denetimi telefon yeniden başlayınca da sürsün -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Konumum (Pafta Plus): konum yalnızca uygulama açıkken ekranda gösterilir -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -92,6 +94,8 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/paylas" />
         </provider>
+        <!-- Herkese duyuru: sitedeki duyuru dosyasını günde iki kez okur -->
+        <service android:name=".Duyuru" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- Telefonun içinden kurulan hatırlatma ve güncelleme sonrası yenilik bildirimi -->
         <receiver android:name=".Bildirim" android:exported="false">
             <intent-filter>

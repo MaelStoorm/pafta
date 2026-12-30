@@ -141,6 +141,7 @@ public class MainActivity extends Activity {
         requestConsentThenAds();
         Bildirim.kanal(this);
         Bildirim.kontrolKur(this);
+        Duyuru.kur(this);
         guncellemeVarMi();
         izinIste();
     }
@@ -279,6 +280,13 @@ public class MainActivity extends Activity {
         public void guncellemeyiKur() {
             if (guncelleme != null) guncelleme.completeUpdate();
         }
+
+        /** Hakkında penceresindeki "Pafta duyuruları" düğmesi */
+        @JavascriptInterface
+        public boolean duyuruAcik() { return Duyuru.acik(MainActivity.this); }
+
+        @JavascriptInterface
+        public void duyuruAyarla(boolean ac) { Duyuru.ayarla(MainActivity.this, ac); }
 
         // Google Play'in kendi "değerlendir" penceresi; gösterilip gösterilmeyeceğine Play karar verir
         @JavascriptInterface

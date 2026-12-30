@@ -604,6 +604,12 @@ vaka('Değerlendirme penceresi: ikinci dosyadan sonra bir kez istenir, ölçüm 
   const l = $('abPuan'); r.link = l.href; r.yazi = l.innerText; closeSheet(); is(); r.acik = kac(); is = null; degerlendir(); r.tekrar = !!is; window.setTimeout = st; return r;
 }, r => { assert.deepEqual([r.ilk, r.ikinci, r.olcumde, r.pencerede, r.acik, r.tekrar], [false, true, 0, 0, 1, false]); assert.match(r.link, /com\.egemen\.pafta|id6821247449/); assert.match(r.yazi, /puan ver/); }, { kopru: ['requestReview'] });
 
+vaka('Hakkında: Pafta duyuruları düğmesi açar ve kapatır, köprü yoksa görünmez', async () => {
+  const r = {}; let acik = true; AB.duyuruAcik = () => acik; AB.duyuruAyarla = a => { acik = a; };
+  openAbout(); const d = $('abDuyuru'), oku = () => [acik, d.innerText.split('\n')[0], d.getAttribute('aria-pressed')]; r.bas = oku(); d.click(); r.kapali = oku(); d.click(); r.son = oku(); closeSheet();
+  delete AB.duyuruAcik; openAbout(); r.yok = !$('abDuyuru'); closeSheet(); return r;
+}, r => { assert.deepEqual(r, { bas: [true, 'Pafta duyuruları: açık', 'true'], kapali: [false, 'Pafta duyuruları: kapalı', 'false'], son: [true, 'Pafta duyuruları: açık', 'true'], yok: true }); }, { kopru: ['duyuruAcik', 'duyuruAyarla'] });
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

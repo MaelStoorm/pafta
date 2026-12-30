@@ -1,9 +1,10 @@
 /*
- * Yerel bildirimler (Android'deki Bildirim.java'nın karşılığı). Sunucu, push ve internet yok;
+ * Yerel bildirimler (Android'deki Bildirim.java'nın karşılığı). Push yok;
  * bildirimler telefonun kendisinde kurulur, hiçbir veri gönderilmez.
  *  - Hatırlatma: uygulama arka plana geçince 24 saat sonrasına bir bildirim kurulur (10:00-20:00 arası),
  *    uygulama yeniden açılınca iptal edilir.
  *  - Yenilik: uygulama güncellendikten sonra bir kez, 1 saat sonra kısa bir duyuru.
+ *  - Herkese duyuru: metni Duyuru.swift sitedeki duyuru dosyasından alır, bildirimi burası kurar.
  *  - İzin bir kez, ilk dosya açıldıktan sonra istenir.
  * Telif Hakkı (c) 2026 Egemen Çalıkoğlu. Tüm hakları saklıdır.
  */
@@ -13,6 +14,7 @@ import UserNotifications
 enum Bildirim {
     private static let hatirlatId = "pafta.hatirlat"
     private static let yenilikId = "pafta.yenilik"
+    private static let duyuruId = "pafta.duyuru"
     private static let kIzin = "pafta.bildirim.izinSoruldu"
     private static let kSurum = "pafta.bildirim.surum"
     private static let kYenilik = "pafta.bildirim.yenilikBekliyor"
@@ -73,6 +75,21 @@ enum Bildirim {
         c.sound = .default
         let tetik = UNCalendarNotificationTrigger(dateMatching: gunduz(Date().addingTimeInterval(3600)), repeats: false)
         merkez.add(UNNotificationRequest(identifier: yenilikId, content: c, trigger: tetik))
+    }
+
+    static func izinli() async -> Bool {
+        let s = await merkez.notificationSettings()
+        return s.authorizationStatus == .authorized || s.authorizationStatus == .provisional
+    }
+
+    /// Herkese duyuru: `sonra` saniye sonra (gündüze denk getirerek) bir kez gösterilir.
+    static func duyuru(baslik: String, metin: String, sonra: TimeInterval) {
+        let c = UNMutableNotificationContent()
+        c.title = baslik
+        c.body = metin
+        c.sound = .default
+        let tetik = UNCalendarNotificationTrigger(dateMatching: gunduz(Date().addingTimeInterval(sonra)), repeats: false)
+        merkez.add(UNNotificationRequest(identifier: duyuruId, content: c, trigger: tetik))
     }
 
     private static func izinliyse(_ yap: @escaping () -> Void) {

@@ -158,6 +158,8 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
               saveFile: function (n, d) { webkit.messageHandlers.shell.postMessage({ op: 'save', name: String(n), data: String(d) }); },
               saveFileBase64: function (n, d) { webkit.messageHandlers.shell.postMessage({ op: 'save', name: String(n), b64: String(d) }); },
               copy: function (t) { webkit.messageHandlers.shell.postMessage({ op: 'copy', text: String(t) }); },
+              duyuruAcik: function () { return !!window.__duyuru; },
+              duyuruAyarla: function (a) { window.__duyuru = !!a; webkit.messageHandlers.shell.postMessage({ op: 'duyuru', ac: !!a }); },
               requestReview: function () { webkit.messageHandlers.shell.postMessage({ op: 'review' }); },
               isPlus: function () { return !!window.__plusDurum; },
               kayitBildirir: function () { return true; },
@@ -169,6 +171,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
               ayarlarAc: function () { webkit.messageHandlers.shell.postMessage({ op: 'ayarlar' }); }
             };
             window.__plusDurum = \(Plus.shared.plus ? "true" : "false");
+            window.__duyuru = \(Duyuru.acik ? "true" : "false");
             window.__bellek = \(Self.bellek);
             """)
         return list
@@ -286,6 +289,8 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
             Konum.shared.durdur()
         case "ayarlar":
             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+        case "duyuru":
+            Duyuru.ayarla(body["ac"] as? Bool ?? true)
         case "review":
             Degerlendirme.iste(in: view)
         case "log":

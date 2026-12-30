@@ -27,6 +27,12 @@ for kok in sys.argv[1:]:
             # Uygulama içi abonelik (Pafta Plus) yalnızca Plus.swift içinde, StoreKit ile yapılır
             if f.name == "Plus.swift" and y == r"purchase":
                 continue
+            # Tek ağ isteği: sitedeki duyuru dosyası (Duyuru.swift, sabit adres)
+            if f.name == "Duyuru.swift" and y == r"URLSession":
+                adresler = re.findall(r"https?://[^\s\"]+", metin)
+                if adresler != ["https://maelstoorm.github.io/pafta-duyuru.json"]:
+                    hatalar.append(f"{f}: yalnızca duyuru dosyasının adresi olabilir: {adresler}")
+                continue
             for m in re.finditer(y, metin):
                 satir = metin.count("\n", 0, m.start()) + 1
                 hatalar.append(f"{f}:{satir}: yasak ifade: {m.group(0)}")

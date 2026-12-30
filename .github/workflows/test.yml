@@ -22,6 +22,7 @@ jobs:
         run: |
           node tests/calistir.js
           node tests/dwg.js
+          bash tests/duyuru/dene.sh
       - name: iOS denetimi
         run: |
           bash ios/hazirla.sh

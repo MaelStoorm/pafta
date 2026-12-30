@@ -2097,11 +2097,13 @@ function openAbout(){
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
     <button class="plusban" id="abPlus"><b>${isPlus()?'Pafta Plus ✦ etkin':'Pafta Plus ✦'}</b><span>${isPlus()?'Teşekkürler!':'Azimutla çizim, yazı, kenar ölçüleri, sınırsız ve damgasız çıktı'}</span></button>
     <a class="plusban puan" id="abPuan" href="${IOS?'https://apps.apple.com/app/id6821247449?action=write-review':'https://play.google.com/store/apps/details?id=com.egemen.pafta'}"><b>Pafta'ya puan ver ★</b><span>${IOS?"App Store'da":"Google Play'de"} puanın ve yorumun bana çok yardımcı olur</span></a>
+    ${AB&&AB.duyuruAcik?`<button class="plusban puan" id="abDuyuru"></button>`:''}
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
     <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>${DWG_LISANS}App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmî olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
     <p class="note">Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.</p>
     ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne${M.yay?` · ${M.yay} yay`:''}${M.egriAtla?` · okunamayan ${M.egriAtla} daire/yay`:''}${M.bayrak?` · ${M.bayrak} çizgide kapalı bayrağı koordinatla uyuşmuyor (koordinata göre çizildi)`:''}</p>${eksikYaz(M)?`<p class="note"><b>Gösterilemeyen:</b> ${esc(eksikYaz(M))}</p>`:''}${(M.dis||[]).length?`<p class="note"><b>Ayrı dosyada duran çizimler (xref):</b> ${esc(M.dis.slice(0,12).join(', '))}${M.dis.length>12?' ve '+(M.dis.length-12)+' dosya daha':''}. Bunlar bu dosyanın içinde değil; bilgisayarda “bind” yapılırsa birlikte açılır.</p>`:''}`:''}
   </div>`);  $('abPlus').onclick=()=>openPlus();
+  const du=$('abDuyuru'); if(du){const yaz=()=>{const a=AB.duyuruAcik(); du.setAttribute('aria-pressed',a); du.innerHTML=`<b>Pafta duyuruları: ${a?'açık':'kapalı'}</b><span>${a?'Yeni özellik çıkınca bildirim gelir. Kapatmak için dokun':'Yeni özellik bildirimi gelmez. Açmak için dokun'}</span>`;}; yaz(); du.onclick=()=>{AB.duyuruAyarla(!AB.duyuruAcik()); yaz();};}
 }
 
 /* ---------- dışa aktarma biçimleri ---------- */

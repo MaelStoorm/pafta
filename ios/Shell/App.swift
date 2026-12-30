@@ -9,6 +9,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         Bildirim.basla()
+        Duyuru.kaydet()
         return true
     }
 
@@ -39,9 +40,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         for ctx in options.urlContexts { page.openIncoming(ctx.url) }
     }
 
-    func sceneWillEnterForeground(_ scene: UIScene) { Bildirim.acildi(); Konum.shared.onPlan() }
+    func sceneWillEnterForeground(_ scene: UIScene) { Bildirim.acildi(); Duyuru.acildi(); Konum.shared.onPlan() }
 
-    func sceneDidEnterBackground(_ scene: UIScene) { Bildirim.arkaPlan(); Konum.shared.arkaPlan() }
+    func sceneDidEnterBackground(_ scene: UIScene) { Bildirim.arkaPlan(); Duyuru.planla(); Konum.shared.arkaPlan() }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for ctx in URLContexts { page.openIncoming(ctx.url) }

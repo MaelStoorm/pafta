@@ -22,10 +22,11 @@ import com.google.android.play.core.install.model.UpdateAvailability;
 import java.util.Calendar;
 
 /**
- * Telefonun içinden kurulan bildirimler (sunucu yok):
+ * Telefonun içinden kurulan bildirimler (push yok):
  *  - Hatırlatma: uygulama 24 saat açılmazsa bir kez (gece rahatsız etmez, 10:00-20:00 arası).
  *  - Yenilik duyurusu: uygulama güncellenince bir kez ("DWG artık açılıyor").
  *  - Yeni sürüm: Play'de güncelleme varsa her sürüm için bir kez ("Pafta'nın yeni sürümü hazır").
+ *  - Herkese duyuru: sitedeki duyuru dosyasından (Duyuru.java).
  */
 public class Bildirim extends BroadcastReceiver {
 
@@ -45,7 +46,11 @@ public class Bildirim extends BroadcastReceiver {
                     "NCZ ya da DWG çizimini aç, koordinat oku, ölç, PDF olarak kaydet.");
         } else if (KONTROL.equals(a)) {
             yeniSurumVarMi(c);
+        } else if (Duyuru.GUNDUZ.equals(a)) {
+            final PendingResult bitir = goAsync();
+            new Thread(() -> { try { Duyuru.bak(c.getApplicationContext()); } finally { bitir.finish(); } }).start();
         } else if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
+            Duyuru.kur(c); // güncelleyip uygulamayı açmayana da duyuru ulaşsın
             SharedPreferences p = c.getSharedPreferences("bildirim", Context.MODE_PRIVATE);
             if (!DUYURU_SURUM.equals(p.getString("duyuru", ""))) {
                 p.edit().putString("duyuru", DUYURU_SURUM).apply();
