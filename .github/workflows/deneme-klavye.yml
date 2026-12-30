@@ -1,0 +1,32 @@
+name: iPhone klavye denemesi
+on:
+  push:
+    branches: [deneme-iphone]
+permissions: { contents: write }
+jobs:
+  iphone:
+    strategy: { fail-fast: false, matrix: { m: [macos-15, macos-26, macos-15-intel] } }
+    runs-on: ${{ matrix.m }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set -uo pipefail
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"
+          mkdir -p /tmp/ekran; bash ios/hazirla.sh; python3 deneme/kabuk.py; brew install xcodegen >/dev/null; (cd ios && xcodegen generate >/dev/null)
+          DEV=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']]
+          print(sorted(c,key=lambda x:x['name'])[-1]['udid'])")
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot "$DEV" || true; xcrun simctl bootstatus "$DEV" -b
+          cd ios; xcodebuild test -project Pafta.xcodeproj -scheme Pafta -configuration Debug -destination "id=$DEV" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO > /tmp/ekran/xcode.txt 2>&1; S=$?
+          grep -E "error:|Test Case|\*\*" /tmp/ekran/xcode.txt | tail -20
+          xcrun simctl spawn "$DEV" log show --last 25m --style compact --predicate 'eventMessage CONTAINS "[kabuk]"' > /tmp/ekran/gunluk.txt 2>&1 || true
+          grep -a "OLCU\|hata" /tmp/ekran/gunluk.txt | cut -c1-240 | uniq | tail -60; exit $S
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/ekran; cd /tmp/ekran; tail -c 100000 xcode.txt > x.txt; mv xcode.txt /tmp/x; git init -q -b s; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          date > z.txt; git add -A; git commit -qm ekran; git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "s:deneme-iphone-ekran-${{ matrix.m }}"
