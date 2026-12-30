@@ -35,7 +35,8 @@ import java.util.Locale;
 public class Duyuru extends JobService {
     static final String ADRES = "https://maelstoorm.github.io/pafta-duyuru.json";
     static final String GUNDUZ = "com.egemen.pafta.DUYURU";
-    private static final int IS = 1905, EN_COK_BAYT = 8192;
+    private static final int IS = 2_000_001_905; // reklam kitaplığının kullandığı WorkManager 0'dan başlayarak numara verir; çakışmasın
+    private static final int EN_COK_BAYT = 8192;
     private static final long ARA_MS = 12L * 60 * 60 * 1000;
 
     @Override
