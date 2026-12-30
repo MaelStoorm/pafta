@@ -2684,6 +2684,10 @@ window.__geri=function(){
   if(!$('card').hidden){pick=null;$('card').hidden=true;draw();return 1;}
   return 0;
 };/*android:end*/
+/*android:start*/// Dosya açılırken işaret bırakılır: telefon belleği yetmediği için uygulamayı kapatırsa, yeniden açılınca nedeni söylenir
+(function(){const AD='pafta.aciliyor', b=$('busy'); let z=0; try{
+  if(localStorage.getItem(AD)){localStorage.removeItem(AD); setTimeout(()=>toast('Son dosya açılırken Pafta kapandı. Telefonun belleği yetmemiş olabilir: açık uygulamaları kapatıp yeniden dene.'),2500);}
+  new MutationObserver(()=>{clearTimeout(z); if(!b.hidden){localStorage.setItem(AD,'1');return;} z=setTimeout(()=>{localStorage.removeItem(AD); if(AB&&AB.dosyaBitti)AB.dosyaBitti();},1500);}).observe(b,{attributes:true,attributeFilter:['hidden']});}catch(e){}})();/*android:end*/
 window.__toast=toast;
 // Sayı klavyesinde eksi tuşu olmayan telefonlar için: ± düğmesi kutudaki değerin işaretini değiştirir
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(!b)return; e.preventDefault(); const i=$(b.dataset.pm); if(!i)return;

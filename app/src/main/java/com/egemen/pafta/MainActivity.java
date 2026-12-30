@@ -297,6 +297,10 @@ public class MainActivity extends Activity {
             if (guncelleme != null) guncelleme.completeUpdate();
         }
 
+        /** Sayfa dosyayı açmayı bitirdi (ya da vazgeçti): çekilen reklam geri gelebilir. */
+        @JavascriptInterface
+        public void dosyaBitti() { runOnUiThread(reklamGeri); }
+
         /** Hakkında penceresindeki "Pafta duyuruları" düğmesi */
         @JavascriptInterface
         public boolean duyuruAcik() { return Duyuru.acik(MainActivity.this); }
@@ -571,6 +575,7 @@ public class MainActivity extends Activity {
         // Görüntüleyici tek dosya gösterir: en son gelen dosyayı aç
         Uri u = pendingUris.get(pendingUris.size() - 1);
         pendingUris.clear();
+        if (boyut(u) > BUYUK_DOSYA) reklamiCek();
         long no = ++dosyaNo;
         acilan = u;
         new Thread(() -> js("window.onNativeUrl(" + JSONObject.quote(displayName(u, "dosya.ncz"))
@@ -598,6 +603,14 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) { }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Yok", baslik, new ByteArrayInputStream(new byte[0]));
+    }
+
+    /** Dosyanın büyüklüğü (bayt); bilinmiyorsa büyük sayılır. */
+    private long boyut(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.SIZE}, null, null, null)) {
+            if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getLong(0);
+        } catch (Exception ignored) { }
+        return Long.MAX_VALUE;
     }
 
     private String displayName(Uri uri, String fallback) {
@@ -649,6 +662,23 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* Büyük dosya açılırken reklam kaldırılır: reklam sayfası çizimle aynı süreçte çalışır, belleğini paylaşır ve o süreç
+       bellek yüzünden kapanırsa uygulamanın da kapanmasına yol açar. Dosya açılınca (ya da en geç 3 dakikada) geri gelir. */
+    private static final long BUYUK_DOSYA = 3_000_000;
+    private boolean reklamCekildi = false;
+    private final Runnable reklamGeri = () -> {
+        if (!reklamCekildi || isDestroyed()) return;
+        reklamCekildi = false;
+        if (adsStarted.get() && adView == null) loadBanner();
+    };
+
+    private void reklamiCek() {
+        reklamCekildi = true;
+        if (adView != null) { adContainer.removeAllViews(); adView.destroy(); adView = null; }
+        adContainer.removeCallbacks(reklamGeri);
+        adContainer.postDelayed(reklamGeri, 180_000);
+    }
+
     private void startAds() {
         if (plus != null && plus.plusMu()) return;
         if (adsStarted.getAndSet(true)) return;
@@ -659,6 +689,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadBanner() {
+        if (reklamCekildi || isDestroyed()) return;
         if (plus != null && plus.plusMu()) return;
         adView = new AdView(this);
         adView.setAdUnitId(getString(R.string.admob_banner_id));
