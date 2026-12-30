@@ -610,6 +610,16 @@ vaka('Hakkında: Pafta duyuruları düğmesi açar ve kapatır, köprü yoksa g�
   delete AB.duyuruAcik; openAbout(); r.yok = !$('abDuyuru'); closeSheet(); return r;
 }, r => { assert.deepEqual(r, { bas: [true, 'Pafta duyuruları: açık', 'true'], kapali: [false, 'Pafta duyuruları: kapalı', 'false'], son: [true, 'Pafta duyuruları: açık', 'true'], yok: true }); }, { kopru: ['duyuruAcik', 'duyuruAyarla'] });
 
+vaka('Geri tuşu: önce pencere, sonra araç, sonra kart kapanır; emek verilmiş iş bir kez sorulur; boşta 0 döner', async () => {
+  const r = {}, g = () => window.__geri(), kart = () => !$('card').hidden, yaz = () => $('toast').textContent; T.model([T.nokta('N', 'P1', 420000, 4540000, 10)]); r.bos = g();
+  setMode('measure'); meas = [{ x: 1, y: 1 }, { x: 2, y: 2 }]; showMeasure(); openAbout(); r.pencere = [g(), $('sheet').hidden, mode]; r.arac = [g(), mode, kart()]; r.sonra = g();
+  setMode('draw'); drw = [1, 2, 3].map(i => ({ n: '', y: i, x: i * i, z: null })); showDraw(); r.emek = [g(), mode, drw.length, yaz()]; r.ikinci = [g(), mode, drw.length];
+  setMode('coord'); pick = { x: 420000, y: 4540000, snapped: false }; showCoord(); r.koordinat = [g(), mode, kart()]; pick = { x: 1, y: 1 }; showCoord(); r.kart = [g(), kart(), g()];
+  KON.on = true; KON.y = 1; KON.x = 1; KON.acc = 3; KON.t = Date.now(); HEDEF = { n: 'H', y: 5, x: 5 }; showKonum(); r.hedef = [g(), !!HEDEF, yaz()]; r.hedef2 = [g(), !!HEDEF, KON.on, kart()]; return r;
+}, r => { assert.equal(r.bos, 0); assert.deepEqual(r.pencere, [1, true, 'measure']); assert.deepEqual(r.arac, [1, '', false]); assert.equal(r.sonra, 0);
+  assert.deepEqual(r.emek, [1, 'draw', 3, 'Çizimi bırakmak için bir daha geri bas']); assert.deepEqual(r.ikinci, [1, '', 0]); assert.deepEqual(r.koordinat, [1, '', false]); assert.deepEqual(r.kart, [1, false, 0]);
+  assert.deepEqual(r.hedef, [1, true, 'Hedefi bırakmak için bir daha geri bas']); assert.deepEqual(r.hedef2, [1, false, false, false]); }, { android: true });
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

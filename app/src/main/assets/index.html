@@ -2665,6 +2665,19 @@ window.onNativeUrl=async function(name,url){ // seçilen dosya akış olarak oku
   sheet('Yeni sürüm indi',`<p class="note">Pafta'nın yeni sürümü hazır. Kurmak birkaç saniye sürer, uygulama kendiliğinden yeniden açılır. Dosyaların ve noktaların yerinde kalır.</p><div class="two"><button id="gunSon" type="button">Sonra</button><button id="gunKur" type="button" class="btnp">Şimdi kur</button></div>`);
   $('gunSon').onclick=closeSheet; $('gunKur').onclick=()=>{closeSheet(); if(AB&&AB.guncellemeyiKur)AB.guncellemeyiKur();};
 };/*android:end*/
+/*android:start*/// Geri tuşu: açık pencereyi, sonra aracı ya da kartı kapatır; kapatacak bir şey yoksa 0 döner ve uygulama arka plana geçer.
+// Emek verilmiş işte (3 ve daha çok nokta, seçilmiş hedef) yanlışlıkla silinmesin diye bir kez daha basılması istenir.
+let geriSon=0;
+window.__geri=function(){
+  if(!$('sheet').hidden){closeSheet();return 1;}
+  const konum=!mode&&$('card').dataset.k==='konum'&&!$('card').hidden, emek=mode?Math.max(meas.length,drw.length,azw.length)>2:konum&&!!HEDEF;
+  if(emek&&Date.now()-geriSon>2500){geriSon=Date.now(); toast(mode==='measure'?'Ölçümü bırakmak için bir daha geri bas':mode?'Çizimi bırakmak için bir daha geri bas':'Hedefi bırakmak için bir daha geri bas'); return 1;}
+  geriSon=0;
+  if(mode){clearMode();return 1;}
+  if(konum){konumKapat();return 1;}
+  if(!$('card').hidden){pick=null;$('card').hidden=true;draw();return 1;}
+  return 0;
+};/*android:end*/
 window.__toast=toast;
 // Sayı klavyesinde eksi tuşu olmayan telefonlar için: ± düğmesi kutudaki değerin işaretini değiştirir
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]'); if(!b)return; e.preventDefault(); const i=$(b.dataset.pm); if(!i)return;

@@ -125,6 +125,10 @@ public class MainActivity extends Activity {
             root.setSystemUiVisibility(flags);
         }
         applySystemBarInsets(root);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::geri);
+        }
         setupWebView();
         new Thread(() -> paylasimTemizle(new File(getCacheDir(), "paylas"), 0)).start();
         plus = new Plus(this, new Plus.Dinleyici() {
@@ -675,9 +679,15 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    @Override
-    public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+    /* ---------------- Geri ---------------- */
+    /** Önce sayfadaki açık pencere, araç ya da kart kapanır; kapanacak bir şey yoksa uygulama arka plana geçer (çizim açık kalır). */
+    private void geri() {
+        if (web == null || !pageReady) { moveTaskToBack(true); return; }
+        web.evaluateJavascript("(window.__geri&&window.__geri())?1:0", r -> { if (!"1".equals(r)) moveTaskToBack(true); });
     }
+
+    /** Android 12 ve öncesi; sonrakilerde geri hareketi onCreate'te bağlanan yoldan gelir. */
+    @Override
+    @SuppressWarnings({"deprecation", "GestureBackNavigation"})
+    public void onBackPressed() { geri(); }
 }
