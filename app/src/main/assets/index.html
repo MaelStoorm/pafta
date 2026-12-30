@@ -1224,7 +1224,7 @@ function parseDXF(bytes){
 /* ---------- KML / KMZ açma ---------- */
 // DWG: telefonda, ayrı bir iş parçacığında DXF'e çevrilir, sonra DXF gibi okunur. Dosya hiçbir yere gönderilmez.
 let DWG_LISANS='<b>nasjidwg</b> (DWG okuyucu) · Copyright © 2026 Ahmed Elhagar · MIT lisansı<br>Kaynak: github.com/NASJI-Packages/nasjidwg<br>';
-let dwgYeni=()=>new Worker(new URL('cizim-okur.js',location.href)), dwgEski=()=>'', DWG_SINIR=BELLEK>=4?50e6:BELLEK>=3?35e6:20e6;
+let dwgYeni=()=>new Worker(new URL('cizim-okur.js',location.href)), dwgEski=()=>'', DWG_SINIR=BELLEK>=3.9?35e6:BELLEK>=3?25e6:15e6; // 50 MB'lık çizim 2,2 GB bellek istiyor, iPhone sayfaya o kadarını vermiyor
 /*android:start*/if(!dwgIOS()){
   DWG_LISANS='<b>GNU LibreDWG</b> (DWG okuyucu; ayrı bir çevirici olarak çalışır, Pafta için uyarlandı) · Free Software Foundation · GNU GPL sürüm 3 veya sonrası<br>Kaynak: github.com/LibreDWG/libredwg ve github.com/MaelStoorm/pafta (tools/dwg)<br>';
   dwgYeni=()=>new Worker(new URL('dwg/okuyucu.js',location.href),{type:'module'});

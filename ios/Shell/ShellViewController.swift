@@ -177,7 +177,7 @@ final class ShellViewController: UIViewController, WKNavigationDelegate, WKUIDel
     /// Telefonun belleği: sayfa, açılacak dosyanın büyüklük sınırını buna göre seçer
     private static var bellek: String {
         let gb = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
-        return gb >= 5 ? "4" : gb >= 3.3 ? "3.5" : "2"
+        return gb >= 5 ? "3.9" : gb >= 3.3 ? "3.5" : "2"
     }
 
     // MARK: - Sayfa ve bağlantılar
