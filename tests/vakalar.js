@@ -625,6 +625,18 @@ vaka('Alçak ekran (yatay telefon, klavye açık): kart kesilmez, içinde kaydı
   document.body.style.height = '300px'; await new Promise(f => setTimeout(f, 50)); const c = $('card'), k = c.getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect(); return { ust: k.top >= m.top, alt: k.bottom <= m.bottom, kayar: c.scrollHeight > c.clientHeight && getComputedStyle(c).overflowY };
 }, r => { assert.deepEqual(r, { ust: true, alt: true, kayar: 'auto' }); });
 
+vaka('Bozuk dosya uygulamayı dondurmaz: dev açı, kendini çağıran blok, dev desen, bozuk TIFF başlığı', async () => {
+  const r = {}, sure = f => { const t = performance.now(); const s = f(); return [s, performance.now() - t < 4000]; };
+  r.egri = sure(() => egri({ kind: 'Arc' }, { radius: 5, start_angle: 1e300, end_angle: 3 }, { x: 0, y: 0 })); const it = { kind: 'Arc' }; egri(it, { radius: 5, start_angle: 350, end_angle: 10 }, { x: 0, y: 0 }); r.normal = [it.egri.a0, it.egri.a1];
+  r.son = [aciSon(10, 10, 360), aciSon(10, 5, 360), aciSon(10, 20, 360), aciSon(730, 5, 360)];
+  const D = g => new TextEncoder().encode(g.join('\n') + '\n0\nEOF\n'), ins = [...Array(12)].flatMap((_, i) => [0, 'INSERT', 8, '0', 2, 'K', 10, i, 20, 0]), cizgi = [0, 'LINE', 8, 'A', 10, 420000, 20, 4540000, 11, 420050, 21, 4540000];
+  const yay = [0, 'ARC', 8, 'A', 10, 420000, 20, 4540000, 40, 5, 50, 1e200, 51, 10, 0, 'ELLIPSE', 8, 'A', 10, 420000, 20, 4540000, 11, 5, 21, 0, 40, 0.5, 41, 0, 42, 1e200];
+  r.blok = sure(() => parseDXF(D([0, 'SECTION', 2, 'BLOCKS', 0, 'BLOCK', 2, 'K', 10, 0, 20, 0, ...ins, 0, 'ENDBLK', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES', 0, 'INSERT', 8, '0', 2, 'K', 10, 420000, 20, 4540000, ...cizgi, 0, 'ENDSEC'])).entities.length);
+  r.yay = sure(() => parseDXF(D([0, 'SECTION', 2, 'ENTITIES', ...cizgi, ...yay, 0, 'ENDSEC'])).entities.length >= 1);
+  const T = new DataView(new ArrayBuffer(300)); T.setUint16(0, 0x4949); T.setUint16(2, 42, true); T.setUint32(4, 8, true); const K = [[256, 4, 1, 4e9], [257, 4, 1, 4e9], [258, 3, 1, 8], [259, 3, 1, 1], [262, 3, 1, 1], [273, 4, 1, 8], [277, 3, 1, 1], [278, 4, 1, 1], [279, 4, 1, 10]]; T.setUint16(8, K.length, true); K.forEach((k, i) => { const q = 10 + i * 12; T.setUint16(q, k[0], true); T.setUint16(q + 2, k[1], true); T.setUint32(q + 4, k[2], true); T.setUint32(q + 8, k[3], true); });
+  const t = performance.now(); r.tiff = [await Promise.race([tiffOku(new Uint8Array(T.buffer)).then(() => 'bitti', () => 'hata'), new Promise(f => setTimeout(() => f('takıldı'), 4000))]), performance.now() - t < 4000]; return r;
+}, r => { assert.deepEqual(r.egri, [false, true]); assert.deepEqual(r.normal, [350, 370]); assert.deepEqual(r.son, [370, 365, 20, 1085]); assert.deepEqual(r.blok, [1, true]); assert.deepEqual(r.yay, [true, true]); assert.notEqual(r.tiff[0], 'takıldı'); assert.ok(r.tiff[1]); });
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

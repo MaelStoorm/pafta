@@ -520,6 +520,13 @@ public class MainActivity extends Activity {
             byte[] payload = pendingSaveData;
             String name = pendingSaveName;
             pendingSaveData = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && payload == null) {
+                // Kaydetme ekranı açıkken telefon Pafta'yı kapatmış: veri kalmadı, boş dosya bırakılmaz
+                try { android.provider.DocumentsContract.deleteDocument(getContentResolver(), data.getData()); } catch (Exception ignored) { }
+                android.widget.Toast.makeText(this, "Dosya kaydedilemedi. Çizimi açıp yeniden kaydet.", android.widget.Toast.LENGTH_LONG).show();
+                kayitSonucu(false);
+                return;
+            }
             if (resultCode != RESULT_OK || data == null || data.getData() == null || payload == null) {
                 toastJs("Kaydetme iptal edildi.");
                 kayitSonucu(false);
