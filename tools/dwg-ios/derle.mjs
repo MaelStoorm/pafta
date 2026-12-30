@@ -13,6 +13,7 @@ const yama = { name: 'pafta', setup(b) { b.onLoad({ filter: /dxf[\\/]writer\.js$
   s = degis(s, "    out[handseedAt] = handleCounter.toString(16).toUpperCase();\n    return out.join('\\n') + '\\n';", "    return out;");
   s = degis(s, "mtextBody(ent.text), 2000", "mtextBody(ent.raw ?? ent.text), 2000");
   s = degis(s, "let rest = escapeUnicode(body);", "let rest = body;");
+  s = degis(s, "        if (p.data || strings) {\n            const payload = new BitWriter();", "        if (false) {\n            const payload = new BitWriter();"); // eklenti nesnesinin kendi verisi çizim için gerekmez
   return { contents: s, loader: 'js' };
 }); } };
 const cikti = '../../ios/okur/cizim-okur.js';

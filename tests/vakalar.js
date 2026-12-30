@@ -532,6 +532,58 @@ vaka('Dosya arşivi: NCZ / NCN ile DWG / DXF ayrı kutuda, yıldızlı başta ve
   return { ilk, yildiz, hepsi, ara, kalan, korundu };
 }, r => { assert.deepEqual(r.ilk, [['DWG / DXF', 'x', 'y', ''], ['Excel / CSV / TXT', 'l', ''], ['KML / GeoJSON', 'k', ''], ['NCZ / NCN', 'a', 'b', 'c', '+']]); assert.equal(r.yildiz, 'e'); assert.equal(r.hepsi, 7); assert.deepEqual(r.ara, [['DWG / DXF', 'x', '']]); assert.equal(r.kalan, 8); assert.equal(r.korundu, true); });
 
+// Büyük projelerde eksik kalan nesneler (1.9.1'e kadar hiç çizilmiyordu)
+dxfVaka('Tarama: halkalar, delik, yay kenarı, desen; blokla döner; yakalanmaz, KML ve DXF çıktısını bozmaz', async () => {
+  const kare = (a, b, c) => [92, 2, 72, 0, 73, 1, 93, 4, 10, a, 20, b, 10, a + c, 20, b, 10, a + c, 20, b + c, 10, a, 20, b + c, 97, 0];
+  const m = await AC(DX({ BLOCKS: [0, 'BLOCK', 2, 'T', 10, 0, 20, 0, 0, 'HATCH', 8, '0', 62, 3, 10, 0, 20, 0, 30, 0, 2, 'ANSI31', 70, 0, 91, 1, ...kare(0, 0, 10), 75, 0, 76, 1, 52, 0, 41, 1, 77, 0, 78, 1, 53, 0, 43, 0, 44, 0, 45, 0, 46, 2, 79, 2, 49, 1, 49, -0.5, 98, 0, 0, 'ENDBLK'],
+    ENTITIES: [0, 'LINE', 8, 'A', 10, 500000, 20, 4500000, 11, 500100, 21, 4500000,
+      0, 'HATCH', 8, 'DOLU', 62, 1, 10, 0, 20, 0, 30, 0, 2, 'SOLID', 70, 1, 71, 0, 91, 3, ...kare(500000, 4500000, 30), ...kare(500010, 4500010, 10), ...kare(500013, 4500013, 4), 75, 0, 76, 1, 98, 1, 10, 500001, 20, 4500001,
+      0, 'HATCH', 8, 'YAY', 10, 0, 20, 0, 30, 0, 2, 'SOLID', 70, 1, 91, 1, 92, 1, 93, 2, 72, 1, 10, 500060, 20, 4500000, 11, 500050, 21, 4500000, 72, 2, 10, 500055, 20, 4500000, 40, 5, 50, 180, 51, 360, 73, 1, 97, 0, 75, 1, 76, 1, 98, 0,
+      0, 'INSERT', 8, 'BLK', 2, 'T', 10, 500040, 20, 4500040, 50, 90] }));
+  const t = m.items.filter(i => i.tara), alan = it => { let a = 0, p = null, ilk = null; it.halka((x, y, b, s) => { x -= 500000; y -= 4500000; if (b) ilk = [x, y]; else a += p[0] * y - x * p[1]; p = [x, y]; if (s) a += x * ilk[1] - ilk[0] * y; }); return a / 2; };
+  view.s = 8; view.tx = 100 - (500040 - M.ox) * 8; view.ty = 300 + (4500040 - M.oy) * 8; draw(); const px = ctx.getImageData(Math.round((100 - 40) * dpr), Math.round((300 - 40) * dpr), Math.round(30 * dpr), Math.round(30 * dpr)).data; let yesil = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 1] > px[i] + 10) yesil++;
+  const ek = snap(...toS(500010, 4500010)); return { n: m.items.length, tur: t.map(i => [i.L.name, i.tara, i.color, i.h.length, +alan(i).toFixed(2)]), b: t.find(i => i.L.name === 'BLK').xy.map(c => [Math.round(c[0] - 500000), Math.round(c[1] - 4500000)]), un: m.unsupported, yesil, ek: ek.snapped, dxf: (T.dxf(false).match(/HATCH|POLYLINE/g) || []).length, ilkYol: M.paths[0].tara > 0 };
+}, r => {
+  assert.equal(r.n, 4); assert.deepEqual(r.un, {}); assert.deepEqual(r.tur.map(t => t.slice(0, 4)), [['DOLU', 1, 'rgb(255,0,0)', 3], ['YAY', 1, '#e8e8e8', 1], ['BLK', 2, 'rgb(0,255,0)', 1]].map((x, i) => i === 1 ? ['YAY', 1, r.tur[1][2], 1] : x));
+  assert.equal(r.tur[0][4], 900 - 100 + 16); yakin(r.tur[1][4], Math.PI * 25 / 2, .3); assert.equal(r.tur[2][4], 100); // delik ters yönde, içindeki ada yine dolu
+  assert.deepEqual(r.b.sort(), [[30, 40], [30, 50], [40, 40], [40, 50]]); assert.ok(r.yesil > 50, 'desen çizilmedi'); assert.equal(r.ek, false); assert.equal(r.dxf, 1); assert.equal(r.ilkYol, true);
+});
+
+dxfVaka('Oklu not, çoklu çizgi ve tablo çizilir; ayrı dosyadaki çizim (xref) ve çizilemeyenler kullanıcıya söylenir', async () => {
+  const m = await AC(DX({ BLOCKS: [0, 'BLOCK', 2, '*T1', 10, 0, 20, 0, 0, 'TEXT', 8, '0', 10, 1, 20, -1, 40, 1, 1, 'Hücre', 0, 'ENDBLK', 0, 'BLOCK', 2, 'MIMARI', 70, 4, 10, 0, 20, 0, 1, 'C:\\proje\\mimari.dwg', 0, 'ENDBLK'],
+    ENTITIES: [0, 'MULTILEADER', 8, 'NOT', 300, 'CONTEXT_DATA{', 40, 1, 10, 500020, 20, 4500020, 41, 2, 140, 1, 290, 1, 304, 'Şev\\Püstü', 12, 500020, 22, 4500022, 32, 0, 13, 1, 23, 0, 171, 1, 302, 'LEADER{', 290, 1, 10, 500015, 20, 4500020, 30, 0, 11, 1, 21, 0, 40, 4, 304, 'LEADER_LINE{', 10, 500000, 20, 4500000, 30, 0, 91, 0, 305, '}', 303, '}', 301, '}', 91, -1023410175, 41, 4,
+      0, 'MLINE', 8, 'ML', 2, 'STANDARD', 40, 2, 70, 0, 71, 1, 72, 2, 73, 2, 10, 500000, 20, 4500050, 11, 500000, 21, 4500050, 31, 0, 12, 1, 22, 0, 13, 0, 23, 1, 74, 1, 41, 0, 75, 0, 74, 1, 41, -2, 75, 0, 11, 500010, 21, 4500050, 31, 0, 12, 1, 22, 0, 13, 0, 23, 1, 74, 1, 41, 0, 75, 0, 74, 1, 41, -2, 75, 0,
+      0, 'ACAD_TABLE', 8, 'TB', 2, '*T1', 10, 500100, 20, 4500100, 11, 1, 21, 0, 0, 'INSERT', 8, 'X', 2, 'MIMARI', 10, 0, 20, 0, ...Array(60).fill([0, '3DSOLID', 8, 'K']).flat(), 0, 'WIPEOUT', 8, 'K'] }));
+  const toast = $('toast').textContent, i = m.items.map(i => [i.kind, i.L.name, i.text, i.xy.map(c => [+(c[0] - 500000).toFixed(3), +(c[1] - 4500000).toFixed(3)])]); openAbout(); return { i, toast, bilgi: $('shBody').textContent, un: m.unsupported, dis: m.dis, renk: m.items[0].color };
+}, r => {
+  assert.deepEqual(r.i[0], ['Polyline', 'NOT', '', [[0, 0], [15, 20], [19, 20]]]); assert.equal(r.renk, 'rgb(255,0,0)'); assert.equal(r.i[1][0], 'Polygon'); assert.deepEqual(r.i.slice(2, 4).map(a => a[2]), ['Şev', 'üstü']); assert.deepEqual(r.i[2][3], [[20, 20]]);
+  assert.deepEqual(r.i.slice(4, 6).map(a => a[3]), [[[0, 50], [10, 50]], [[0, 48], [10, 48]]]); assert.deepEqual(r.i[6], ['Text', 'TB', 'Hücre', [[101, 99]]]); assert.equal(r.i.length, 7);
+  assert.deepEqual(r.dis, ['mimari.dwg']); assert.deepEqual(r.un, { '3DSOLID': 60 }); assert.match(r.toast, /1 ayrı dosya \(xref\) eksik/); assert.match(r.bilgi, /Gösterilemeyen:.*60 3B katı/); assert.match(r.bilgi, /xref\):.*mimari\.dwg/);
+});
+
+dxfVaka('Başka programın nesnesi (Civil 3D yüzeyi, güzergâhı): saklı resminden, kendi katmanı ve kotuyla çizilir', async () => {
+  const B = []; const i32 = v => B.push(...new Uint8Array(new Int32Array([v]).buffer)), f = (...a) => a.forEach(v => B.push(...new Uint8Array(new Float64Array([v]).buffer))), kay = (t, is) => { const b = B.length; i32(0); i32(t); is(); B.splice(b, 4, ...new Uint8Array(new Int32Array([B.length - b]).buffer)); };
+  i32(0); i32(9); kay(16, () => i32(1)); kay(14, () => i32(256)); kay(6, () => { i32(3); f(500000, 4500000, 10, 500010, 4500000, 11, 500010, 4500010, 12); }); kay(14, () => i32(1)); kay(7, () => { i32(3); f(500020, 4500000, 0, 500030, 4500000, 0, 500025, 4500010, 0); });
+  kay(29, () => f(1, 0, 0, 100, 0, 1, 0, 200, 0, 0, 1, 0, 0, 0, 0, 1)); kay(38, () => { f(500000, 4500000, 0, 0, 0, 1, 1, 0, 0); for (const c of '0+000.00\0\0') B.push(c.charCodeAt(0), 0); i32(8); i32(1); f(3, 1, 0, 1); }); kay(31, () => { }); kay(2, () => f(500050, 4500050, 0, 5, 0, 0, 1));
+  B.splice(0, 4, ...new Uint8Array(new Int32Array([B.length]).buffer)); const h = B.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(''), p = []; for (let i = 0; i < h.length; i += 254) p.push(310, h.slice(i, i + 254));
+  const m = await AC(DX({ TABLES: [...KAT('0', 7), ...KAT('C-TOPO-MINR', 2)], ENTITIES: [0, 'ACAD_PROXY_ENTITY', 8, 'C-TOPO', 90, 498, 92, B.length, ...p, 93, 16, 310, 'FFFF', 0, 'ACAD_PROXY_ENTITY', 8, 'C-TOPO', 90, 498, 93, 16, 310, 'FFFF', 0, 'ACAD_PROXY_ENTITY', 8, 'BOZUK', 92, 40, 310, '2800000009000000FFFFFF7F06000000FFFFFF7F00000000'] }));
+  return { i: m.items.map(i => [i.kind, i.L.name, i.color, i.text, i.h, i.zs || null, [i.xy[0][0] - 500000, i.xy[0][1] - 4500000]]), un: m.unsupported };
+}, r => {
+  assert.deepEqual(r.i[0], ['Polyline', 'C-TOPO-MINR', 'rgb(255,255,0)', '', 0, [10, 11, 12], [0, 0]]); assert.deepEqual(r.i[1].slice(0, 3), ['Polygon', 'C-TOPO-MINR', 'rgb(255,0,0)']);
+  assert.deepEqual(r.i[2], ['Text', 'C-TOPO-MINR', 'rgb(255,0,0)', '0+000.00', 3, null, [100, 200]]); assert.deepEqual([r.i[3][0], r.i[3][6]], ['Polygon', [55, 50]]); assert.equal(r.i.length, 4); assert.equal(r.un.ACAD_PROXY_ENTITY, 2);
+});
+
+dxfVaka('Yalnızca kâğıt alanında (layout) çizimi olan dosya boş açılmaz; model varsa kâğıt alanı karışmaz', async () => {
+  const k = [0, 'LINE', 67, 1, 8, 'KAGIT', 10, 0, 20, 0, 11, 9, 21, 9, 0, 'POLYLINE', 67, 1, 8, 'KAGIT', 70, 0, 0, 'VERTEX', 67, 1, 8, 'KAGIT', 10, 1, 20, 1, 0, 'VERTEX', 67, 1, 8, 'KAGIT', 10, 2, 20, 2, 0, 'SEQEND', 67, 1], a = (await AC(DX({ BLOCKS: [], ENTITIES: k }))).items.length;
+  return [a, (await AC(DX({ BLOCKS: [], ENTITIES: [...k, 0, 'LINE', 8, 'MODEL', 10, 0, 20, 0, 11, 9, 21, 9] }))).items.map(i => i.L.name)];
+}, r => assert.deepEqual(r, [2, ['MODEL']]));
+
+vaka('Büyük proje eksiksiz açılır: bloklardan gelen 1,5 milyon nesne 3 GB bellekli telefonda da sınıra takılmaz', async () => {
+  const L = [0, 'SECTION', 2, 'BLOCKS', 0, 'BLOCK', 2, 'B', 10, 0, 20, 0]; for (let i = 0; i < 1000; i++) L.push(0, 'LINE', 8, '0', 10, i % 40, 20, i / 40 | 0, 11, i % 40 + .7, 21, (i / 40 | 0) + .4); L.push(0, 'ENDBLK', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES');
+  for (let i = 0; i < 1499; i++) L.push(0, 'INSERT', 8, 'K' + i % 7, 2, 'B', 10, 500000 + i % 40 * 45, 20, 4500000 + (i / 40 | 0) * 30); L.push(0, 'LINE', 8, 'SON', 10, 500000, 20, 4500000, 11, 500001, 21, 4500001, 0, 'ENDSEC', 0, 'EOF', '');
+  const t0 = performance.now(); loadBytes(new TextEncoder().encode(L.join('\n')), 'proje.dxf'); await new Promise(f => setTimeout(f, 60)); while (!$('busy').hidden) await new Promise(f => setTimeout(f, 50)); const son = M.items[M.items.length - 1]; return { sinir: DXF_SINIR, n: M.items.length, son: son.L.name, xy: son.xy, t: $('toast').textContent, sn: (performance.now() - t0) / 1000 };
+}, r => { assert.ok(r.sinir >= 1500000); assert.equal(r.n, 1499001); assert.equal(r.son, 'SON'); assert.deepEqual(r.xy, [[500000, 4500000], [500001, 4500001]]); assert.ok(!/çok büyük/.test(r.t), r.t); assert.ok(r.sn < 40, r.sn + ' sn'); });
+
 vaka('Yenilikler penceresi: güncellemeden sonra bir kez çıkar, bütün simgeleri vardır, ilk kurulumda çıkmaz', async () => {
   await new Promise(ok => setTimeout(ok, 1900)); const r = { p: T.pencere(), ham: $('shBody').innerHTML, n: $('shBody').querySelectorAll('.plusg svg').length, bos: [...$('shBody').querySelectorAll('.plusg svg')].filter(s => !s.children.length).length };
   $('yeniGo').click(); r.kapali = $('sheet').hidden; r.surum = localStorage.getItem('pafta.yeni'); return r;
@@ -540,6 +592,10 @@ vaka('Yenilikler penceresi: güncellemeden sonra bir kez çıkar, bütün simgel
   // iki telefonun sürümü aynı olmalı; pencere yalnız yenilik olan sürümde değişir
   const oku = (f, q) => q.exec(fs.readFileSync(path.join(__dirname, f), 'utf8'))[1], a = oku('../app/build.gradle', /versionName "([^"]+)"/); assert.equal(oku('../ios/project.yml', /MARKETING_VERSION: "([^"]+)"/), a); assert.ok(a >= r.surum);
 }, { depo: { 'pafta.yeni': '1.0.0' } });
+
+vaka("Yenilikler penceresi: 1.9.0'ın duyurusunu görmüş olana yalnızca yeni olan anlatılır", async () => {
+  await new Promise(ok => setTimeout(ok, 1900)); return { p: T.pencere(), ham: $('shBody').innerHTML, bos: [...$('shBody').querySelectorAll('.plusg svg')].filter(s => !s.children.length).length };
+}, r => { assert.match(r.p, /Projelerde eksik kalan parçalar artık görünüyor/); assert.ok(!/Excel|undefined/.test(r.ham)); assert.equal(r.bos, 0); }, { depo: { 'pafta.yeni': '1.9.0' } });
 
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];

@@ -1085,9 +1085,10 @@ function argbToCss(a){
 
 /* ---------- DXF okuyucu ----------
    Metin DXF'i parseNCZ ile aynı biçimde döndürür: çizgi, çoklu çizgi (yaylı köşe dahil), daire, yay, elips, spline, yazı,
-   nokta, katı dolgu, 3B yüz, blok (iç içe, öznitelikli) ve ölçüler. Kâğıt alanı (layout) ve tarama desenleri okunmaz. */
+   nokta, katı dolgu, 3B yüz, blok (iç içe, öznitelikli), ölçüler, tarama, oklu not, çoklu çizgi, tablo ve başka programların nesneleri
+   (Civil 3D yüzeyi, güzergâhı vb.: dosyada saklı resimlerinden). Kâğıt alanı (layout) yalnızca model alanı boşsa okunur. */
 const BELLEK=navigator.deviceMemory||window.__bellek||3.5, dwgIOS=()=>!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell); // telefonun belleği (GB)
-const DXF_SINIR=BELLEK>=8?1200000:BELLEK>=4?800000:500000; // telefonun belleğine göre
+const DXF_SINIR=BELLEK>=8?5000000:BELLEK>=4?3000000:1500000; // telefonun belleğine göre
 const dxfMi=(bytes,name)=>{if(/\.dxf$/i.test(name||''))return true; let t=''; for(let i=0;i<Math.min(bytes.length,400);i++)t+=String.fromCharCode(bytes[i]);
   return /^AutoCAD Binary DXF/.test(t)||/^(?:\u00ef\u00bb\u00bf)?(?:\s*999\r?\n[^\n]*\n)*\s*0\r?\n\s*SECTION\s*\r?\n/.test(t);};
 const aciRenk=(()=>{const T=[0,0xff0000,0xffff00,0x00ff00,0x00ffff,0x0000ff,0xff00ff,0xffffff,0x808080,0xc0c0c0], P=[1,.8,.6,.5,.3];
@@ -1121,8 +1122,42 @@ function dxfAdlar(E){
   });
   if(sil.size){let k=0; E.forEach(e=>{if(!sil.has(e))E[k++]=e;}); E.length=k;}
 }
+// Büyük çizimde milyonlarca nesne olur: köşeler tek tek değil, ortak sayı dizilerinde durur. xy, zs, egri istendikçe kurulur.
+// Aynı nesne okuyucudan modele geçer (kopyası çıkarılmaz); L önce katman adı, modelde katmanın kendisidir.
+let HAVUZ=null; const yerAc=k=>{if(!HAVUZ||HAVUZ.n+k>HAVUZ.D.length)HAVUZ={D:new Float64Array(Math.max(k,131072)),n:0}; HAVUZ.n+=k; return HAVUZ.n-k;};
+const cssRenk=new Map(), renkCss=a=>{if(a==null)return null; let c=cssRenk.get(a); if(!c)cssRenk.set(a,c=argbToCss(a)); return c;}, cssArgb=c=>{for(const [a,b] of cssRenk)if(b===c)return a; return null;};
+class Sikisik{
+  constructor(L,color,i,n,f){this.L=L; this.color=color; this.D=HAVUZ.D; this.i=i; this.n=n; this.f=f;}
+  get layer_name(){return this.L.name||this.L;} get color_argb(){return cssArgb(this.color);} get geometry_kind(){return this.kind;} get is_closed(){return this.closed;}
+  get coordinates(){const z=this.zs; return this.xy.map((c,k)=>({x:c[0],y:c[1],z:z?z[k]:this.z}));}
+}
+Object.assign(Sikisik.prototype,{fill:false,text:'',name:'',h:0,rot:0});
+class Hat extends Sikisik{ // çizgi, çoklu çizgi, çokgen; f: 1 kapalı, 2 kotlu (köşe başına 3 sayı)
+  get kind(){return this.f&1?'Polygon':this.n>2?'Polyline':'Line';} get closed(){return !!(this.f&1);} get z(){return this.f&2?this.D[this.i+2]:0;}
+  get xy(){const {D,n}=this, s=this.f&2?3:2, o=new Array(n); for(let k=0,j=this.i;k<n;k++,j+=s)o[k]=[D[j],D[j+1]]; return o;}
+  get zs(){if(!(this.f&2))return undefined; const o=[]; for(let k=0;k<this.n;k++)o.push(this.D[this.i+3*k+2]); return o;}
+}
+const hatYap=(L,color,cs,kapali)=>{const kot=cs.some(c=>c.z&&isFinite(c.z)), s=kot?3:2, i=yerAc(cs.length*s), D=HAVUZ.D; let j=i; for(const c of cs){D[j]=c.x; D[j+1]=c.y; if(kot)D[j+2]=isFinite(c.z)?c.z:0; j+=s;} return new Hat(L,color,i,cs.length,(kapali?1:0)|(kot?2:0));};
+class Yay extends Sikisik{ // daire (f 1) ve yay: x, y, kot, yarıçap, başlangıç ve bitiş açısı (derece)
+  get kind(){return this.f?'Circle':'Arc';} get closed(){return !!this.f;} get z(){return this.D[this.i+2];} get coordinates(){const {D,i}=this; return [{x:D[i],y:D[i+1],z:D[i+2]}];}
+  get egri(){const {D,i}=this; return {c:[D[i],D[i+1]],r:D[i+3],a0:D[i+4],a1:D[i+5]};}
+  get xy(){return egriKose(this.egri,!!this.f);}
+  get radius(){return this.D[this.i+3];} get start_angle(){return this.f?undefined:this.D[this.i+4]*Math.PI/180;} get end_angle(){return this.f?undefined:this.D[this.i+5]%360*Math.PI/180;}
+}
+const yayYap=(L,color,c,r,a0,a1,daire)=>{const i=yerAc(6), D=HAVUZ.D; D[i]=c.x; D[i+1]=c.y; D[i+2]=isFinite(c.z)?c.z:0; D[i+3]=r; D[i+4]=a0; D[i+5]=a1; return new Yay(L,color,i,1,daire?1:0);};
+class Tarama extends Sikisik{ // tara: 1 dolu, 2 desenli; h: her halkanın ilk köşesi (dış halkalar saat yönünün tersine, delikler saat yönünde); T: desen, m: bloktan çizime dönüşüm
+  constructor(L,color,i,n,h,T,m){super(L,color,i,n,0); this.h=h; this.T=T; this.m=m;}
+  get kind(){return 'Hatch';} get closed(){return true;} get z(){return 0;} get tara(){return this.T.dolu?1:2;}
+  get xy(){const {D,i,n}=this, o=new Array(n); for(let k=0;k<n;k++)o[k]=[D[i+2*k],D[i+2*k+1]]; return o;}
+  halka(is){const {D,i,n,h}=this; for(let a=0;a<h.length;a++)for(let k=h[a],s=a+1<h.length?h[a+1]:n,j=k;j<s;j++)is(D[i+2*j],D[i+2*j+1],j===k,j===s-1);}
+}
+Tarama.prototype.fill=true;
 const DXF_TUR=new Set('LAYER,BLOCK,LINE,POINT,LWPOLYLINE,POLYLINE,VERTEX,CIRCLE,ARC,ELLIPSE,SPLINE,SOLID,TRACE,3DFACE,TEXT,ATTRIB,MTEXT,LEADER,INSERT,DIMENSION'.split(','));
 const DXF_KOD=new Set([1,2,3,8,10,11,12,13,20,21,22,23,30,31,32,33,38,40,41,42,43,44,45,50,51,60,62,66,67,70,71,72,73,74,230,420]);
+// Kendine özgü kodları olan nesneler (Android'deki DWG okuyucu da aynı listeyi kullanır: pafta.c)
+const DXF_EK={HATCH:[2,8,10,11,20,21,30,40,42,43,44,45,46,49,50,51,53,60,62,67,70,72,73,74,75,78,79,91,92,93,94,95,96,97,98,230,420],MULTILEADER:[8,10,11,12,13,20,21,22,23,30,32,40,41,60,62,67,90,91,140,171,300,301,302,303,304,305,420],
+  ACAD_PROXY_ENTITY:[8,60,62,67,92,93,160,161,310,420],MLINE:[8,11,13,21,23,31,33,41,60,62,67,71,74,420],ACAD_TABLE:[2,8,10,11,20,21,30,60,62,67,420]};
+const DXF_EKS=new Map(Object.entries(DXF_EK).map(([t,k])=>[t,new Set(k)]));
 function dxfSatir(B){ // DXF'in kod / değer satırlarını bayt dizisinden sırayla verir
   const n=B.length, ON=Array.from({length:23},(_,i)=>10**i), H=new Map(); let V=new DataView(B.buffer,B.byteOffset,n); let p=B[0]===239&&B[1]===187&&B[2]===191?3:0, a=0, b=0, k=NaN, D=null, ikili=false, W=0, U=null; // ikili: DWG okuyucu ondalık sayıyı metne çevirmeden verir (0x01, kod, 8 bayt)
   const coz=()=>{let utf=true; try{const d=new TextDecoder('utf-8',{fatal:true}); for(let i=0;i<n;i+=1048576)d.decode(B.subarray(i,i+1048576),{stream:true}); d.decode();}catch(e){utf=false;} try{return new TextDecoder(utf?'utf-8':'windows-1254');}catch(e){return new TextDecoder();}};
@@ -1132,17 +1167,17 @@ function dxfSatir(B){ // DXF'in kod / değer satırlarını bayt dizisinden sır
   const sayi=()=>{ // en çok 15 basamaklı ondalık sayı doğrudan (tam/10^n doğru yuvarlanır), ötekiler parseFloat ile
     let i=a; while(i<b&&(B[i]===32||B[i]===9))i++; let e=1, m=0, s=0, o=-1; if(B[i]===45){e=-1;i++;} for(;i<b;i++){const c=B[i]; if(c>=48&&c<=57){if(m||c>48)s++; if(s>15)break; m=m*10+c-48; if(o>=0)o++;} else if(c===46&&o<0)o=0; else break;}
     while(i<b&&(B[i]===32||B[i]===9))i++; if(i===b&&b>a&&(o<0||(o>0&&o<23)))return e*(o>0?m/ON[o]:m); let t=''; for(let j=a;j<b&&j<a+64;j++)t+=String.fromCharCode(B[j]); return parseFloat(t);};
-  return {ileri:()=>{for(;;){if(B[p]===1&&p+11<=n){k=B[p+1]|B[p+2]<<8; W=1; p+=11; if(k===999)continue; ikili=true; return true;} ikili=false; if(!satir())return false; k=tam(); if(!satir())return false; if(k===k&&k!==999)return true;}},kod:()=>k,metin,deger:()=>ikili?V.getFloat64(p-8,true):k<10?metin():sayi()};}
+  return {ileri:()=>{for(;;){if(B[p]===1&&p+11<=n){k=B[p+1]|B[p+2]<<8; W=1; p+=11; if(k===999)continue; ikili=true; return true;} ikili=false; if(!satir())return false; k=tam(); if(!satir())return false; if(k===k&&k!==999)return true;}},kod:()=>k,metin,deger:()=>ikili?V.getFloat64(p-8,true):k<10||(k>=300&&k<370)?metin():sayi()};}
 function parseDXF(bytes){
   let bas=''; for(let i=0;i<Math.min(22,bytes.length);i++)bas+=String.fromCharCode(bytes[i]);
   if(bas.startsWith('AutoCAD Binary DXF'))throw new Error('bu DXF ikili (binary) kaydedilmiş. Çizim programında "ASCII DXF" olarak kaydedip yeniden dene.');
   // Dosya tek parça metne çevrilmez: satırlar bayt dizisinden sırayla okunur, yalnızca kullanılan kodlar saklanır (büyük çizimlerde bellek için).
   const {ileri,kod,metin,deger}=dxfSatir(bytes);
   // nesne: {t:tür, g:[kod,değer,kod,değer,...]}
-  const oku=ver=>{let e=null, tam=false; while(ileri()){const k=kod(); if(k===0){if(e)ver(e); const t=metin().trim(); if(t==='ENDSEC'||t==='EOF')return; e={t,g:[]}; tam=DXF_TUR.has(t);} else if(e&&(tam?DXF_KOD.has(k):k===8||k===60||k===67))e.g.push(k,deger());} if(e)ver(e);};
+  const oku=ver=>{let e=null, tam=false; while(ileri()){const k=kod(); if(k===0){if(e)ver(e); const t=metin().trim(); if(t==='ENDSEC'||t==='EOF')return; e={t,g:[]}; tam=DXF_TUR.has(t)?DXF_KOD:DXF_EKS.get(t);} else if(e&&(tam?tam.has(k):k===8||k===60||k===67))e.g.push(k,deger());} if(e)ver(e);};
   const al=(e,k)=>{const g=e.g; for(let j=0;j<g.length;j+=2)if(g[j]===k)return g[j+1]; return undefined;};
   const say=(e,k,v)=>{const x=al(e,k); return typeof x==='number'&&isFinite(x)?x:v;};
-  const kat=new Map(), blok=new Map(), ana=[]; let birim=0;
+  const kat=new Map(), blok=new Map(), ana=[], disDosya=new Set(); let birim=0, kagit=false, kagitVar=false; HAVUZ=null;
   const E=[], disi={}, atla=t=>{disi[t]=(disi[t]||0)+1;}; let dolu=false;
   // dönüşüm: [a,b,c,d,e,f] → x'=a·x+c·y+e, y'=b·x+d·y+f; dz: kot kayması, sz: kot ölçeği
   const BIR={m:[1,0,0,1,0,0],dz:0,sz:1}, ikili=(e,is)=>{const g=e.g; for(let j=0;j<g.length;j+=2)is(g[j],g[j+1]);};
@@ -1150,15 +1185,15 @@ function parseDXF(bytes){
   const carp=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
   const ciz=(liste,T,ust,derin)=>{for(let q=0;q<liste.length;q++){
     if(E.length>=DXF_SINIR){dolu=true;return;}
-    const e=liste[q], t=e.t; if(t==='VERTEX'||t==='SEQEND'||t==='ATTDEF')continue; if(say(e,67,0)===1||say(e,60,0)===1)continue;
+    const e=liste[q], t=e.t; if(t==='VERTEX'||t==='SEQEND'||t==='ATTDEF')continue; if(say(e,60,0)===1)continue; if((say(e,67,0)===1)!==kagit&&!derin){kagitVar=kagitVar||!kagit; continue;}
     let kn=dxfYazi((al(e,8)||'0').trim())||'0'; if(kn==='0'&&ust)kn=ust.kn;
-    const c62=say(e,62,256), c420=al(e,420); let renk=c420!=null&&isFinite(c420)?(0xff000000|c420)>>>0:c62===256?null:c62===0?(ust?ust.renk:null):aciRenk(Math.abs(c62));
+    if(e.kn&&e.kn!=='0')kn=e.kn; const c62=say(e,62,256), c420=al(e,420); let renk=c420!=null&&isFinite(c420)?(0xff000000|c420)>>>0:c62===256?null:c62===0?(ust?ust.renk:null):aciRenk(Math.abs(c62));
     // ters yönlü (0,0,-1) nesneler: kendi eksenlerinde x aynalanır
     const ayna=say(e,230,1)<0&&!['LINE','POINT','MTEXT','3DFACE','SPLINE','ELLIPSE','LEADER','DIMENSION'].includes(t); const D=ayna?{m:carp(T.m,[-1,0,0,1,0,0]),dz:T.dz,sz:-T.sz}:T, m=D.m;
     const ol=Math.hypot(m[0],m[1]), ol2=Math.hypot(m[2],m[3]), det=m[0]*m[3]-m[1]*m[2], benzer=Math.abs(ol-ol2)<=1e-6*Math.max(ol,ol2,1e-9)&&Math.abs(m[0]*m[2]+m[1]*m[3])<=1e-6*ol*ol2;
     const zf=z=>z*D.sz+D.dz, C=(x,y,z)=>{const r=uyg(D,x,y); return {x:r[0],y:r[1],z:zf(z||0)};};
-    const ekle=(tur,cs,ek)=>{if(cs.length&&cs.every(c=>isFinite(c.x)&&isFinite(c.y)))E.push(Object.assign({geometry_kind:tur,layer_name:kn,layer_code:0,color_argb:renk,coordinates:cs},ek));};
-    const cizgi=(cs,kapali,ek)=>{if(cs.length>1)ekle(kapali?'Polygon':cs.length>2?'Polyline':'Line',cs,Object.assign({is_closed:!!kapali},ek));};
+    const sonlu=cs=>cs.length&&cs.every(c=>isFinite(c.x)&&isFinite(c.y)), ekle=(tur,cs,ek)=>{if(sonlu(cs))E.push(Object.assign({geometry_kind:tur,layer_name:kn,layer_code:0,color_argb:renk,coordinates:cs},ek));};
+    const cizgi=(cs,kapali,ek)=>{if(cs.length>1){if(ek&&ek.is_filled)ekle(kapali?'Polygon':cs.length>2?'Polyline':'Line',cs,Object.assign({is_closed:!!kapali},ek)); else if(sonlu(cs))E.push(hatYap(kn,renkCss(renk),cs,kapali));}};
     const yazi=(x,y,z,s,h,aci)=>{if(!s.trim())return; const a=aci*Math.PI/180, dx=m[0]*Math.cos(a)+m[2]*Math.sin(a), dy=m[1]*Math.cos(a)+m[3]*Math.sin(a); ekle('Text',[C(x,y,z)],{label_text:s.trim(),text_height:h*(ol2||1),rotation_degrees:Math.atan2(dy,dx)*180/Math.PI});};
     // yaylı köşe: iki köşe arasındaki şişkinlik (bulge = tan(açı/4)) çizgi parçalarına bölünür
     const yayli=(P,kapali)=>{const o=[]; P.forEach((a,k)=>{o.push(C(a.x,a.y,a.z)); const b=P[k+1]||(kapali?P[0]:null); if(!b||!a.b||!isFinite(a.b))return; const w=4*Math.atan(a.b), dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy); if(!L)return;
@@ -1173,7 +1208,7 @@ function parseDXF(bytes){
       else if(f&16){const M1=say(e,71,0), N1=say(e,72,0); if(M1*N1===P.length&&M1>1&&N1>1){for(let a=0;a<M1;a++)cizgi(P.slice(a*N1,a*N1+N1).map(v=>C(v.x,v.y,v.z)),!!(f&32)); for(let b=0;b<N1;b++)cizgi(Array.from({length:M1},(_,a)=>P[a*N1+b]).map(v=>C(v.x,v.y,v.z)),!!(f&1));}}
       else cizgi(yayli(P,!!(f&1)),!!(f&1)); q=j-1;}
     else if(t==='CIRCLE'||t==='ARC'){const r=say(e,40,0); if(!(r>0))continue; const da=t==='CIRCLE', a0=da?0:say(e,50,0)*Math.PI/180; let a1=da?2*Math.PI:say(e,51,360)*Math.PI/180; while(a1<=a0+1e-12)a1+=2*Math.PI;
-      if(benzer){const o={radius:r*ol}; if(!da){const yon=a=>{const v=Math.atan2(m[1]*Math.cos(a)+m[3]*Math.sin(a),m[0]*Math.cos(a)+m[2]*Math.sin(a)); return v<0?v+2*Math.PI:v;}; o.start_angle=yon(det<0?a1:a0); o.end_angle=yon(det<0?a0:a1); if(Math.abs(o.start_angle-o.end_angle)<1e-9)o.end_angle=o.start_angle;} ekle(da?'Circle':'Arc',[C(X,Yy,Z)],o);}
+      if(benzer){const c=C(X,Yy,Z), y=r*ol; if(!sonlu([c])||!(y>0)||!isFinite(y))continue; if(da){E.push(yayYap(kn,renkCss(renk),c,y,0,360,true)); continue;} const yon=a=>{const v=Math.atan2(m[1]*Math.cos(a)+m[3]*Math.sin(a),m[0]*Math.cos(a)+m[2]*Math.sin(a)); return (v<0?v+2*Math.PI:v)*180/Math.PI;}; const b=yon(det<0?a1:a0); let s=yon(det<0?a0:a1); while(s<=b+5.7e-8)s+=360; E.push(yayYap(kn,renkCss(renk),c,y,b,s,false));}
       else{const n=Math.max(8,Math.ceil(72*(a1-a0)/(2*Math.PI))), o=[]; for(let j=0;j<=n-(da?1:0);j++){const g=a0+(a1-a0)*j/n; o.push(C(X+r*Math.cos(g),Yy+r*Math.sin(g),Z));} cizgi(o,da);}}
     else if(t==='ELLIPSE'){const ux=say(e,11,1), uy=say(e,21,0), k=say(e,40,1)*(say(e,230,1)<0?-1:1), a0=say(e,41,0); let a1=say(e,42,2*Math.PI); while(a1<=a0)a1+=2*Math.PI; const tam=a1-a0>2*Math.PI-1e-6, n=Math.max(8,Math.ceil(72*(a1-a0)/(2*Math.PI))), o=[];
       for(let j=0;j<=n-(tam?1:0);j++){const g=a0+(a1-a0)*j/n, c=Math.cos(g), s=Math.sin(g)*k; o.push(C(X+ux*c-uy*s,Yy+uy*c+ux*s,Z));} cizgi(o,tam);}
@@ -1192,10 +1227,75 @@ function parseDXF(bytes){
       if(ozAd){const w=C(X,Yy,Z), zz=ozKot?parseFloat((al(ozKot,1)||'').replace(',','.')):NaN; if(!w.z&&isFinite(zz))w.z=zz; ekle('Point',[w],{name:dxfYazi(al(ozAd,1)||'').trim()});}
       if(b&&derin<12){const sx=say(e,41,1)||1, sy=say(e,42,1)||1, sz=say(e,43,1)||1, r=say(e,50,0)*Math.PI/180, c=Math.cos(r), s=Math.sin(r), nk=Math.min(200,Math.max(1,say(e,70,1))), ns=Math.min(200,Math.max(1,say(e,71,1))), ak=say(e,44,0), as=say(e,45,0);
         for(let y=0;y<ns;y++)for(let x=0;x<nk;x++){const ox=X+x*ak*c-y*as*s, oy=Yy+x*ak*s+y*as*c, B=[c*sx,s*sx,-s*sy,c*sy,0,0]; B[4]=ox-(B[0]*b.x+B[2]*b.y); B[5]=oy-(B[1]*b.x+B[3]*b.y); ciz(b.o,{m:carp(m,B),dz:zf(Z-b.z*sz),sz:D.sz*sz},u,derin+1);}}
-      else if(!b)atla(t);
+      else if(!b)atla(t); if(b&&b.dis&&!b.o.length)disDosya.add(b.dis);
       if(oz.length)ciz(oz.filter(a=>a!==ozAd),T,u,derin+1); q=j-1;}
-    else if(t!=='VIEWPORT')atla(t);
+    else if(t==='HATCH'){const T=e.T||(e.T=taramaOku(e,al,say)); if(!T.K.length){atla(t);continue;} let n=0; for(const k of T.K)n+=k.P.length; const i=yerAc(2*n), P=HAVUZ.D, h=[]; let j=i, ok=true;
+      for(const k of T.K){h.push((j-i)/2); const ters=(k.alan*det<0)!==k.delik, N=k.P.length; for(let q=0;q<N;q++){const a=k.P[ters?N-1-q:q], x=m[0]*a[0]+m[2]*a[1]+m[4], y=m[1]*a[0]+m[3]*a[1]+m[5]; if(!isFinite(x)||!isFinite(y))ok=false; P[j++]=x; P[j++]=y;}}
+      if(ok)E.push(new Tarama(kn,renkCss(renk),i,n,h,T,m));}
+    else if(t==='MULTILEADER'){const N=e.T||(e.T=notListe(notOku(e))); if(N.length&&derin<12)ciz(N,T,{kn,renk},derin+1); else atla(t);}
+    else if(t==='ACAD_PROXY_ENTITY'){const G=e.T||(e.T=sakliResim(e,[...kat.keys()])); if(G.L.length&&derin<12)ciz(G.L,T,{kn,renk},derin+1); if(G.eksik)atla(t);}
+    else if(t==='RESIM'){if(e.yazi)yazi(e.P[0][0],e.P[0][1],e.P[0][2],e.yazi,e.h,e.a*180/Math.PI); else cizgi(e.P.map(a=>C(a[0],a[1],a[2])),e.kapali,e.dolu?{is_filled:true}:null);}
+    else if(t==='MLINE'){const V=[]; ikili(e,(k,f)=>{const v=V[V.length-1]; if(k===11)V.push({p:[f,0,0],m:[0,0,0],o:[]}); else if(!v)return; else if(k===21)v.p[1]=f; else if(k===31)v.p[2]=f; else if(k===13)v.m[0]=f; else if(k===23)v.m[1]=f; else if(k===33)v.m[2]=f; else if(k===74)v.o.push(null); else if(k===41&&v.o.length&&v.o[v.o.length-1]===null)v.o[v.o.length-1]=f;});
+      const kp=!!(say(e,71,0)&2), n=V.length?Math.min(...V.map(v=>v.o.length)):0; for(let j=0;j<n;j++)cizgi(V.map(v=>{const u=v.o[j]||0; return C(v.p[0]+v.m[0]*u,v.p[1]+v.m[1]*u,v.p[2]+v.m[2]*u);}),kp); if(!n)cizgi(V.map(v=>C(...v.p)),kp);}
+    else if(t==='ACAD_TABLE'){const b=blok.get((al(e,2)||'').trim().toUpperCase()); if(b&&derin<12){const a=Math.atan2(say(e,21,0),say(e,11,1)), c=Math.cos(a), s=Math.sin(a), B=[c,s,-s,c,0,0]; B[4]=X-(c*b.x-s*b.y); B[5]=Yy-(s*b.x+c*b.y); ciz(b.o,{m:carp(m,B),dz:zf(Z-b.z),sz:D.sz},{kn,renk},derin+1);} else atla(t);}
+    else if(t!=='VIEWPORT'&&t!=='WIPEOUT'&&t!=='XLINE'&&t!=='RAY')atla(t); // sonsuz yardımcı çizgiler ve örtü alanları çizim sayılmaz
   }};
+  // Tarama: halkaları (kenar kenar ya da çoklu çizgi olarak verilir) köşelere, içindekileri deliğe çevirir
+  function taramaOku(e){
+    const g=e.g, n=g.length, H=[], D=[], dolu=say(e,70,0)===1; let j=0; const kose=(P,x,y)=>{const s=P[P.length-1]; if(!s||s[0]!==x||s[1]!==y)P.push([x,y]);};
+    while(j<n&&g[j]!==91)j+=2; const adet=g[j+1]|0; j+=2;
+    for(let p=0;p<adet&&j<n;p++){
+      while(j<n&&g[j]!==92&&g[j]!==75)j+=2; if(g[j]!==92)break; const f=g[j+1]; j+=2; const P=[];
+      if(f&2){let k=0; while(j<n&&g[j]!==93&&g[j]!==97&&g[j]!==75)j+=2; if(g[j]===93){k=g[j+1]; j+=2;} const V=[]; for(;j<n;j+=2){const c=g[j], v=g[j+1]; if(c===10){if(V.length===k)break; V.push([v,0,0]);} else if(c===20&&V.length)V[V.length-1][1]=v; else if(c===42&&V.length)V[V.length-1][2]=v; else break;}
+        V.forEach((a,i)=>{kose(P,a[0],a[1]); if(!a[2]||!isFinite(a[2]))return; const b=V[(i+1)%V.length], w=4*Math.atan(a[2]), dx=b[0]-a[0], dy=b[1]-a[1]; if(!dx&&!dy)return; const u=(1-a[2]*a[2])/(4*a[2]), mx=(a[0]+b[0])/2-dy*u, my=(a[1]+b[1])/2+dx*u, r=Math.hypot(a[0]-mx,a[1]-my), a0=Math.atan2(a[1]-my,a[0]-mx), q=Math.min(72,Math.max(2,Math.ceil(Math.abs(w)/(Math.PI/18)))); for(let i=1;i<q;i++)kose(P,mx+r*Math.cos(a0+w*i/q),my+r*Math.sin(a0+w*i/q));});}
+      else{while(j<n&&g[j]!==93&&g[j]!==97&&g[j]!==75)j+=2; const ks=g[j]===93?g[j+1]:0; if(g[j]===93)j+=2;
+        for(let i=0;i<ks&&j<n;i++){ if(g[j]!==72)break; const tur=g[j+1]; j+=2; const o=[]; while(j<n&&g[j]!==72&&g[j]!==97&&g[j]!==92&&g[j]!==75){o.push(g[j],g[j+1]); j+=2;} const K={t:'',g:o}; let Q=[]; if(tur===4&&g[j]===97){j+=2; while(j<n&&(g[j]===11||g[j]===21))j+=2;} // eğrinin geçiş noktası sayısı
+          if(tur===1)Q=[[say(K,10,0),say(K,20,0)],[say(K,11,0),say(K,21,0)]];
+          else if(tur===2||tur===3){const cx=say(K,10,0), cy=say(K,20,0), yon=say(K,73,1)?1:-1, a0=say(K,50,0)*Math.PI/180; let a1=say(K,51,360)*Math.PI/180; while(a1<=a0+1e-9)a1+=2*Math.PI; const r=say(K,40,0), ux=tur===2?r:say(K,11,0), uy=tur===2?0:say(K,21,0), b=tur===2?1:r, q=Math.min(72,Math.max(2,Math.ceil((a1-a0)/(Math.PI/18)))); for(let i=0;i<=q;i++){const a=yon*(a0+(a1-a0)*i/q), c=Math.cos(a), s=Math.sin(a)*b; Q.push([cx+ux*c-uy*s,cy+uy*c+ux*s]);}}
+          else if(tur===4){const S={g:[71,say(K,94,3)]}; ikili(K,(k,v)=>{if(k===40||k===10||k===20||k===11||k===21)S.g.push(k,v); else if(k===42)S.g.push(41,v);}); Q=spline(S);}
+          if(!Q.length)continue; const s=P[P.length-1]; if(s&&Math.hypot(Q[0][0]-s[0],Q[0][1]-s[1])>Math.hypot(Q[Q.length-1][0]-s[0],Q[Q.length-1][1]-s[1]))Q.reverse(); for(const q of Q)kose(P,q[0],q[1]);}}
+      if(P.length>1&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<1e-7)P.pop(); if(P.length<3||!P.every(q=>isFinite(q[0])&&isFinite(q[1])))continue;
+      let alan=0, b=[Infinity,Infinity,-Infinity,-Infinity]; const [ox,oy]=P[0]; P.forEach((a,i)=>{const c=P[(i+1)%P.length]; alan+=(a[0]-ox)*(c[1]-oy)-(c[0]-ox)*(a[1]-oy); b=[Math.min(b[0],a[0]),Math.min(b[1],a[1]),Math.max(b[2],a[0]),Math.max(b[3],a[1])];}); if(alan)H.push({P,alan,b,kat:0});}
+    const stil=say(e,75,0), ic=(x,y,P)=>{let c=false; for(let i=0,k=P.length-1;i<P.length;k=i++){const a=P[i], b=P[k]; if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;} return c;};
+    if(H.length>1&&H.length<3000)H.forEach(a=>{for(const b of H)if(b!==a&&Math.abs(b.alan)>Math.abs(a.alan)&&b.b[0]<=a.b[0]&&b.b[1]<=a.b[1]&&b.b[2]>=a.b[2]&&b.b[3]>=a.b[3]){const o=a.P[0], w=a.P[1]; if(ic((o[0]+w[0])/2,(o[1]+w[1])/2,b.P))a.kat++;}});
+    // 75: 0 iç içe halkalar sırayla dolu/boş, 1 yalnız en dıştaki dolu, 2 içerdekiler yok sayılır
+    const K=H.filter(a=>stil===2?!a.kat:stil===1?a.kat<2:true).map(a=>({P:a.P,alan:a.alan,delik:a.kat%2===1}));
+    if(!dolu)for(;j<n;j+=2){const k=g[j], v=g[j+1], d=D[D.length-1]; if(k===53)D.push({a:v*Math.PI/180,b:[0,0],o:[0,0],c:[]}); else if(!d)continue; else if(k===43)d.b[0]=v; else if(k===44)d.b[1]=v; else if(k===45)d.o[0]=v; else if(k===46)d.o[1]=v; else if(k===49)d.c.push(v); else if(k===98)break;}
+    e.g=e.g.filter((v,i,a)=>[8,60,62,67,230,420].includes(a[i-i%2])); return {K,D,dolu};}
+  // Oklu not (MULTILEADER): çizgileri, okları ve yazısı
+  function notOku(e){
+    const hamRenk=v=>{const c=v>>>24; return c===195?[62,v&255]:c===194?[62,7,420,v&0xffffff]:c===192?[62,256]:null;}, N={Y:[],O:[],rc:null,ry:null,s:'',x:0,y:0,z:0,h:1,a:0,yan:0}; let ic=0, lider=null, hat=null, ok=0, dx=1, dy=0, boy=0, son=null; const bitir=()=>{if(!lider)return; for(const h of lider.H){const y=h.concat(lider.p?[lider.p]:[]); if(lider.p&&lider.d&&boy)y.push([lider.p[0]+lider.d[0]*boy,lider.p[1]+lider.d[1]*boy,lider.p[2]]); if(y.length>1)N.Y.push(y);
+      if(ok&&h.length&&y.length>1){const a=y[0], b=y[1], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L>ok){const ux=(b[0]-a[0])/L*ok, uy=(b[1]-a[1])/L*ok; N.O.push([a,[a[0]+ux-uy/6,a[1]+uy+ux/6,a[2]],[a[0]+ux+uy/6,a[1]+uy-ux/6,a[2]]]);}}} lider=null;};
+    ikili(e,(k,v)=>{
+      if(k===300)ic=1; else if(k===301)ic=2; else if(ic===2&&k===91)N.rc=hamRenk(v); else if(ic!==1)return; else if(k===302){lider={H:[],p:null,d:null}; boy=0;} else if(k===303)bitir(); else if(k===304){if(v==='LEADER_LINE{'){hat=[]; if(lider)lider.H.push(hat);} else if(!lider)N.s+=v;} else if(k===305)hat=null;
+      else if(hat){if(k===10)hat.push(son=[v,0,0]); else if(k===20&&son)son[1]=v; else if(k===30&&son)son[2]=v;}
+      else if(lider){if(k===10)lider.p=[v,0,0]; else if(k===20&&lider.p)lider.p[1]=v; else if(k===30&&lider.p)lider.p[2]=v; else if(k===11&&!lider.d)lider.d=[v,0]; else if(k===21&&lider.d)lider.d[1]=v; else if(k===40)boy=v;}
+      else if(k===90)N.ry=hamRenk(v); else if(k===41)N.h=v||1; else if(k===140)ok=v; else if(k===12)N.x=v; else if(k===22)N.y=v; else if(k===32)N.z=v; else if(k===13)dx=v; else if(k===23)dy=v; else if(k===171)N.yan=v===2?.5:v===3?1:0;});
+    N.a=Math.atan2(dy,dx); return N;}
+  const notListe=N=>{const L=[], koy=(P,rk,ek)=>L.push(Object.assign({t:'RESIM',g:rk||[62,0],P},ek)); N.Y.forEach(P=>koy(P,N.rc)); N.O.forEach(P=>koy(P,N.rc,{kapali:true,dolu:true}));
+    if(N.s){const ar=N.h*1.667, c=Math.cos(N.a), s=Math.sin(N.a); mtextSatir(N.s).forEach((q,j)=>{const dy=-N.h-j*ar, dx=-N.yan*q.length*N.h*.6; koy([[N.x+dx*c-dy*s,N.y+dx*s+dy*c,N.z]],N.ry,{yazi:q,h:N.h,a:N.a});});} return L;};
+  // Başka programların nesneleri (Civil 3D yüzeyi, güzergâhı, mimari duvar...): dosyada, nesneyi tanımayan programlar için saklanan çizim listesi okunur
+  function sakliResim(e,katlar){
+    let ac=false, u=0; const h=[]; ikili(e,(k,v)=>{if(k===92||k===160)ac=true; else if(k===93||k===161)ac=false; else if(k===310&&ac){h.push(v); u+=v.length>>1;}}); e.g=e.g.filter((v,i,a)=>[8,60,62,67,420].includes(a[i-i%2]));
+    const B=new Uint8Array(u), L=[], on=c=>c<58?c-48:(c|32)-87; let q=0; for(const s of h)for(let i=0;i+1<s.length;i+=2)B[q++]=on(s.charCodeAt(i))<<4|on(s.charCodeAt(i+1)); if(u<12)return {L,eksik:true};
+    const V=new DataView(B.buffer), yigin=[]; let p=8, M=null, renk=256, tc=null, kn='', eksik=false; const adet=V.getInt32(4,true);
+    const i32=()=>{p+=4; return V.getInt32(p-4,true);}, f64=()=>{p+=8; return V.getFloat64(p-8,true);}, ham=()=>[f64(),f64(),f64()], uy=a=>M?[0,4,8].map(r=>M[r]*a[0]+M[r+1]*a[1]+M[r+2]*a[2]+M[r+3]):a, nok=()=>uy(ham());
+    const koy=o=>{if(!o.P.length||!o.P.every(a=>a.every(isFinite)))return; const g=[62,renk]; if(tc!=null)g.push(420,tc); L.push(Object.assign({t:'RESIM',g,kn},o));}, yayli=(c,r,a0,w,tam)=>{const n=Math.max(8,Math.ceil(72*Math.abs(w)/(2*Math.PI))), P=[]; for(let i=0;i<=n-(tam?1:0);i++){const a=a0+w*i/n; P.push(uy([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a),c[2]]));} koy({P,kapali:tam});};
+    const uc=(a,b,c)=>{const d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1])); if(Math.abs(d)<1e-12)return null; const k=v=>v[0]*v[0]+v[1]*v[1], x=(k(a)*(b[1]-c[1])+k(b)*(c[1]-a[1])+k(c)*(a[1]-b[1]))/d, y=(k(a)*(c[0]-b[0])+k(b)*(a[0]-c[0])+k(c)*(b[0]-a[0]))/d; return [x,y,a[2],Math.hypot(a[0]-x,a[1]-y)];};
+    try{for(let s=0;s<adet&&p+8<=u;s++){const bas=p, boy=i32(), tur=i32(), son=boy>=8?Math.min(u,bas+boy):u; if(boy>u-bas)eksik=true;
+      if(tur===2){const c=ham(), r=f64(); if(r>0)yayli(c,r,0,2*Math.PI,true);}
+      else if(tur===3||tur===5){const a=ham(), b=ham(), c=ham(), o=uc(a,b,c); if(o){if(tur===3)yayli(o,o[3],0,2*Math.PI,true); else{const A=k=>Math.atan2(k[1]-o[1],k[0]-o[0]), a0=A(a), d=x=>((x-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI), w=d(A(c)); yayli(o,o[3],a0,d(A(b))<=w?w:w-2*Math.PI,false);}} else koy({P:[a,b,c].map(uy)});}
+      else if(tur===4){const c=ham(), r=f64(); ham(); const d=ham(), w=f64(); if(r>0)yayli(c,r,Math.atan2(d[1],d[0]),w,false);}
+      else if(tur===6||tur===7||tur===32){const n=i32(), P=[]; if(n>1&&n*24<=son-p+8){for(let i=0;i<n;i++)P.push(nok()); koy({P,kapali:tur===7});}}
+      else if(tur===8){const a=i32(), b=i32(); if(a>0&&b>0&&a*b*24<=son-p+8){const P=Array.from({length:a*b},nok); for(let i=0;i<a&&b>1;i++)koy({P:P.slice(i*b,i*b+b)}); for(let j=0;j<b&&a>1;j++)koy({P:Array.from({length:a},(_,i)=>P[i*b+j])});}}
+      else if(tur===9){const n=i32(); if(n>0&&n*24<=son-p+8){const P=Array.from({length:n},nok), m=i32(); for(let i=0;i<m&&p+4<=son;){const k=Math.abs(i32()); i++; const Y=[]; for(let j=0;j<k&&i<m&&p+4<=son;j++,i++)Y.push(P[i32()]); if(Y.length>2&&Y.every(Boolean))koy({P:Y,kapali:true});}}}
+      else if(tur===10||tur===11||tur===36||tur===38){const c=nok(), nn=ham(), d=ham(), on1=tur===10||tur===36, genis=tur>30; let boyu=on1?f64():0, t=''; if(on1){f64(); f64();} for(;p+(genis?2:1)<=son;){const k=genis?V.getUint16(p,true):B[p]; p+=genis?2:1; if(!k)break; t+=String.fromCharCode(k);}
+        if(!on1){while((p-bas)%4)p++; p+=8; boyu=p+8<=son?f64():0;} const o=M?Math.sqrt(Math.abs(M[0]*M[5]-M[1]*M[4])):1, D=M?[M[0]*d[0]+M[1]*d[1],M[4]*d[0]+M[5]*d[1]]:d; if(t.trim()&&boyu>0&&isFinite(boyu))koy({P:[c],yazi:dxfYazi(t),h:boyu*o,a:Math.atan2(D[1],D[0])});}
+      else if(tur===14){renk=i32(); tc=null;} else if(tur===22){const v=V.getUint32(p,true), c=v>>>24; tc=c===194?v&0xffffff:null; if(c!==194)renk=c===195?v&255:c===193?0:256;} else if(tur===16){const k=i32(); kn=k>=0&&k<katlar.length?katlar[k]:'';}
+      else if(tur===29||tur===30){const m=Array.from({length:16},f64); yigin.push(M); M=M?Array.from({length:16},(_,k)=>{let v=0; for(let j=0;j<4;j++)v+=M[(k>>2)*4+j]*m[j*4+k%4]; return v;}):m;} else if(tur===31)M=yigin.pop()||null;
+      else if(tur===33||tur===44)eksik=true;
+      if(boy<8)break; p=bas+boy;}}catch(h){eksik=true;}
+    return {L,eksik};}
   function spline(e){ // NURBS: De Boor; düğüm eksikse geçiş noktaları birleştirilir
     const n=say(e,71,3), K=[], W=[], P=[], F=[]; let s=null; ikili(e,(k,f)=>{if(k===40)K.push(f); else if(k===41)W.push(f); else if(k===10){s=[f,0,0];P.push(s);} else if(k===11){s=[f,0,0];F.push(s);} else if(s&&(k===20||k===21))s[1]=f; else if(s&&(k===30||k===31))s[2]=f;});
     if(P.length<=n||K.length<P.length+n+1){const G=F.length>1?F:P, o=[]; if(G.length<3||G===P)return G; for(let j=0;j<G.length-1;j++){const a=G[j-1]||G[j], b=G[j], c=G[j+1], d=G[j+2]||c; for(let q=0;q<12;q++){const t=q/12; o.push([0,1,2].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)));}} o.push(G[G.length-1]); return o;}
@@ -1206,19 +1306,20 @@ function parseDXF(bytes){
       o.push([d[n][0]/d[n][3],d[n][1]/d[n][3],d[n][2]/d[n][3]]);}
     return o;}
   // Bloklar çizimden önce gelir: ana çizimdeki nesneler okundukça işlenir (bağlı VERTEX / ATTRIB satırlarıyla birlikte), biriktirilmez
-  let blokVar=false;
+  let blokVar=false; const kagitlar=[];
   while(!dolu&&ileri()){
     if(kod()!==0||metin().trim()!=='SECTION')continue; const ad=ileri()?metin().trim():'';
     if(ad==='HEADER'){let h=''; while(ileri()){const k=kod(); if(k===0&&metin().trim()==='ENDSEC')break; if(k===9)h=metin().trim(); else if(h==='$INSUNITS'&&k===70)birim=parseInt(metin(),10)||0;}}
     else if(ad==='TABLES')oku(e=>{if(e.t!=='LAYER')return; const n=dxfYazi((al(e,2)||'0').trim()), c=say(e,62,7), g=al(e,420); kat.set(n,{renk:g!=null&&isFinite(g)?(0xff000000|g)>>>0:aciRenk(Math.abs(c)),gizli:c<0||!!(say(e,70,0)&1)});});
-    else if(ad==='BLOCKS'){let b=null; blokVar=true; oku(e=>{if(e.t==='BLOCK'){b={x:say(e,10,0),y:say(e,20,0),z:say(e,30,0),o:[]}; blok.set((al(e,2)||'').trim().toUpperCase(),b);} else if(e.t==='ENDBLK')b=null; else if(b)b.o.push(e);});}
-    else if(ad==='ENTITIES'){let grup=[]; oku(e=>{if(!blokVar){ana.push(e);return;} if(dolu)return; if(grup.length&&e.t!=='VERTEX'&&e.t!=='ATTRIB'&&e.t!=='SEQEND'){ciz(grup,BIR,null,0); grup=[];} grup.push(e);}); if(grup.length)ciz(grup,BIR,null,0);}
+    else if(ad==='BLOCKS'){let b=null; blokVar=true; oku(e=>{if(e.t==='BLOCK'){b={x:say(e,10,0),y:say(e,20,0),z:say(e,30,0),o:[]}; if(say(e,70,0)&4)b.dis=(al(e,1)||al(e,2)||'').trim().split(/[\\/]/).pop(); blok.set((al(e,2)||'').trim().toUpperCase(),b);} else if(e.t==='ENDBLK')b=null; else if(b)b.o.push(e);});}
+    else if(ad==='ENTITIES'){let grup=[]; oku(e=>{if(!E.length&&say(e,67,0)===1&&kagitlar.length<300000)kagitlar.push(e); if(!blokVar){ana.push(e);return;} if(dolu)return; if(grup.length&&e.t!=='VERTEX'&&e.t!=='ATTRIB'&&e.t!=='SEQEND'){ciz(grup,BIR,null,0); grup=[];} grup.push(e);}); if(grup.length)ciz(grup,BIR,null,0);}
   }
   ciz(ana,BIR,null,0);
+  if(!E.length&&kagitVar){kagit=true; ciz(kagitlar,BIR,null,0);} // çizim yalnızca kâğıt alanındaysa
   dxfAdlar(E);
   if(!E.length)throw new Error('bu DXF dosyasında çizim bulunamadı.');
   const adlar=[...kat.keys()];
-  return {entities:E,layer_names:adlar,layer_colors:adlar.map(a=>kat.get(a).renk),gizli:adlar.filter(a=>kat.get(a).gizli),unsupported_geometry_types:disi,birim,dolu,version_name:'DXF'};
+  return {entities:E,layer_names:adlar,layer_colors:adlar.map(a=>kat.get(a).renk),gizli:adlar.filter(a=>kat.get(a).gizli),unsupported_geometry_types:disi,disDosya:[...disDosya],birim,dolu,version_name:'DXF'};
 }
 
 /* ---------- KML / KMZ açma ---------- */
@@ -1342,16 +1443,17 @@ function odakBul(items,kutu){
 }
 const kutuSon=k=>!isFinite(k.a)?null:isFinite(k.A)&&k.dis?[k.A,k.B,k.C,k.D]:[k.a,k.b,k.c,k.d];
 function buildModel(r,fileName){
-  const lyrMap=new Map(); const items=[], yaySay={yay:0,atla:0};
+  const lyrMap=new Map(); const items=[], yaySay={yay:0,atla:0}, hatTuru=(k,n)=>k?'Polygon':n>2?'Polyline':'Line'; if(!(r.entities||[]).some(e=>e instanceof Sikisik))HAVUZ=null;
   const names=r.layer_names||[], cols=r.layer_colors||[];
   const css=new Map(), renk=a=>{let c=css.get(a); if(!c)css.set(a,c=argbToCss(a)); return c;};
   (r.entities||[]).forEach((e,i,hepsi)=>{
     hepsi[i]=null; // çevrilen nesne bırakılır: büyük çizimlerde iki kopya birden bellekte durmasın
-    const cs=e.coordinates||[]; if(!cs.length)return;
+    const sik=e instanceof Sikisik, cs=sik?null:e.coordinates||[]; if(!sik&&!cs.length)return;
     const lname=e.layer_name||('Katman '+e.layer_code);
     let L=lyrMap.get(lname);
     if(!L){const idx=names.indexOf(lname);L={name:lname,color:argbToCss(idx>=0?cols[idx]:e.color_argb),count:0,visible:true,points:0};lyrMap.set(lname,L);}
     L.count++;
+    if(sik){e.L=L; if(e.color===null)e.color=L.color; if(e.kind==='Arc')yaySay.yay++; items.push(e); return;}
     const kind=e.geometry_kind;
     const yay=(kind==='Circle'||kind==='Arc')&&cs.length===1;
     const it={kind,L,color:e.color_argb!=null?renk(e.color_argb):L.color,xy:yay?null:cs.map(c=>[c.x,c.y]),z:cs[0].z,closed:!!e.is_closed||kind==='Polygon',fill:!!e.is_filled,
@@ -1361,6 +1463,7 @@ function buildModel(r,fileName){
     // NCZ kotsuz noktaya 0 yazar: 0 kot "belirsiz" sayılır (kartta gösterilmez, hacme sorulmadan katılmaz)
     if((kind==='Point'||kind==='Symbol')&&cs.length===1&&!(cs[0].z&&isFinite(cs[0].z)))it.zYok=true;
     if(yay){if(!egri(it,e,cs[0])){yaySay.atla++;return;} if(kind==='Arc')yaySay.yay++;}
+    if(!it.text&&!it.name&&!it.fill){const g=it.egri; if(yay){items.push(yayYap(L,it.color,{x:g.c[0],y:g.c[1],z:it.z},g.r,g.a0,g.a1,kind==='Circle'));return;} if(cs.length>1&&kind!=='Symbol'&&kind!=='Point'&&it.kind===hatTuru(it.closed,cs.length)&&cs.every(c=>isFinite(c.x)&&isFinite(c.y))){items.push(hatYap(L,it.color,cs,it.closed));return;}}
     if(kind==='Point'||kind==='Symbol')L.points++;
     items.push(yay?new Egri(it):it);
   });
@@ -1368,7 +1471,7 @@ function buildModel(r,fileName){
   // hassasiyet için orijini çizimin köşesine taşı
   const t=temelKur(items), [minX,minY,maxX,maxY]=kutuSon(t.kutu)||[NaN,NaN,NaN,NaN], ox=minX,oy=minY;
   const layers=[...lyrMap.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
-  const m={file:fileName,items,layers,ox,oy,box:[minX,minY,maxX,maxY],version:r.version_name||'',unsupported:r.unsupported_geometry_types||{},yay:yaySay.yay,egriAtla:yaySay.atla,bayrak:r.bayrak_uyumsuz||0,proj:r.projection_text||'',t};
+  const m={file:fileName,items,layers,ox,oy,box:[minX,minY,maxX,maxY],version:r.version_name||'',unsupported:r.unsupported_geometry_types||{},dis:r.disDosya||[],yay:yaySay.yay,egriAtla:yaySay.atla,bayrak:r.bayrak_uyumsuz||0,proj:r.projection_text||'',t};
   buildPaths(m); return m;
 }
 // Daire ve yay: merkez + yarıçaptan çizgi parçalarına bölünür; aslı (merkez, yarıçap, açılar) DXF için saklanır.
@@ -1382,11 +1485,12 @@ function egri(it,e,c){
     while(a1<=a0)a1+=360; if(a1-a0>360)return false;}
   it.closed=it.kind==='Circle'; it.egri={c:[c.x,c.y],r,a0,a1}; return true;
 }
+function egriKose({c,r,a0,a1},daire){const n=Math.max(8,Math.ceil(72*(a1-a0)/360)), xy=[];
+  for(let i=0;i<=n;i++){if(daire&&i===n)break; const a=(a0+(a1-a0)*i/n)*Math.PI/180; xy.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);} return xy;}
 // Köşeleri saklanmaz, istendikçe hesaplanır: çok daireli çizimlerde bellek için
 class Egri{
   constructor(o){delete o.xy; Object.assign(this,o);}
-  get xy(){const {c,r,a0,a1}=this.egri, n=Math.max(8,Math.ceil(72*(a1-a0)/360)), xy=[];
-    for(let i=0;i<=n;i++){if(this.kind==='Circle'&&i===n)break; const a=(a0+(a1-a0)*i/n)*Math.PI/180; xy.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);} return xy;}
+  get xy(){return egriKose(this.egri,this.kind==='Circle');}
 }
 // Çizim, küçük parçalara bölünür: aynı katman + renk + bölge, en çok YOL_KOSE köşe. Ekran dışındaki parça çizilmez, yakalamada da atlanır.
 // Köşe sayıları: bir parçada en çok / uzaktan bakışta ayrıntı azaltılır; YAZILIM_TUVAL: saklanan resim işlemcide çizilir.
@@ -1401,21 +1505,33 @@ function temelKur(items){ // dosyadan gelen nesneler: çizim açılırken bir ke
   items.forEach((it,no)=>{
     if(it.kind==='Text'){if(it.text)T.texts.push(it); return;}
     const P=it.xy, n=P.length; if(!n)return; const nokta=it.kind==='Point'||it.kind==='Symbol'; if(nokta&&n===1)T.dots.push(it);
-    const cizgi=n>1, fill=!!it.fill&&n>2, ox=Math.floor(P[0][0]/B)*B, oy=Math.floor(P[0][1]/B)*B, key=it.L.name+'|'+(cizgi?it.color:'')+(fill?'|f':'')+'|'+ox+'|'+oy;
-    let g=acik.get(key); if(!g||g.n>YOL_KOSE){g={L:it.L,color:it.color,fill,ox,oy,cizgi,p:null,b:[Infinity,Infinity,-Infinity,-Infinity],no:[],n:0}; acik.set(key,g); T.parca.push(g); if(cizgi)T.paths.push(g);}
+    const cizgi=n>1, tara=it.tara||0, fill=!!it.fill&&n>2, ox=Math.floor(P[0][0]/B)*B, oy=Math.floor(P[0][1]/B)*B, key=it.L.name+'|'+(cizgi?it.color:'')+(fill?'|f'+tara:'')+'|'+ox+'|'+oy;
+    let g=acik.get(key); if(!g||g.n>YOL_KOSE){g={L:it.L,color:it.color,fill,tara,ox,oy,cizgi,p:null,b:[Infinity,Infinity,-Infinity,-Infinity],no:[],n:0}; acik.set(key,g); T.parca.push(g); if(cizgi)T.paths.push(g);}
     const b=g.b, e=it.egri; g.no.push(no); g.n+=e?9:n; T.kose+=e?9:n;
     for(const c of P){if(c[0]<b[0])b[0]=c[0]; if(c[0]>b[2])b[2]=c[0]; if(c[1]<b[1])b[1]=c[1]; if(c[1]>b[3])b[3]=c[1];}
     if(e){const c=e.c; if(c[0]<b[0])b[0]=c[0]; if(c[0]>b[2])b[2]=c[0]; if(c[1]<b[1])b[1]=c[1]; if(c[1]>b[3])b[3]=c[1];} // yayın merkezi de yakalanır
   });
+  T.paths.sort((a,b)=>(a.tara?0:1)-(b.tara?0:1)); // taramalar en altta: çizgi ve yazıların üstünü örtmesin
   return T;
 }
+const haAlfa=g=>g.tara===2?.12:g.tara?.34:.55; // dolu alanların saydamlığı
+const halkaYol=(p,it,ox,oy)=>it.halka((x,y,ilk,son)=>{if(ilk)p.moveTo(x-ox,y-oy); else p.lineTo(x-ox,y-oy); if(son)p.closePath();});
 const yayCiz=(p,e,ox,oy)=>{const x=e.c[0]-ox, y=e.c[1]-oy, a=e.a0*Math.PI/180; p.moveTo(x+e.r*Math.cos(a),y+e.r*Math.sin(a)); p.arc(x,y,e.r,a,e.a1*Math.PI/180);};
 function yol(T,g){ // parçanın çizim yolu ilk gerektiğinde kurulur
   if(g.p)return g.p; const p=new Path2D(), {ox,oy}=g;
-  for(const no of g.no){const it=T.items[no], e=it.egri; if(e&&e.r<2000){yayCiz(p,e,ox,oy); continue;} const P=it.xy, n=P.length;
+  for(const no of g.no){const it=T.items[no], e=it.egri; if(e&&e.r<2000){yayCiz(p,e,ox,oy); continue;} if(it.tara){halkaYol(p,it,ox,oy); continue;} const P=it.xy, n=P.length;
     for(let i=0;i<n;i++){const x=P[i][0]-ox, y=P[i][1]-oy; if(i)p.lineTo(x,y); else p.moveTo(x,y);}
     if(it.closed&&n>2)p.lineTo(P[0][0]-ox,P[0][1]-oy);} // closePath her çağrıda bütün yolu yeniden ölçüyor: büyük çizimlerde dakikalar sürüyordu
   return g.p=p;}
+function desenCiz(c,it,ox,oy,s,W,kal=.8,renk=it.color){ // tarama deseninin çizgileri: yalnızca ekranda ayırt edilecek kadar aralıklıysa, taranan alanın içine kırpılarak
+  const {T,m}=it; if(!T.D.length)return; let a=Infinity,b=Infinity,A=-Infinity,B=-Infinity; it.halka((x,y)=>{if(x<a)a=x; if(x>A)A=x; if(y<b)b=y; if(y>B)B=y;});
+  if(A<W[0]||a>W[2]||B<W[1]||b>W[3]||(A-a)*s<6&&(B-b)*s<6)return; a=Math.max(a,W[0]); b=Math.max(b,W[1]); A=Math.min(A,W[2]); B=Math.min(B,W[3]); const K=[[a,b],[A,b],[A,B],[a,B]]; let kirp=false;
+  for(const d of T.D){const ux=m[0]*Math.cos(d.a)+m[2]*Math.sin(d.a), uy=m[1]*Math.cos(d.a)+m[3]*Math.sin(d.a), L=Math.hypot(ux,uy); if(!L)continue; const vx=ux/L, vy=uy/L, qx=m[0]*d.b[0]+m[2]*d.b[1]+m[4], qy=m[1]*d.b[0]+m[3]*d.b[1]+m[5], kx=m[0]*d.o[0]+m[2]*d.o[1], ky=m[1]*d.o[0]+m[3]*d.o[1], h=vx*ky-vy*kx; if(Math.abs(h)*s<4)continue;
+    const N=K.map(q=>(vx*(q[1]-qy)-vy*(q[0]-qx))/h), n0=Math.ceil(Math.min(...N)), n1=Math.floor(Math.max(...N)); if(n1-n0>400)continue; let per=0; for(const v of d.c)per+=Math.abs(v)*L; if(per&&per*s<4)continue;
+    if(!kirp){const p=new Path2D(); halkaYol(p,it,ox,oy); c.save(); c.clip(p); c.lineWidth=kal/s; c.strokeStyle=renk; c.globalAlpha=.6; c.lineCap='butt'; kirp=true;}
+    const D=d.c.map(v=>Math.max(Math.abs(v)*L,kal/s)); if(d.c[0]<0)D.unshift(0); if(D.length%2)D.push(0); c.setLineDash(per?D:[]); c.beginPath();
+    for(let k=n0;k<=n1;k++){const px=qx+k*kx, py=qy+k*ky, U=K.map(q=>(q[0]-px)*vx+(q[1]-py)*vy); let t0=Math.min(...U); const t1=Math.max(...U); if(per)t0=Math.floor(t0/per)*per; if(per&&(t1-t0)/per>600)continue; c.moveTo(px+vx*t0-ox,py+vy*t0-oy); c.lineTo(px+vx*t1-ox,py+vy*t1-oy);} c.stroke();}
+  if(kirp){c.setLineDash([]); c.restore();}}
 function yolUzak(T,g,k,d){ // büyük çizime uzaktan bakış (k: kademe, d: bir pikselin metresi): pikselden küçük nesneler tek noktaya iner, üst üste düşenler bir kez çizilir
   if(!g.u)g.u=[]; const once=g.u.find(q=>q.k===k); if(once)return once.p; const p=new Path2D(), {ox,oy}=g, gorulen=new Set(), bx=g.b[0]-ox, by=g.b[1]-oy, hx=v=>Math.min(2047,Math.max(0,Math.round((v-bx)/d))), hy=v=>Math.min(2047,Math.max(0,Math.round((v-by)/d))), sig=(g.b[2]-g.b[0])/d<2047&&(g.b[3]-g.b[1])/d<2047;
   const ilk=(x,y,X,Y)=>{if(!sig)return true; const a=hx(x)*2048+hy(y), b=hx(X)*2048+hy(Y), t=a<b?a*4194304+b:b*4194304+a; if(gorulen.has(t))return false; gorulen.add(t); return true;};
@@ -1424,6 +1540,7 @@ function yolUzak(T,g,k,d){ // büyük çizime uzaktan bakış (k: kademe, d: bir
     if(e&&2*e.r<1.5*d){benek(e.c[0]-ox,e.c[1]-oy); continue;} if(e&&e.r<2000){const u=a=>[e.c[0]-ox+e.r*Math.cos(a*Math.PI/180),e.c[1]-oy+e.r*Math.sin(a*Math.PI/180)], q=u(e.a0), w=u((e.a0+e.a1)/2); if(ilk(q[0],q[1],w[0],w[1]))yayCiz(p,e,ox,oy); continue;}
     const P=it.xy, n=P.length; let a=Infinity,b=Infinity,A=-Infinity,B=-Infinity; for(const c of P){if(c[0]<a)a=c[0]; if(c[0]>A)A=c[0]; if(c[1]<b)b=c[1]; if(c[1]>B)B=c[1];}
     if(A-a<1.5*d&&B-b<1.5*d){benek(P[0][0]-ox,P[0][1]-oy); continue;}
+    if(it.tara){halkaYol(p,it,ox,oy); continue;}
     let x=P[0][0]-ox, y=P[0][1]-oy, bosta=true; if(g.fill){p.moveTo(x,y); for(let i=1;i<n;i++)p.lineTo(P[i][0]-ox,P[i][1]-oy); continue;}
     for(let i=1,m=it.closed&&n>2?n+1:n;i<m;i++){const q=P[i===n?0:i], X=q[0]-ox, Y=q[1]-oy; if(i<m-1&&Math.abs(X-x)<d&&Math.abs(Y-y)<d)continue;
       if(ilk(x,y,X,Y)){if(bosta)p.moveTo(x,y); p.lineTo(X,Y); bosta=false;} else bosta=true; x=X; y=Y;}}
@@ -1461,7 +1578,8 @@ function yolIsleri(){
   const {s,tx,ty}=view, pay=2/s, [x0,y1]=toW(0,0), [x1,y0]=toW(cv.width/dpr,cv.height/dpr), is=[];
   M.paths.forEach(g=>{if(!g.L.visible)return; const b=g.b; if(b[0]>x1+pay||b[2]<x0-pay||b[1]>y1+pay||b[3]<y0-pay)return;
     is.push(c=>{c.setTransform(dpr*s,0,0,-dpr*s,dpr*(tx+(g.ox-M.ox)*s),dpr*(ty-(g.oy-M.oy)*s)); c.lineJoin='round'; c.lineCap='round'; c.lineWidth=1.1/s;
-      const p=kad<0?yol(T,g):yolUzak(T,g,kad,piks); if(g.fill){c.globalAlpha=.55; c.fillStyle=g.color; c.fill(p); c.globalAlpha=1; return;} c.strokeStyle=g.color; c.stroke(p);});});
+      const p=kad<0?yol(T,g):yolUzak(T,g,kad,piks); if(g.fill){c.globalAlpha=haAlfa(g); c.fillStyle=g.color; c.fill(p); c.globalAlpha=1; return;} c.strokeStyle=g.color; c.stroke(p);});
+    if(g.tara===2&&kad<0){const W=[x0,y0,x1,y1]; for(let i=0;i<g.no.length;i+=12)is.push(c=>{c.setTransform(dpr*s,0,0,-dpr*s,dpr*(tx+(g.ox-M.ox)*s),dpr*(ty-(g.oy-M.oy)*s)); for(const no of g.no.slice(i,i+12))desenCiz(c,T.items[no],g.ox,g.oy,s,W);});}});
   return is;
 }
 function yolCiz(c){yolIsleri().forEach(f=>f(c));}
@@ -1615,7 +1733,7 @@ function snap(sx,sy){
   // ekranda 22 px içindeki en uygun yakalama noktası; köşe > kesişim > orta nokta > çizgi üstü
   const lim=22/view.s, l2=lim*lim; const [wx,wy]=toW(sx,sy);
   let best=null; const cand=(x,y,k,pr,it,no)=>{const dx=x-wx,dy=y-wy,d=dx*dx+dy*dy; if(d>l2)return; const sc=d/l2+pr; if(!best||sc<best.sc||sc===best.sc&&no<best.no)best={x,y,kind:k,sc,it,no};}; // eşitlikte dosyada önce gelen
-  const T=M.t, E=M.ek, yakin=T.parca.filter(g=>g.L.visible&&!(g.b[0]>wx+lim||g.b[2]<wx-lim||g.b[1]>wy+lim||g.b[3]<wy-lim)), uzak=it=>{const e=it.egri; return !!e&&(Math.abs(e.c[0]-wx)>e.r+lim||Math.abs(e.c[1]-wy)>e.r+lim);};
+  const T=M.t, E=M.ek, yakin=T.parca.filter(g=>g.L.visible&&!g.tara&&!(g.b[0]>wx+lim||g.b[2]<wx-lim||g.b[1]>wy+lim||g.b[3]<wy-lim)), uzak=it=>{const e=it.egri; return !!e&&(Math.abs(e.c[0]-wx)>e.r+lim||Math.abs(e.c[1]-wy)>e.r+lim);};
   if(snapOn.end){const kose=(x,y,it,no)=>{if(Math.abs(x-wx)>lim||Math.abs(y-wy)>lim)return; cand(x,y,'end',it&&(it.kind==='Point'||it.kind==='Symbol')?0:1e-9,it,no);};
     yakin.forEach(g=>g.no.forEach(no=>{const it=T.items[no]; if(it.egri){if(uzak(it))return; kose(it.egri.c[0],it.egri.c[1],it,no); if(it.kind==='Arc'){const P=it.xy, q=P[P.length-1]; kose(P[0][0],P[0][1],it,no); kose(q[0],q[1],it,no);} return;} for(const c of it.xy)kose(c[0],c[1],it,no);}));
     for(let i=0;i<E.v.length;i+=2)if(E.vl[i>>1].visible)kose(E.v[i],E.v[i+1],E.vi[i>>1],Infinity);}
@@ -1817,7 +1935,7 @@ function buildKML(onlyVisible,sis,dom){
   const yazi=(t,q,c)=>{const r=kmlRenk(c); renk.add(r); return yer(t,'','y'+r,`<Point><coordinates>${k(q)}</coordinates></Point>`);};
   const klasor=(ad,ic)=>{if(ic.length)out.push(`<Folder><name>${x(ad)}</name>${ic.join('\n')}</Folder>`);};
   M.layers.forEach(L=>{if(L.user||(onlyVisible&&!L.visible))return; const ic=[], hatlar=new Map();
-    M.items.forEach(it=>{if(it.L!==L||it.user)return; if(!it.xy.length||!icinde(it.xy)){atla++;return;}
+    M.items.forEach(it=>{if(it.L!==L||it.user||it.tara)return; if(!it.xy.length||!icinde(it.xy)){atla++;return;}
       if(it.kind==='Text'){if(it.text)ic.push(yazi(it.text,it.xy[0],it.color));return;}
       if(it.xy.length===1){if(it.kind==='Point'||it.kind==='Symbol')ic.push(nokta(it.name||'',it.xy[0],it.z,it.color));return;}
       const dolu=it.fill&&it.xy.length>2, r=kmlRenk(it.color), key=r+(dolu?'f':''); renk.add(r); if(!hatlar.has(key))hatlar.set(key,[]); hatlar.get(key).push(hat(it.xy,it.closed||dolu,it.zs,dolu));});
@@ -1921,7 +2039,7 @@ function buildPDF(onlyVis){
   g.save(); g.beginPath(); g.rect(ax,ay,aw,ah); g.clip();
   altCiz(g,s,y=>ax+aw/2+(y-F.cx)*s,x=>ay+ah/2-(x-F.cy)*s);
   g.lineJoin='round'; g.lineCap='round';
-  M.paths.forEach(p=>{if(!vis(p.L))return; g.setTransform(s,0,0,-s,ax+aw/2+(p.ox-F.cx)*s, ay+ah/2+(F.cy-p.oy)*s); g.lineWidth=0.25*px/s; const q=yol(M.t,p); if(p.fill){g.globalAlpha=.45; g.fillStyle=printColor(p.color); g.fill(q); g.globalAlpha=1; return;} g.strokeStyle=printColor(p.color); g.stroke(q);});
+  M.paths.forEach(p=>{if(!vis(p.L))return; g.setTransform(s,0,0,-s,ax+aw/2+(p.ox-F.cx)*s, ay+ah/2+(F.cy-p.oy)*s); g.lineWidth=0.25*px/s; const q=yol(M.t,p); if(p.fill){g.globalAlpha=p.tara?haAlfa(p):.45; g.fillStyle=printColor(p.color); g.fill(q); g.globalAlpha=1; if(p.tara===2)for(const no of p.no)desenCiz(g,M.t.items[no],p.ox,p.oy,s,[F.cx-aw/2/s,F.cy-ah/2/s,F.cx+aw/2/s,F.cy+ah/2/s],.13*px,printColor(p.color)); return;} g.strokeStyle=printColor(p.color); g.stroke(q);});
   g.setTransform(1,0,0,1,0,0);
   const rad=0.45*px;
   M.dots.forEach(it=>{if(!vis(it.L))return; const [x,y]=P(it.xy[0][0],it.xy[0][1]); g.fillStyle=printColor(it.color); g.beginPath(); g.arc(x,y,rad,0,Math.PI*2); g.fill();});
@@ -1981,7 +2099,7 @@ function openAbout(){
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
     <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>${DWG_LISANS}App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmî olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
     <p class="note">Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.</p>
-    ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne${M.yay?` · ${M.yay} yay`:''}${M.egriAtla?` · okunamayan ${M.egriAtla} daire/yay`:''}${M.bayrak?` · ${M.bayrak} çizgide kapalı bayrağı koordinatla uyuşmuyor (koordinata göre çizildi)`:''}</p>`:''}
+    ${M?`<p class="note">Açık dosya: ${esc(M.file)}${M.version?' · Netcad '+esc(M.version):''} · ${M.items.length} nesne${M.yay?` · ${M.yay} yay`:''}${M.egriAtla?` · okunamayan ${M.egriAtla} daire/yay`:''}${M.bayrak?` · ${M.bayrak} çizgide kapalı bayrağı koordinatla uyuşmuyor (koordinata göre çizildi)`:''}</p>${eksikYaz(M)?`<p class="note"><b>Gösterilemeyen:</b> ${esc(eksikYaz(M))}</p>`:''}${(M.dis||[]).length?`<p class="note"><b>Ayrı dosyada duran çizimler (xref):</b> ${esc(M.dis.slice(0,12).join(', '))}${M.dis.length>12?' ve '+(M.dis.length-12)+' dosya daha':''}. Bunlar bu dosyanın içinde değil; bilgisayarda “bind” yapılırsa birlikte açılır.</p>`:''}`:''}
   </div>`);  $('abPlus').onclick=()=>openPlus();
 }
 
@@ -2001,7 +2119,7 @@ function buildDXF(onlyVisible){
   const h=Math.min(2,Math.max(0.15,+((Math.max(maxY-minY,maxX-minX,1))/150).toFixed(2)));
   g(0,'SECTION');g(2,'ENTITIES');
   M.items.forEach(it=>{
-    if(onlyVisible&&!it.L.visible)return;
+    if(onlyVisible&&!it.L.visible||it.tara)return; // tarama DXF'e yazılmaz, sınır çizgileri zaten ayrı nesnelerdir
     const layer=it.user?'GIRILEN_NOKTALAR':lay(it.L.name);
     if(it.egri){const e=it.egri, z=isFinite(it.z)?it.z:0; if(it.kind==='Circle'){g(0,'CIRCLE');g(8,layer);g(10,n(e.c[0]));g(20,n(e.c[1]));g(30,n(z));g(40,n(e.r));}
       else{g(0,'ARC');g(8,layer);g(10,n(e.c[0]));g(20,n(e.c[1]));g(30,n(z));g(40,n(e.r));g(50,n(((e.a0%360)+360)%360));g(51,n(((e.a1%360)+360)%360));} return;}
@@ -2087,6 +2205,9 @@ function saveUser(){ // iki anahtar birlikte yazılır; biri başarısız olursa
   catch(e){try{if(eskiN!=null)localStorage.setItem('pafta.noktalar',eskiN); if(eskiC!=null)localStorage.setItem('pafta.cizimler',eskiC);}catch(_){}
     toast('Kaydedilemedi: telefonun depolama alanı dolu olabilir. Son değişiklik uygulama kapanınca kaybolabilir.'); return false;}}
 const num=v=>{v=String(v==null?'':v).trim().replace(/\s/g,''); if(!v)return NaN; if(/,/.test(v)&&!/\./.test(v))v=v.replace(',','.'); return Number(v);};
+// Dosyada olup çizilemeyenler: kullanıcıya açıkça söylenir (eksik çizime tam sanılıp bakılmasın)
+const EKSIK_AD={IMAGE:'görüntü',PDFUNDERLAY:'PDF altlığı',DWFUNDERLAY:'altlık',DGNUNDERLAY:'altlık',OLE2FRAME:'yapıştırılmış belge','3DSOLID':'3B katı',BODY:'3B katı',REGION:'bölge',SURFACE:'3B yüzey',MESH:'3B ağ',ACAD_PROXY_ENTITY:'özel program nesnesi',MULTILEADER:'oklu not',HATCH:'tarama',DIMENSION:'ölçü',INSERT:'blok',ACAD_TABLE:'tablo',TOLERANCE:'tolerans',SHAPE:'şekil'};
+function eksikYaz(m){const o={}; for(const k in m.unsupported){const a=EKSIK_AD[k]||'başka nesne'; o[a]=(o[a]||0)+m.unsupported[k];} return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([a,n])=>n.toLocaleString('tr-TR')+' '+a).join(', ');}
 function emptyModel(){return {file:'Yeni proje',items:[],layers:[],ox:0,oy:0,box:[0,0,10,10],version:'',unsupported:{},empty:true};}
 function syncUser(){
   if(!M)M=emptyModel();
@@ -2520,9 +2641,9 @@ function loadBytes(bytes,name,asil){ if(!asil)$('busyA').textContent=(name||'')+
       ['bLayers','bCoord','bMeasure','bExport','bTools'].forEach(id=>$(id).disabled=false);
       clearMode();
       resize(); fit();
-      const un=Object.values(M.unsupported).reduce((a,b)=>a+b,0);
+      const un=Object.values(M.unsupported).reduce((a,b)=>a+b,0), dis=(M.dis||[]).length;
       const mm={4:'milimetre',5:'santimetre'}[r.birim];
-      toast(r.kmlDom!=null?M.items.length+' nesne · koordinatlar ITRF96 3°, DOM '+r.kmlDom:r.dolu?'Çizim çok büyük: ilk '+M.items.length.toLocaleString('tr-TR')+' nesne gösteriliyor':mm&&!ulkeKoor([(M.box[0]+M.box[2])/2,(M.box[1]+M.box[3])/2])?'Bu çizim '+mm+' olarak kaydedilmiş: ölçülerde “m” yazan değerler '+mm+' olabilir':M.items.length+' nesne · '+M.layers.length+' katman'+(M.odak?' · çok uzakta duran nesneler de var: Tümü':''));
+      toast(r.kmlDom!=null?M.items.length+' nesne · koordinatlar ITRF96 3°, DOM '+r.kmlDom:r.dolu?'Çizim çok büyük: ilk '+M.items.length.toLocaleString('tr-TR')+' nesne gösteriliyor':mm&&!ulkeKoor([(M.box[0]+M.box[2])/2,(M.box[1]+M.box[3])/2])?'Bu çizim '+mm+' olarak kaydedilmiş: ölçülerde “m” yazan değerler '+mm+' olabilir':M.items.length+' nesne · '+M.layers.length+' katman'+(dis?' · '+dis+' ayrı dosya (xref) eksik: i düğmesi':un>=50||un>M.items.length*.01?' · '+un.toLocaleString('tr-TR')+' nesne gösterilemedi: i düğmesi':M.odak?' · çok uzakta duran nesneler de var: Tümü':''));
       sonEkle(asil||bytes,name);
     }catch(e){ if(!dxf&&!kml&&!gj&&!/\.(dwg|dgn)$/i.test(name||'')&&bytes.length<2e6&&loadPointFile(bytes,name))sonEkle(bytes,name); else toast(/\.(dwg|dgn)$/i.test(name||'')?'Bu '+name.split('.').pop().toUpperCase()+' dosyası açılamadı. Çizimi DXF ya da NCZ olarak kaydedip yeniden dene.':'Dosya açılamadı: '+(e&&e.message?e.message:'bilinmeyen hata'));}
     $('busy').hidden=true;
@@ -2577,12 +2698,14 @@ function degerlendir(){
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const ios=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
-  const v='1.9.0'; if(localStorage.getItem('pafta.yeni')===v)return;
+  const v='1.9.2', eski=localStorage.getItem('pafta.yeni'); if(eski===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
     let kutu=`<div>${ico('tablo')}<span>Excel'den nokta açma</span></div><div>${ico('konum')}<span>KML ve GeoJSON açma</span></div><div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ico('olcu')}<span>Altlık görüntü</span></div><div>${ico('buyuk')}<span>Büyük çizimler</span></div>`, ne='';
     if(typeof DWG_ACAR==='function'&&DWG_ACAR()){kutu=`<div>${ico('yazi')}<span>DWG çizimleri açılıyor</span></div>`+kutu; ne=(ios?'AutoCAD DWG ve DXF çizimleri':'AutoCAD DWG dosyaları')+' artık telefonda, internetsiz açılıyor. ';}
-    const not="Büyük çizimler çok daha hızlı açılıyor; eskiden açılmayan dosyaları yeniden dene. Nokta listeni Excel dosyasından (.xlsx) doğrudan açabilirsin; Y, X ve Z sütunlarını Pafta kendisi bulur. "+ne+"KML, KMZ ve GeoJSON dosyalarını da açabilirsin. Ortofotoyu (GeoTIFF ya da JGW'li JPG) çizimin altına koymak için onu da Aç düğmesiyle seç. Alanlar artık dönüm olarak da yazılıyor.";
+    const tam='Projelerde eksik kalan parçalar artık görünüyor: taramalar, oklu notlar, çoklu çizgiler, tablolar ve Civil 3D ile çizilmiş arazi eğrileri, güzergâh ve kesitler. Büyük projelerin sonu kesilmiyor. Daha önce eksik gördüğün dosyayı yeniden aç. Gösterilemeyen bir şey kalırsa i düğmesinde yazar.';
+    let not="Büyük çizimler çok daha hızlı açılıyor; eskiden açılmayan dosyaları yeniden dene. Nokta listeni Excel dosyasından (.xlsx) doğrudan açabilirsin; Y, X ve Z sütunlarını Pafta kendisi bulur. "+ne+"KML, KMZ ve GeoJSON dosyalarını da açabilirsin. Ortofotoyu (GeoTIFF ya da JGW'li JPG) çizimin altına koymak için onu da Aç düğmesiyle seç. Alanlar artık dönüm olarak da yazılıyor.";
+    if(eski==='1.9.0'){kutu=`<div>${ico('buyuk')}<span>Eksik kalmayan projeler</span></div><div>${ico('etiket')}<span>Taramalar ve notlar</span></div><div>${ico('olcu')}<span>Civil 3D arazi ve güzergâh</span></div>`; not=tam;} else not=tam+' '+not; // 1.9.0'ın duyurusunu gören yalnızca yeni olanı görür
     sheet('Pafta\'daki yenilikler',`<div class="plusg">${kutu}</div>
       <p class="note">${not}</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);

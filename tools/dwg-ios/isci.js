@@ -2,7 +2,7 @@
 import { readDwg, writeDxf } from 'nasjidwg';
 
 const kodlayici = new TextEncoder();
-const ATLA = new Set(['HATCH', 'WIPEOUT', 'MULTILEADER', 'IMAGE', 'REGION', '3DSOLID', 'BODY', 'SURFACE', 'MESH', 'OLE2FRAME', 'VIEWPORT', 'ACAD_PROXY_ENTITY']);
+const ATLA = new Set(['WIPEOUT', 'IMAGE', 'REGION', '3DSOLID', 'BODY', 'SURFACE', 'MESH', 'OLE2FRAME', 'VIEWPORT']); // çizilmeyen türlerin yalnızca adı geçer (sayılsın diye)
 const ondalik = k => (k >= 10 && k <= 59) || (k >= 110 && k <= 149) || (k >= 210 && k <= 239);
 
 // DXF çiftlerini doğrudan bayta yazar: ondalık sayı 0x01 + kod + 8 bayt, geri kalanı metin (uygulamadaki okuyucuyla aynı biçim)
