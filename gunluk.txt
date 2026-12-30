@@ -1,0 +1,27 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-30 20:05:47.168 Df Pafta[9875:8093] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-30 20:05:51.304 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=aS
+2026-12-30 20:05:53.312 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=aS
+2026-12-30 20:05:55.305 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=aS
+2026-12-30 20:05:57.312 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=aS
+2026-12-30 20:05:59.309 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=aS
+2026-12-30 20:06:02.804 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=aD
+2026-12-30 20:06:03.329 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=498 vv=498 ust=279 kaydi=279 kutu=298 bas=-279 odak=aD
+2026-12-30 20:06:05.314 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=498 vv=498 ust=279 kaydi=279 kutu=298 bas=-279 odak=aD
+2026-12-30 20:06:07.314 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=498 vv=498 ust=279 kaydi=279 kutu=298 bas=-279 odak=aD
+2026-12-30 20:06:07.417 Df PaftaUITests-Runner[9609:7b89] (Foundation) [kabuk] UI klavye var 1
+2026-12-30 20:06:09.316 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=498 vv=498 ust=279 kaydi=279 kutu=298 bas=-279 odak=aD
+2026-12-30 20:06:11.317 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=498 vv=498 ust=279 kaydi=279 kutu=298 bas=-279 odak=aS
+2026-12-30 20:06:13.318 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=498 vv=498 ust=279 kaydi=279 kutu=298 bas=-279 odak=aS
+2026-12-30 20:06:15.320 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=
+2026-12-30 20:06:17.324 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=777 ust=0 kaydi=0 kutu=577 bas=0 odak=
+2026-12-30 20:06:19.325 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=319 vv=319 ust=0 kaydi=0 kutu=176 bas=0 odak=
+2026-12-30 20:06:21.368 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=319 vv=319 ust=0 kaydi=0 kutu=176 bas=0 odak=
+2026-12-30 20:06:23.329 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=322 vv=322 ust=0 kaydi=0 kutu=176 bas=0 odak=
+2026-12-30 20:06:25.328 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=252 vv=169 ust=70 kaydi=70 kutu=106 bas=-70 odak=aD
+2026-12-30 20:06:27.329 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=252 vv=169 ust=70 kaydi=70 kutu=106 bas=-70 odak=aD
+2026-12-30 20:06:29.332 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=780 vv=498 ust=0 kaydi=0 kutu=580 bas=0 odak=aD
+2026-12-30 20:06:31.334 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=498 ust=0 kaydi=0 kutu=577 bas=0 odak=aD
+2026-12-30 20:06:33.338 Df Pafta[9875:8093] (Foundation) [kabuk] OLCU ic=777 vv=498 ust=0 kaydi=0 kutu=577 bas=0 odak=aD
+2026-12-30 20:06:47.360 Df log[12513:0] [com.apple.log:] log run noninteractively, parent: 1653 (launchd_sim), args: 'log' 'show' '--last' '25m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "[kabuk]"'
