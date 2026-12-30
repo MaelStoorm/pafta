@@ -1,0 +1,47 @@
+name: Android telefon denemesi
+on:
+  push:
+    branches: [deneme-duyuru]
+permissions: { contents: write }
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          J=app/src/main/java/com/egemen/pafta/MainActivity.java; chmod +x gradlew; mkdir -p o
+          sed -i 's/        WebSettings s = web.getSettings();/        WebView.setWebContentsDebuggingEnabled(true); WebSettings s = web.getSettings();/' $J
+          ./gradlew --no-daemon assembleDebug bundleRelease lintDebug || exit 1; cp app/build/outputs/apk/debug/*.apk o/yeni.apk
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep -E "system-images;android-3[67].*google_apis;x86_64" | awk '{print $1}' | sort -u | head
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: o/ }
+  emu:
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy: { fail-fast: false, matrix: { api: ['28', '31', '35', '36', '37.0'] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: deneme }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; mkdir -p deneme/ekran
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          script: cd deneme && node dene.js ${{ matrix.api }}
+      - if: always()
+        run: |
+          mkdir -p c && cp deneme/ekran/*.png c/; cd c && date > z.txt && git init -q -b s
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add -A && git commit -qm ekran && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" s:deneme-duyuru-ekran-android-${{ matrix.api }}
