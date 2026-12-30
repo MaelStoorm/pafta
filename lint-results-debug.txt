@@ -1,0 +1,130 @@
+/home/runner/work/pafta/pafta/app/src/main/java/com/egemen/pafta/MainActivity.java:679: Error: onBackPressed is no longer called for back gestures; migrate to AndroidX's backward compatible OnBackPressedDispatcher [GestureBackNavigation]
+    public void onBackPressed() {
+                ~~~~~~~~~~~~~
+
+   Explanation for issues of type "GestureBackNavigation":
+   For apps targeting and running on Android 16+ (API 36+), predictive back
+   animations are enabled by default. A back gesture does not trigger
+   {Activity,Dialog}.onBackPressed, and does not dispatch
+   KeyEvent.KEYCODE_BACK.
+
+   Apps should migrate to AndroidX's backward compatible
+   OnBackPressedDispatcher.
+
+   This lint check does not consider per-activity opt-in/opt-out, so you may
+   need to suppress or baseline reported incidents if migrating per-activity.
+
+   https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture
+
+/home/runner/work/pafta/pafta/app/src/main/java/com/egemen/pafta/Duyuru.java:29: Warning: Specify a valid range of job id's for WorkManager to use. [SpecifyJobSchedulerIdRange from androidx.work.lint.workmanager]
+/**
+^
+
+   Explanation for issues of type "SpecifyJobSchedulerIdRange":
+   When using JobScheduler APIs directly, WorkManager requires that developers
+   specify a range of JobScheduler ids that are safe for WorkManager to use so
+   the `id`s do not collide. 
+   For more information look at
+   androidx.work.Configuration.Builder.setJobSchedulerJobIdRange(int, int).
+
+   Vendor: Android Open Source Project (androidx.work.lint.workmanager)
+   Identifier: androidx.work.lint.workmanager
+   Feedback: https://issuetracker.google.com/issues/new?component=192731
+
+/home/runner/work/pafta/pafta/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 8.14.3 is available: 8.14.9 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/pafta/pafta/app/build.gradle:47: Warning: A newer version of androidx.webkit:webkit than 1.12.1 is available: 1.18.0 [GradleDependency]
+    implementation 'androidx.webkit:webkit:1.12.1'
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/pafta/pafta/app/build.gradle:48: Warning: A newer version of androidx.core:core than 1.13.1 is available: 1.20.0 [GradleDependency]
+    implementation 'androidx.core:core:1.13.1'
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/pafta/pafta/app/build.gradle:49: Warning: A newer version of androidx.fragment:fragment than 1.8.6 is available: 1.9.2 [GradleDependency]
+    implementation 'androidx.fragment:fragment:1.8.6'
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/pafta/pafta/app/build.gradle:50: Warning: A newer version of com.google.android.gms:play-services-ads than 24.4.0 is available: 25.6.0 [GradleDependency]
+    implementation 'com.google.android.gms:play-services-ads:24.4.0'
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/pafta/pafta/app/build.gradle:51: Warning: A newer version of com.google.android.ump:user-messaging-platform than 3.2.0 is available: 4.0.0 [GradleDependency]
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/pafta/pafta/app/build.gradle:54: Warning: A newer version of com.android.billingclient:billing than 8.0.0 is available: 9.2.1 [GradleDependency]
+    implementation 'com.android.billingclient:billing:8.0.0'
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/pafta/pafta/app/src/main/java/com/egemen/pafta/MainActivity.java:243: Warning: Use @RequiresApi(26) instead of @TargetApi` to propagate the requirement to callers of onRenderProcessGone [UseRequiresApi]
+            @android.annotation.TargetApi(26)
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseRequiresApi":
+   The @TargetApi annotation only suppresses API warnings locally.
+   @RequiresApi on the other hand will propagate the requirement out to any
+   callers of this API, making sure that they either perform API level checks
+   (using for example SDK_INT), or defining @RequiresApi annotations
+   themselves.
+
+   (The @TargetApi annotation predates @RequiresApi, and was introduced as an
+   early way to suppress lint API warnings for a particular API level.
+   Accidentally using @TargetApi can lead to crashes since there is no check
+   that other calls to this method actually check that the call is safe.)
+
+/home/runner/work/pafta/pafta/app/src/main/java/com/egemen/pafta/MainActivity.java:209: Warning: Using setJavaScriptEnabled can introduce XSS vulnerabilities into your application, review carefully [SetJavaScriptEnabled]
+        s.setJavaScriptEnabled(true);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetJavaScriptEnabled":
+   Your code should not invoke setJavaScriptEnabled if you are not sure that
+   your app really requires JavaScript support.
+
+   https://goo.gle/SetJavaScriptEnabled
+   https://developer.android.com/training/articles/security-tips
+
+/home/runner/work/pafta/pafta/app/src/main/java/com/egemen/pafta/Bildirim.java:114: Warning: Unnecessary; SDK_INT is always >= 24 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled()) return;
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/pafta/pafta/app/src/main/res/values/themes.xml:11: Warning: Unnecessary; SDK_INT is always >= 23 [ObsoleteSdkInt]
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+                                                  ~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/pafta/pafta/app/src/main/res/mipmap-hdpi/ic_launcher.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/pafta/pafta/app/src/main/res/mipmap-mdpi/ic_launcher.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/pafta/pafta/app/src/main/res/mipmap-xhdpi/ic_launcher.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/pafta/pafta/app/src/main/res/mipmap-xxhdpi/ic_launcher.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+/home/runner/work/pafta/pafta/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icon used as round icon did not have a circular shape [IconLauncherShape]
+
+   Explanation for issues of type "IconLauncherShape":
+   According to the Android Design Guide
+   (https://d.android.com/r/studio-ui/designer/material/iconography) your
+   launcher icons should "use a distinct silhouette", a "three-dimensional,
+   front view, with a slight perspective as if viewed from above, so that
+   users perceive some depth."
+
+   The unique silhouette implies that your launcher icon should not be a
+   filled square.
+
+1 error, 17 warnings
