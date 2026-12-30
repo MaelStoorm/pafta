@@ -1,0 +1,12 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-30 17:31:57.292 Df Pafta[10741:8725] (Foundation) [kabuk] duyuru arka plan görevi kaydı: 1
+2026-12-30 17:32:13.426 Df Pafta[10741:8725] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-30 17:32:28.474 Df Pafta[11777:9255] (Foundation) [kabuk] duyuru arka plan görevi kaydı: 1
+2026-12-30 17:32:29.770 Df Pafta[11777:9326] (Foundation) [kabuk] duyuru dosyası okundu 201 bayt, kurulum 2026-12-30, acik 1
+2026-12-30 17:32:29.772 Df Pafta[11777:9326] (Foundation) [kabuk] duyuru bulundu: 1 Test notice
+2026-12-30 17:32:29.823 Df Pafta[11777:9326] (Foundation) [kabuk] duyuru kuruldu: Optional(2026-12-30 17:33:00 +0000) hata nil
+2026-12-30 17:32:30.611 Df Pafta[11777:9255] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-30 17:33:08.385 Df Pafta[13098:9fe4] (Foundation) [kabuk] duyuru arka plan görevi kaydı: 1
+2026-12-30 17:33:12.822 Df Pafta[13098:9fe4] (Foundation) [kabuk] hazır: app://site/index.html Pafta
+2026-12-30 17:33:54.693 Df log[14827:0] [com.apple.log:] log run noninteractively, parent: 1542 (launchd_sim), args: 'log' 'show' '--last' '25m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "[kabuk]"'
