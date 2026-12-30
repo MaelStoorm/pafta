@@ -2296,7 +2296,7 @@ function openPoints(){
   const keep=()=>{openPoints.sel=[...$('shBody').querySelectorAll('input[data-sel]:checked')].map(c=>+c.dataset.sel);};
   $('pForm').onsubmit=e=>{e.preventDefault(); const y=num($('pY').value),x=num($('pX').value),z=num($('pZ').value);
     if(!isFinite(y)||!isFinite(x)){toast('Y ve X koordinatını yaz'); (isFinite(y)?$('pX'):$('pY')).focus(); return;}
-    keep(); const n=addPoint({n:$('pN').value,y,x,z}); toast(n+' eklendi'); openPoints(); setTimeout(()=>$('pN').focus(),50);};
+    keep(); const n=addPoint({n:$('pN').value,y,x,z}); toast(n+' eklendi'); openPoints(); setTimeout(()=>{const i=$('pN'); if(i)i.focus();},50);};
   [['pN','pY'],['pY','pX'],['pX','pZ']].forEach(([a,b])=>$(a).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(b).focus();}}));
   $('pPasteBtn').onclick=()=>{const r=parseLines($('pPaste').value); if(!r.out.length){toast('Okunabilen nokta yok');return;}
     keep(); const first=!M.items.length; r.out.forEach(p=>addPoint(p,true,true)); saveUser(); syncUser(); showApp(); first?fit():ensureVisible();
