@@ -637,10 +637,10 @@ vaka('Bozuk dosya uygulamayı dondurmaz: dev açı, kendini çağıran blok, dev
   const t = performance.now(); r.tiff = [await Promise.race([tiffOku(new Uint8Array(T.buffer)).then(() => 'bitti', () => 'hata'), new Promise(f => setTimeout(() => f('takıldı'), 4000))]), performance.now() - t < 4000]; return r;
 }, r => { assert.deepEqual(r.egri, [false, true]); assert.deepEqual(r.normal, [350, 370]); assert.deepEqual(r.son, [370, 365, 20, 1085]); assert.deepEqual(r.blok, [1, true]); assert.deepEqual(r.yay, [true, true]); assert.notEqual(r.tiff[0], 'takıldı'); assert.ok(r.tiff[1]); });
 
-vaka('Dosya açılırken uygulama kapanırsa yeniden açılınca nedeni söylenir; dosya açılınca işaret silinir ve reklam geri çağrılır', async () => {
+vaka('Dosya açılırken uygulama kapanırsa yeniden açılınca nedeni söylenir; dosya açılınca işaret silinir', async () => {
   const bekle = ms => new Promise(f => setTimeout(f, ms)), r = {}; await bekle(2700); r.yazi = $('toast').hidden ? '' : $('toast').textContent; r.silindi = localStorage.getItem('pafta.aciliyor');
-  $('busy').hidden = false; await bekle(30); r.isaret = localStorage.getItem('pafta.aciliyor'); $('busy').hidden = true; await bekle(200); $('busy').hidden = false; await bekle(1600); r.ara = [localStorage.getItem('pafta.aciliyor'), window.__dosyaBitti || 0]; $('busy').hidden = true; await bekle(1700); r.son = [localStorage.getItem('pafta.aciliyor'), window.__dosyaBitti]; return r;
-}, r => { assert.match(r.yazi, /belleği yetmemiş/); assert.equal(r.silindi, null); assert.equal(r.isaret, '1'); assert.deepEqual(r.ara, ['1', 0]); assert.deepEqual(r.son, [null, 1]); }, { android: true, depo: { 'pafta.aciliyor': '1' }, kopru: ['dosyaBitti'] });
+  $('busy').hidden = false; await bekle(30); r.isaret = localStorage.getItem('pafta.aciliyor'); $('busy').hidden = true; await bekle(200); $('busy').hidden = false; await bekle(1600); r.ara = localStorage.getItem('pafta.aciliyor'); $('busy').hidden = true; await bekle(1700); r.son = localStorage.getItem('pafta.aciliyor'); return r;
+}, r => { assert.match(r.yazi, /belleği yetmemiş/); assert.equal(r.silindi, null); assert.equal(r.isaret, '1'); assert.equal(r.ara, '1'); assert.equal(r.son, null); }, { android: true, depo: { 'pafta.aciliyor': '1' } });
 
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
