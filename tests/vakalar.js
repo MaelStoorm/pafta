@@ -597,6 +597,13 @@ vaka("Yenilikler penceresi: 1.9.0'ın duyurusunu görmüş olana yalnızca yeni 
   await new Promise(ok => setTimeout(ok, 1900)); return { p: T.pencere(), ham: $('shBody').innerHTML, bos: [...$('shBody').querySelectorAll('.plusg svg')].filter(s => !s.children.length).length };
 }, r => { assert.match(r.p, /Projelerde eksik kalan parçalar artık görünüyor/); assert.ok(!/Excel|undefined/.test(r.ham)); assert.equal(r.bos, 0); }, { depo: { 'pafta.yeni': '1.9.0' } });
 
+vaka('Değerlendirme penceresi: ikinci dosyadan sonra bir kez istenir, ölçüm ya da açık pencere varken araya girmez', async () => {
+  const st = window.setTimeout, kac = () => window.__requestReview || 0; let is = null; localStorage.removeItem('pafta.deg');
+  window.setTimeout = (f, ms) => ms === 25000 ? (is = f, 1) : st(f, ms); T.model([T.nokta('N', 'P1', 420000, 4540000, 10)]); const r = {};
+  degerlendir(); r.ilk = !!is; degerlendir(); r.ikinci = !!is; setMode('measure'); is(); r.olcumde = kac(); setMode('measure'); openAbout(); is(); r.pencerede = kac();
+  const l = $('abPuan'); r.link = l.href; r.yazi = l.innerText; closeSheet(); is(); r.acik = kac(); is = null; degerlendir(); r.tekrar = !!is; window.setTimeout = st; return r;
+}, r => { assert.deepEqual([r.ilk, r.ikinci, r.olcumde, r.pencerede, r.acik, r.tekrar], [false, true, 0, 0, 1, false]); assert.match(r.link, /com\.egemen\.pafta|id6821247449/); assert.match(r.yazi, /puan ver/); }, { kopru: ['requestReview'] });
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır

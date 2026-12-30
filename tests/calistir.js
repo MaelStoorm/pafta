@@ -27,6 +27,7 @@ const CIKTI = path.join(__dirname, '.cikti');
       Object.defineProperty(navigator, 'geolocation', { value: { watchPosition() { return 1; }, clearWatch() {} } });
       try { localStorage.clear(); localStorage.setItem('pafta.yeni', '9.9.9'); localStorage.setItem('pafta.deg', '1'); for (const k in depo) localStorage.setItem(k, depo[k]); } catch (e) {}
     }, v.depo || {});
+    if (v.kopru) await sayfa.addInitScript(k => { window.AppBridge = Object.fromEntries(k.map(ad => [ad, () => { window['__' + ad] = (window['__' + ad] || 0) + 1; }])); }, v.kopru); // sahte telefon köprüsü
     await sayfa.goto(SAYFA);
     await sayfa.waitForFunction(() => typeof window.__toast === 'function');
     let hata = null;

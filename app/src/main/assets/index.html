@@ -186,7 +186,7 @@ details.paste summary{cursor:pointer;color:var(--hl);font-weight:700;font-size:1
 .tools button b{font-size:15px;line-height:1.2}.tools button span{font-size:12.5px;color:var(--muted)}
 .tools button[aria-checked="true"]{border-color:var(--hl)}.tools em{font-style:normal;font-weight:800}.tools em.on{color:var(--hl)}
 .plusban{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:12px 0 2px;border:1px solid #ffd23f55;background:#ffd23f12;border-radius:14px;padding:12px 14px;text-align:left}
-.plusban b{color:#ffd23f;font-size:15px;white-space:nowrap}.plusban span{font-size:12.5px;color:var(--muted);text-align:right}
+a.plusban{text-decoration:none;color:inherit}.plusban.puan{border-color:var(--line);background:none}.plusban b{color:#ffd23f;font-size:15px;white-space:nowrap}.plusban span{font-size:12.5px;color:var(--muted);text-align:right}
 .plusw{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#ffd23f14;border:1px solid #ffd23f44;font-size:13.5px}
 .plusb{margin:0 0 12px;font-size:17px;font-weight:800;line-height:1.3}
 .plusp em{font-style:normal;font-size:12.5px;color:var(--muted)}
@@ -2096,6 +2096,7 @@ function openAbout(){
     <p><b>Pafta</b>, NCZ, DWG, DXF, KML ve GeoJSON çizimlerini telefonda açmak, koordinat okumak ve ölçüm yapmak için hazırlanmış bir uygulamadır. Temel özellikler ücretsizdir; azimutla çizim, yazı, kenar ölçüleri ve sınırsız çıktı Pafta Plus ile açılır. Dosyaların cihazında açılır, hiçbir yere gönderilmez. Son açtığın dosyaların kopyası, tekrar açabilmen için yalnızca bu cihazda saklanır; listeden × ile silebilirsin.</p>
     <p>Geliştiren: <b>Egemen Çalıkoğlu</b></p>
     <button class="plusban" id="abPlus"><b>${isPlus()?'Pafta Plus ✦ etkin':'Pafta Plus ✦'}</b><span>${isPlus()?'Teşekkürler!':'Azimutla çizim, yazı, kenar ölçüleri, sınırsız ve damgasız çıktı'}</span></button>
+    <a class="plusban puan" id="abPuan" href="${IOS?'https://apps.apple.com/app/id6821247449?action=write-review':'https://play.google.com/store/apps/details?id=com.egemen.pafta'}"><b>Pafta'ya puan ver ★</b><span>${IOS?"App Store'da":"Google Play'de"} puanın ve yorumun bana çok yardımcı olur</span></a>
     <p>Pafta açık kaynaklıdır ve GNU GPL (sürüm 2 veya sonrası) lisansıyla dağıtılır.</p>
     <p><b>Lisanslar</b><br>NCZ okuma kısmı, <b>Jeomatik NCZ Reader</b>'dan JavaScript'e aktarılmıştır.<br>Jeomatik NCZ Reader · Copyright © 2026 Erdinç Örsan ÜNAL · GNU GPL sürüm 2 veya sonrası<br>Kaynak: github.com/erdincunal/Jeomatik-NCZ-Reader<br>${DWG_LISANS}App Store dağıtımı, telif sahibinin verdiği ek izinle yapılmaktadır. Pafta, Jeomatik tarafından yayımlanmış ya da resmî olarak desteklenen bir uygulama değildir.<br>Üçgen ağı (hacim hesabı): <b>Delaunator</b> · Copyright © 2021 Mapbox · ISC lisansı · github.com/mapbox/delaunator</p>
     <p class="note">Netcad, Netcad Yazılım A.Ş.'nin tescilli markasıdır. Pafta, Netcad Yazılım A.Ş. ile bağlantılı değildir.</p>
@@ -2684,15 +2685,19 @@ $('zIn').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1.6,r.width/2,r.
 $('zOut').onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(1/1.6,r.width/2,r.height/2);};
 window.addEventListener('resize',()=>{clearTimeout(resize.t);resize.t=setTimeout(()=>{const r=cv.getBoundingClientRect();const keep=M&&cv.width;resize();if(M&&!keep)fit();},120);});
 
-// Değerlendirme: uygulama birkaç kez işe yaradıktan sonra (en az 3 dosya, 2 ayrı gün) telefonun kendi
-// "değerlendir" penceresi istenir; 120 günde en çok bir kez. Pencereyi Google Play / App Store gösterir.
+// Değerlendirme: ikinci dosya da sorunsuz açılınca telefonun kendi "değerlendir" penceresi istenir; 120 günde en çok bir kez.
+// Dosya açılır açılmaz değil, bakmaya vakit kalsın diye 25 sn sonra; o sırada ölçüm ya da başka bir pencere açıksa bir dahaki
+// dosyaya bırakılır. Pencerenin çıkıp çıkmayacağına Google Play / App Store karar verir.
+let degZaman=0;
 function degerlendir(){
   try{
     if(!AB||!AB.requestReview)return;
-    const o=JSON.parse(localStorage.getItem('pafta.deg')||'{}'), gun=new Date().toDateString();
-    o.n=(o.n||0)+1; if(o.d!==gun){o.g=(o.g||0)+1;o.d=gun;}
-    if(o.n>=3&&o.g>=2&&(!o.t||Date.now()-o.t>120*864e5)){o.t=Date.now();setTimeout(()=>{try{AB.requestReview();}catch(e){}},3000);}
-    localStorage.setItem('pafta.deg',JSON.stringify(o));
+    const oku=()=>Object(JSON.parse(localStorage.getItem('pafta.deg')||'{}')), yaz=o=>localStorage.setItem('pafta.deg',JSON.stringify(o));
+    const o=oku(); o.n=(o.n||0)+1; yaz(o);
+    if(o.n<2||(o.t&&Date.now()-o.t<=120*864e5))return;
+    clearTimeout(degZaman); degZaman=setTimeout(()=>{try{
+      if(!M||mode||document.hidden||!$('sheet').hidden||!$('busy').hidden)return;
+      const s=oku(); s.t=Date.now(); yaz(s); AB.requestReview();}catch(e){}},25000);
   }catch(e){}
 }
 
