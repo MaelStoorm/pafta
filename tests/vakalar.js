@@ -642,6 +642,58 @@ vaka('Dosya açılırken uygulama kapanırsa yeniden açılınca nedeni söyleni
   $('busy').hidden = false; await bekle(30); r.isaret = localStorage.getItem('pafta.aciliyor'); $('busy').hidden = true; await bekle(200); $('busy').hidden = false; await bekle(1600); r.ara = localStorage.getItem('pafta.aciliyor'); $('busy').hidden = true; await bekle(1700); r.son = localStorage.getItem('pafta.aciliyor'); return r;
 }, r => { assert.match(r.yazi, /belleği yetmemiş/); assert.equal(r.silindi, null); assert.equal(r.isaret, '1'); assert.equal(r.ara, '1'); assert.equal(r.son, null); }, { android: true, depo: { 'pafta.aciliyor': '1' } });
 
+/* ---------------- Netcad çizgi tipleri, kesik çizgiler, üstüne dosya ekleme ---------------- */
+vaka('NCZ çizgi tipi: duvar, çit ve bordür dosyadaki numaradan okunur, kendi işaretiyle çizilir; silinmiş kayıt "gösterilemedi" sayılmaz', () => {
+  const blok = (tur, tip, x1, y1, x2, y2) => { const b = new Uint8Array(86), v = new DataView(b.buffer); b[0] = 21; v.setUint32(1, 81, true); b[5] = b[6] = tur; v.setFloat64(8, x1, true); v.setFloat64(16, y1, true); b[33] = tip; b[37] = 2; v.setFloat64(38, x2, true); v.setFloat64(46, y2, true); return b; };
+  const B = [blok(2, 10, 4500000, 500000, 4500000, 500040), blok(2, 4, 4500010, 500000, 4500010, 500040), blok(2, 0, 4500020, 500000, 4500020, 500040), blok(14, 0, 0, 0, 0, 0)], n = B.reduce((a, b) => a + b.length, 0), d = new Uint8Array(n); let p = 0; B.forEach(b => { d.set(b, p); p += b.length; });
+  let ham = null; try { ham = parseNCZ(d); } catch (e) { ham = { hata: e.message }; }
+  const E = (tip, y) => Object.assign(T.cizgi('D' + tip, [[500000, y], [500040, y]], false), { line_type: tip }); T.model([E(9, 4500000), E(4, 4500010), E(2, 4500020), E(0, 4500030), { geometry_kind: 'Symbol', layer_name: 'AĞAÇLAR', layer_code: 0, color_argb: 0xff00ff00, label_text: 'S1', text_height: .5, coordinates: [{ x: 500050, y: 4500010, z: 0 }] }]);
+  const say = y => { // çizginin iki yanındaki boyalı pikseller
+    const [x, yy] = toS(500020, y), k = devicePixelRatio || 1, g = cv.getContext('2d').getImageData(Math.round((x - 40) * k), Math.round((yy - 6) * k), Math.round(80 * k), Math.round(12 * k)); const sat = []; for (let j = 0; j < g.height; j++) { let n = 0; for (let i = 0; i < g.width; i++)if (g.data[(j * g.width + i) * 4] > 120) n++; sat.push(n); } return sat; };
+  return new Promise(f => requestAnimationFrame(() => setTimeout(() => f({ ham: ham.hata || [ham.entities.map(e => [e.geometry_kind, e.line_type]), ham.unsupported_geometry_types], ht: M.items.map(i => i.ht || ''), sem: M.items[4].sem, grup: M.t.paths.filter(g => g.ht).length, duvar: say(4500000), cit: say(4500010), bordur: say(4500020), duz: say(4500030) }), 300)));
+}, r => {
+  assert.deepEqual(r.ham, [[['Line', 10], ['Line', 4], ['Line', 0]], {}]); assert.deepEqual(r.ht, ['duvar', 'cit', 'bordur', '', '']); assert.equal(r.sem, 'agac'); assert.equal(r.grup, 3);
+  const dolu = s => s.filter(n => n > 60).length, ara = s => s.filter(n => n > 0 && n <= 60).length; assert.equal(dolu(r.duz) <= 2 && ara(r.duz) === 0, true, 'düz ' + r.duz); assert.ok(dolu(r.duvar) >= 2 && ara(r.duvar) >= 2, 'duvar ' + r.duvar); assert.ok(dolu(r.cit) >= 1 && ara(r.cit) >= 2, 'çit ' + r.cit); assert.ok(dolu(r.bordur) >= 2, 'bordür ' + r.bordur);
+});
+
+dxfVaka('DXF kesik çizgiler: katmandan, nesneden ve bloktan gelen tip; LTSCALE ve nesne ölçeği; düz çizgi düz kalır', async () => {
+  const LT = (ad, ...p) => [0, 'LTYPE', 2, ad, 70, 0, 3, '', 72, 65, 73, p.length, 40, p.reduce((a, b) => a + Math.abs(b), 0), ...p.flatMap(v => [49, v, 74, 0])], CZ = (kat, y, ek) => [0, 'LINE', 8, kat, ...(ek || []), 10, 500000, 20, y, 11, 500030, 21, y];
+  const m = await AC(DX({ HEADER: [9, '$LTSCALE', 40, 2], TABLES: [LT('CONTINUOUS'), LT('KESIK', 1, -.5), LT('NOKTALI', 2, -.5, 0, -.5), LT('BOSLA', -.5, 1), [0, 'LAYER', 2, 'AKS', 70, 0, 62, 1, 6, 'KESIK'], [0, 'LAYER', 2, 'DUZ', 70, 0, 62, 7, 6, 'Continuous']].flat(),
+    BLOCKS: [0, 'BLOCK', 8, 0, 2, 'B', 70, 0, 10, 0, 20, 0, ...[0, 'LINE', 8, 0, 6, 'BYBLOCK', 10, 0, 20, 0, 11, 5, 21, 0], ...[0, 'LINE', 8, 0, 10, 0, 20, 1, 11, 5, 21, 1], 0, 'ENDBLK'],
+    ENTITIES: [CZ('AKS', 4500000), CZ('DUZ', 4500001), CZ('DUZ', 4500002, [6, 'noktali']), CZ('AKS', 4500003, [48, 3]), CZ('AKS', 4500004, [6, 'CONTINUOUS']), CZ('DUZ', 4500005, [6, 'BOSLA']), CZ('DUZ', 4500006, [6, 'YOK']), [0, 'INSERT', 8, 'AKS', 2, 'B', 6, 'NOKTALI', 10, 500040, 20, 4500000]].flat() }));
+  return { k: m.items.map(i => i.kd ? i.kd.d.join(' ') : ''), grup: m.t.paths.length, ortak: m.items[2].kd === m.items[7].kd };
+}, r => { assert.deepEqual(r.k, ['2 1', '', '4 1 0 1', '6 3', '', '0 1 2 0', '', '4 1 0 1', '2 1']); assert.equal(r.ortak, true); });
+
+vaka('Üstüne ekle: KML açık çizimin koordinat sistemine oturur (ITRF96, ED50, 6°, dilim ön eki), sorulur, kaldırılır, noktalar kalır', async () => {
+  const bekle = ms => new Promise(f => setTimeout(f, ms)), hazir = async n => { for (let i = 0; i < 60 && (!$('busy').hidden || M.items.length !== n); i++) await bekle(25); return M.items.length; };
+  const kose = [[420000, 4539000], [420020, 4539000], [420020, 4539018]], kml = (sis, dom) => { T.model([T.cizgi('BİNA', kose, true)]); return new TextEncoder().encode(buildKML(true, sis, dom).kml); }, r = {};
+  UP = [{ n: 'K1', y: 420005, x: 4539005, z: 1 }];
+  for (const [ad, sis, dom, proj, on] of [['itrf', 'itrf', 30, '', 0], ['alti', 'itrf6', 27, '', 0], ['ed', 'ed3', 30, 'ED50 / 3 / Zone 30', 0], ['onek', 'itrf', 30, '', 10e6]]) {
+    if (on) UP = []; const k = kml(sis, dom); T.model([T.cizgi('BİNA', kose.map(q => [q[0] + on, q[1]]), true)]); M.proj = proj; const once = M.items.length; loadBytes(k, 'arsa.kml'); await bekle(60);
+    const sor = T.pencere(); $('ustEk').click(); await bekle(60); await hazir(once + 1); const e = M.items.find(i => i.L.ek); r[ad] = { sor: /üstüne ekle/.test(sor), fark: e ? Math.max(...e.xy.map((q, i) => Math.hypot(q[0] - kose[i][0] - on, q[1] - kose[i][1]))) : null, kat: M.layers.map(L => L.name), up: M.items.filter(i => i.user).length, toast: $('toast').textContent, ad: $('fname').textContent, son: !!M.items[M.items.length - 1].user };
+  }
+  // yanlış sistem seçilince kayar, geri alınınca oturur; kaldırılınca çizim eski hâline döner
+  openLayers(); r.liste = T.pencere(); $('shBody').querySelector('.ekd').click(); r.pen = T.pencere(); $('ekSis').querySelector('[data-v=ed3]').click(); const yer = () => M.items.find(i => i.L.ek).xy[0].slice(); const a = yer(); r.acik = T.pencere(); $('ekSis').querySelector('[data-v=itrf]').click(); const b = yer(); r.kay = Math.hypot(a[0] - b[0], a[1] - b[1]); r.tek = M.items.length;
+  $('ekSil').click(); r.kaldi = [M.items.length, M.layers.map(L => L.name), $('fname').textContent, M.ekler.length]; closeSheet();
+  // ayrı aç
+  const k = kml('itrf', 30); T.model([T.cizgi('YOL', kose, false)]); loadBytes(k, 'arsa.kml'); await bekle(60); $('ustAyri').click(); await bekle(150); r.ayri = [M.file, M.layers.map(L => L.name)]; return r;
+}, r => {
+  for (const k of ['itrf', 'alti', 'ed', 'onek']) { assert.equal(r[k].sor, true, k); assert.ok(r[k].fark !== null && r[k].fark < .02, k + ' fark ' + r[k].fark); assert.ok(r[k].kat.includes('BİNA') && r[k].kat.includes('BİNA · arsa'), k + r[k].kat); }
+  assert.equal(r.itrf.up, 1); assert.equal(r.itrf.son, true); assert.match(r.itrf.toast, /ITRF96 3°, DOM 30/); assert.match(r.alti.toast, /6° UTM, DOM 27/); assert.match(r.ed.toast, /ED50 3°, DOM 30/); assert.match(r.itrf.ad, /\+ 1 dosya/);
+  assert.match(r.liste, /Üstüne dosya ekle.*arsa\.kml/); assert.match(r.pen, /Eklenen dosya.*Dosyaya git Çizimden kaldır/); assert.ok(r.kay > 100 && r.kay < 400, 'kayma ' + r.kay); assert.equal(r.tek, 2); assert.deepEqual(r.kaldi, [1, ['BİNA'], 'test.NCZ', 0]); assert.deepEqual(r.ayri, ['arsa.kml', ['BİNA']]);
+});
+
+dxfVaka('Üstüne ekle: Katmanlar\'dan DXF eklenir; uzaktaki dosyada uyarı çıkar; vazgeçilen seçim sonraki açılışı etkilemez', async () => {
+  const bekle = ms => new Promise(f => setTimeout(f, ms)), D = (x, y) => DX({ TABLES: [KAT('YOL', 3), KAT('KAPALI', -2)].flat(), ENTITIES: [0, 'LINE', 8, 'YOL', 10, x, 20, y, 11, x + 20, 21, y + 5, 0, 'LINE', 8, 'KAPALI', 10, x, 20, y, 11, x + 9, 21, y] }), ver = (s, ad) => { loadBytes(typeof s === 'string' ? new TextEncoder().encode(s) : s, ad); }, r = {};
+  T.model([T.cizgi('YOL', [[500000, 4500000], [500040, 4500010]], false)]); let sec = 0; $('fileIn').click = () => { sec++; };
+  openLayers(); $('lUst').click(); r.sec = sec; ver(D(500010, 4500000), 'ek.dxf'); await bekle(200); r.ilk = [M.items.length, M.layers.map(L => L.name + ':' + L.visible), M.file, $('toast').textContent];
+  openFile(true); ver(D(700000, 4500000), 'uzak.dxf'); await bekle(200); r.uzak = [M.ekler.length, $('toast').textContent];
+  openFile(true); openFile(); ver(D(500000, 4500000), 'yeni.dxf'); await bekle(200); r.yeni = [M.file, M.items.length, (M.ekler || []).length]; return r;
+}, r => {
+  assert.equal(r.sec, 1); assert.deepEqual(r.ilk.slice(0, 3), [3, ['YOL:true', 'KAPALI:false', 'YOL · ek:true'], 'test.NCZ']); assert.match(r.ilk[3], /2 nesne üstüne eklendi/); assert.equal(r.uzak[0], 2); assert.match(r.uzak[1], /200 km uzakta/); assert.deepEqual(r.yeni, ['yeni.dxf', 2, 0]);
+});
+
+
 // Henüz düzeltilmemiş bulgular (düzeltme geldikçe buradan silinir)
 const BILINEN = [];
 // 1.6.0'dan beri konum iOS sürümünde de var; konum vakaları iki sayfada da çalışır
