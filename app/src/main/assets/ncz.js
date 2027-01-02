@@ -311,6 +311,8 @@ var parseNCZ = (function () {
       case 13: this.parseBlockReference(offset, blockSize, ext); break;
       case 15: this.parseSmartObject(offset, blockSize); break;
       default:
+        // tür 0 ve koordinatı boş kayıtlar silinmiş nesnelerdir: "gösterilemedi" diye sayılmaz
+        if (geometryType === 0 || (offset + 24 <= this.n && this.f64(offset + 8) === 0 && this.f64(offset + 16) === 0)) break;
         this.unsupported[geometryType] = (this.unsupported[geometryType] || 0) + 1;
     }
   };
@@ -361,7 +363,7 @@ var parseNCZ = (function () {
     var z2 = this.f32(offset + blockSize - 3);
     if (!validXY(rawX1, rawY1) || !validXY(rawX2, rawY2)) return;
     this.appendEntity('Line', layerCode, this.b(offset + 37),
-      [coordinate(rawX1, rawY1, z1), coordinate(rawX2, rawY2, z2)]);
+      [coordinate(rawX1, rawY1, z1), coordinate(rawX2, rawY2, z2)], { line_type: this.b(offset + 33) });
   };
 
   P.parseMultiline = function (offset, blockSize, ext) {
@@ -392,6 +394,7 @@ var parseNCZ = (function () {
     this.appendEntity(isClosed ? 'Polygon' : 'Polyline', layerCode, this.b(offset + 37),
       box.coordinates, {
         label_text: text,
+        line_type: this.b(offset + 33),
         is_closed: isClosed,
         is_filled: isClosed && (flags & 2) !== 0,
         box_width: box.width,
@@ -433,7 +436,7 @@ var parseNCZ = (function () {
       coordinates.push(coord);
     }
     if (coordinates.length < 2) return;
-    this.appendEntity('Polyline', this.b(offset + 7), this.b(offset + 37), coordinates);
+    this.appendEntity('Polyline', this.b(offset + 7), this.b(offset + 37), coordinates, { line_type: this.b(offset + 33) });
   };
 
   P.parseCircle = function (offset) {
@@ -676,6 +679,7 @@ var parseNCZ = (function () {
       end_angle: opt(extra, 'end_angle', 0.0),
       is_closed: opt(extra, 'is_closed', false),
       is_filled: opt(extra, 'is_filled', false),
+      line_type: opt(extra, 'line_type', 0), // Netcad çizgi tipi: 2 bordür, 4 çit, 9 ve 10 duvar (ortak başlıkta 33. bayt)
       coordinates: coordinates
     });
   };

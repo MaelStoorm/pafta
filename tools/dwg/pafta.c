@@ -20,19 +20,20 @@ EM_JS (void, pf_ver, (const uint8_t *p, int n), { Module.parca (HEAPU8.slice (p,
 #define PARCA (1 << 20)
 static uint8_t *c; static size_t boy, p, bas; static long deger; /* deger < 0: kod satırı yazılıyor */
 static int kod; static bool eksi, bekle, tam, birim; static int bolum; /* 0 yok, 1 HEADER, 2 okunan, 3 atlanan */
-static uint8_t KOD[6][1072], *izin = KOD[0]; /* izin: okunan nesne türünde yazılacak kodlar */
+static uint8_t KOD[7][1072], *izin = KOD[0]; /* izin: okunan nesne türünde yazılacak kodlar */
 
 static const char *TUR[] = { "LAYER", "BLOCK", "LINE", "POINT", "LWPOLYLINE", "POLYLINE", "VERTEX", "CIRCLE", "ARC", "ELLIPSE", "SPLINE", "SOLID", "TRACE", "3DFACE", "TEXT", "ATTRIB", "MTEXT", "LEADER", "INSERT", "DIMENSION", NULL };
-static const short KODLAR[] = { 1, 2, 3, 8, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 38, 40, 41, 42, 43, 44, 45, 50, 51, 60, 62, 66, 67, 70, 71, 72, 73, 74, 230, 420, -1 };
+static const short KODLAR[] = { 1, 2, 3, 6, 8, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33, 38, 40, 41, 42, 43, 44, 45, 48, 50, 51, 60, 62, 66, 67, 70, 71, 72, 73, 74, 230, 420, -1 };
 
 /* Kendine özgü kodları olan nesneler: tarama, oklu not, eklenti (Civil 3D vb.) nesnesinin saklı resmi, çoklu çizgi, tablo */
-static const char *EKTUR[] = { "HATCH", "MULTILEADER", "ACAD_PROXY_ENTITY", "MLINE", "ACAD_TABLE", NULL };
+static const char *EKTUR[] = { "HATCH", "MULTILEADER", "ACAD_PROXY_ENTITY", "MLINE", "ACAD_TABLE", "LTYPE", NULL };
 static const short EKKOD[][48] = {
   { 2, 8, 10, 11, 20, 21, 30, 40, 42, 43, 44, 45, 46, 49, 50, 51, 53, 60, 62, 67, 70, 72, 73, 74, 75, 78, 79, 91, 92, 93, 94, 95, 96, 97, 98, 230, 420, -1 },
   { 8, 10, 11, 12, 13, 20, 21, 22, 23, 30, 32, 40, 41, 60, 62, 67, 90, 91, 140, 171, 300, 301, 302, 303, 304, 305, 420, -1 },
   { 8, 60, 62, 67, 92, 93, 160, 161, 310, 420, -1 },
   { 8, 11, 13, 21, 23, 31, 33, 41, 60, 62, 67, 71, 74, 420, -1 },
-  { 2, 8, 10, 11, 20, 21, 30, 60, 62, 67, 420, -1 } };
+  { 2, 8, 10, 11, 20, 21, 30, 60, 62, 67, 420, -1 },
+  { 2, 49, -1 } };
 
 static bool es (const char *s) { size_t a = deger, b = p - 1, n = strlen (s); while (a < b && c[a] <= 32) a++; while (b > a && c[b - 1] <= 32) b--; return b - a == n && !memcmp (c + a, s, n); }
 static bool kalsin (void)
@@ -46,7 +47,7 @@ static bool kalsin (void)
       return bolum == 2;
     }
   if (bekle) { bekle = false; if (kod == 2) bolum = es ("HEADER") ? 1 : es ("TABLES") || es ("BLOCKS") || es ("ENTITIES") ? 2 : 3; return true; }
-  if (bolum == 1) { if (kod == 9) birim = es ("$INSUNITS"); return birim; }
+  if (bolum == 1) { if (kod == 9) birim = es ("$INSUNITS") || es ("$LTSCALE"); return birim; }
   if (bolum != 2) return false;
   return tam ? kod > 0 && kod < 1072 && izin[kod] : kod == 8 || kod == 60 || kod == 67;
 }
@@ -73,6 +74,7 @@ bool pf_iste (int k) { return deger >= 0 || p != bas || iste (k); }
 bool pf_sayi (double v, int k)
 {
   if (deger >= 0 || p != bas) return false; /* satır ortası: metin olarak yazılsın */
+  if (bolum == 1 && birim) return false; /* $LTSCALE: metin olarak yazılsın */
   if (bolum != 2 || bekle || !tam || k <= 0 || k >= 1072 || !izin[k]) return true;
   yer (11); if (isnan (v)) v = 0; c[p] = 1; c[p + 1] = k & 255; c[p + 2] = k >> 8; memcpy (c + p + 3, &v, 8); p += 11; bas = p; return true;
 }
