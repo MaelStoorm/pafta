@@ -2792,14 +2792,15 @@ function degerlendir(){
 
 // Yenilik duyurusu: güncellemeden sonra uygulama ilk açıldığında bir kez kısa not
 (function(){try{const ios=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.shell);
-  const v='1.9.2', eski=localStorage.getItem('pafta.yeni'); if(eski===v)return;
+  const v='1.10.0', eski=localStorage.getItem('pafta.yeni'); if(eski===v)return;
   const ilk=!localStorage.getItem('pafta.deg'); localStorage.setItem('pafta.yeni',v);
   if(!ilk)setTimeout(()=>{if(!$('sheet').hidden)return;
     let kutu=`<div>${ico('tablo')}<span>Excel'den nokta açma</span></div><div>${ico('konum')}<span>KML ve GeoJSON açma</span></div><div>${ico('cikti')}<span>Google Earth için KML</span></div><div>${ico('olcu')}<span>Altlık görüntü</span></div><div>${ico('buyuk')}<span>Büyük çizimler</span></div>`, ne='';
     if(typeof DWG_ACAR==='function'&&DWG_ACAR()){kutu=`<div>${ico('yazi')}<span>DWG çizimleri açılıyor</span></div>`+kutu; ne=(ios?'AutoCAD DWG ve DXF çizimleri':'AutoCAD DWG dosyaları')+' artık telefonda, internetsiz açılıyor. ';}
     const tam='Projelerde eksik kalan parçalar artık görünüyor: taramalar, oklu notlar, çoklu çizgiler, tablolar ve Civil 3D ile çizilmiş arazi eğrileri, güzergâh ve kesitler. Büyük projelerin sonu kesilmiyor. Daha önce eksik gördüğün dosyayı yeniden aç. Gösterilemeyen bir şey kalırsa i düğmesinde yazar.';
-    let not="Büyük çizimler çok daha hızlı açılıyor; eskiden açılmayan dosyaları yeniden dene. Nokta listeni Excel dosyasından (.xlsx) doğrudan açabilirsin; Y, X ve Z sütunlarını Pafta kendisi bulur. "+ne+"KML, KMZ ve GeoJSON dosyalarını da açabilirsin. Ortofotoyu (GeoTIFF ya da JGW'li JPG) çizimin altına koymak için onu da Aç düğmesiyle seç. Alanlar artık dönüm olarak da yazılıyor.";
-    if(eski==='1.9.0'){kutu=`<div>${ico('buyuk')}<span>Eksik kalmayan projeler</span></div><div>${ico('etiket')}<span>Taramalar ve notlar</span></div><div>${ico('olcu')}<span>Civil 3D arazi ve güzergâh</span></div>`; not=tam;} else not=tam+' '+not; // 1.9.0'ın duyurusunu gören yalnızca yeni olanı görür
+    let not=ne+'Eksik kalan taramalar, notlar, tablolar ve Civil 3D çizgileri görünüyor, büyük çizimler çok daha hızlı açılıyor. KML, KMZ, GeoJSON ve Excel nokta dosyaları da açılıyor; ortofoto (GeoTIFF ya da JGW\'li JPG) çizimin altına konuyor.';
+    const yk=`<div>${ico('olcu')}<span>Duvar, çit ve bordür çizgileri</span></div><div>${ico('ustune')}<span>Üstüne dosya ekleme</span></div>`, yn='Netcad\'de duvar, çit ve bordür çizgisiyle çizilenler artık duvar, çit ve bordür gibi görünüyor; ağaç ve rögar sembolleri de. DWG ve DXF\'teki kesik çizgiler kesik çiziliyor. Açık projenin üstüne KML, DXF, DWG ya da NCZ eklemek için Katmanlar → Üstüne dosya ekle.';
+    if(eski==='1.9.1'||eski==='1.9.2'){kutu=yk+`<div>${ico('etiket')}<span>Ağaç ve rögar sembolleri</span></div><div>${ico('azim')}<span>Kesik çizgiler</span></div>`; not='';} else if(eski==='1.9.0'){kutu=yk+`<div>${ico('buyuk')}<span>Eksik kalmayan projeler</span></div><div>${ico('olcu')}<span>Civil 3D arazi ve güzergâh</span></div>`; not=tam;} else kutu=yk+kutu; not=yn+(not?' '+not:''); // önceki duyuruyu gören yalnızca yeni olanı görür
     sheet('Pafta\'daki yenilikler',`<div class="plusg">${kutu}</div>
       <p class="note">${not}</p>
       <button class="bigbtn" id="yeniGo" style="width:100%">Tamam</button>`);
